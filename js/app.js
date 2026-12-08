@@ -4,6 +4,7 @@ import { applyTheme } from './theme.js';
 import { startRouter } from './router.js';
 import { setUpLocation } from './location-ui.js';
 import { setUpObserving } from './observing-ui.js';
+import { setUpTonight } from './tonight-ui.js';
 import { bodyFromId } from './sky.js';
 import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
 
@@ -53,12 +54,19 @@ function registerServiceWorker() {
 
 setUpNightMode();
 const observing = setUpObserving();
-const locationUi = setUpLocation({ onChange: observing.locationChanged });
+const tonight = setUpTonight();
+const locationUi = setUpLocation({
+  onChange(change) {
+    observing.locationChanged(change);
+    tonight.locationChanged();
+  },
+});
 const router = startRouter({
   acceptParam: (name, param) => name === 'object' && bodyFromId(param) !== null,
   onRoute: observing.routeChanged,
 });
 observing.start({ location: locationUi.current, back: router.back });
+tonight.start({ location: locationUi.current });
 registerServiceWorker();
 
 // Development only: ?astroDebug=1 on a localhost origin. Never shown on the deployed site.

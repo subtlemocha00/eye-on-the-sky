@@ -110,15 +110,15 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] Weather evaluates the forecast across the evening window, not only current weather.
-- [ ] Request uses documented current/hourly variables and the observing location.
-- [ ] Weather requests abort after 8 seconds.
-- [ ] Failed/blocked API uses last-good data with an accurate age label, or an explicit unavailable state.
-- [ ] Weather failure does not block sky positions, twilight, object details, or facts.
-- [ ] Clear/partly-cloudy/stay-inside transitions pass deterministic tests using the approved numeric thresholds.
-- [ ] Dew warning uses validated dew-point logic.
-- [ ] Weather results use correct local time-zone formatting.
-- [ ] Zero console errors.
+- [x] Weather evaluates the forecast across the evening window, not only current weather.
+- [x] Request uses documented current/hourly variables and the observing location.
+- [x] Weather requests abort after 8 seconds.
+- [x] Failed/blocked API uses last-good data with an accurate age label, or an explicit unavailable state.
+- [x] Weather failure does not block sky positions, twilight, object details, or facts.
+- [x] Clear/partly-cloudy/stay-inside transitions pass deterministic tests using the approved numeric thresholds.
+- [x] Dew warning uses validated dew-point logic.
+- [x] Weather results use correct local time-zone formatting.
+- [x] Zero console errors.
 
 ## P5 — Fixed-object catalog, DSOs, Bortle filter, Moon interference, alignment targets
 

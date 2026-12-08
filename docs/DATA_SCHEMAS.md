@@ -216,6 +216,43 @@ Time-zone rules (owner decision; see `OPEN_DECISIONS.md`):
 | `eots.weather.v1` | Last-good Open-Meteo response, fetch timestamp, and response time-zone metadata. |
 | `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. |
 
+### 5.3 Weather record (`eots.weather.v1`)
+
+The last good Open-Meteo forecast. Only a reply that passed full validation (`PROJECT_SPEC.md` §4.9) is saved; a failed, invalid, or timed-out request never changes it. Written by `js/weather-cache.js`, which writes only this key.
+
+```json
+{
+  "version": 1,
+  "fetchedAt": "2026-12-23T18:00:04.000Z",
+  "request": { "latitude": 51.4779, "longitude": -0.0015, "elevationMeters": 46 },
+  "query": "current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,wind_speed_10m&hourly=cloud_cover,precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,dew_point_2m&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm&timeformat=unixtime&forecast_days=3",
+  "response": {
+    "latitude": 51.48, "longitude": 0, "elevation": 46, "timezone": "Europe/London",
+    "current_units": { "time": "unixtime", "temperature_2m": "°C", "relative_humidity_2m": "%", "precipitation": "mm", "cloud_cover": "%", "wind_speed_10m": "km/h" },
+    "current": { "time": 1798048800, "interval": 900, "temperature_2m": 7.5, "relative_humidity_2m": 81, "precipitation": 0, "cloud_cover": 12, "wind_speed_10m": 14.2 },
+    "hourly_units": { "time": "unixtime", "cloud_cover": "%", "precipitation_probability": "%", "precipitation": "mm", "temperature_2m": "°C", "relative_humidity_2m": "%", "dew_point_2m": "°C" },
+    "hourly": { "time": [1797984000, 1797987600], "cloud_cover": [10, null], "precipitation_probability": [5, 5], "precipitation": [0, 0], "temperature_2m": [6, 5.8], "relative_humidity_2m": [60, 62], "dew_point_2m": [-1, null] }
+  }
+}
+```
+
+(The `hourly` arrays are shortened here; a real record holds 72 hourly samples.)
+
+| Field | Type | Rule |
+|---|---|---|
+| `version` | integer | `1`. Any other value is not used. |
+| `fetchedAt` | string | ISO 8601 UTC time the reply was received, by the device clock. Used for the age label. |
+| `request` | object | The coordinates the forecast was requested for: `latitude`, `longitude` (valid P1 ranges) and `elevationMeters` (a valid P1 elevation, or `null` when the location's elevation was unknown and none was sent). |
+| `query` | string | The request variables, units, time format, and forecast length. A record whose `query` differs from the current one is ignored as incompatible. |
+| `response` | object | Exactly the reply fields the app reads: `latitude`, `longitude`, `elevation`, `timezone`, `current_units`, `current`, `hourly_units`, and `hourly` restricted to the requested variables. `null` readings stay `null`. |
+
+Rules:
+
+- Every read validates the whole record again, including `response`, with the same rules as a live reply. A record that fails is reported as corrupt and not used; it is not rewritten or deleted.
+- The record is used only when `request` matches the saved location's latitude, longitude, and known elevation exactly. A forecast for another place is never shown.
+- The response's `timezone` is weather metadata only. It is never copied into `eots.location.v1`; it is used for weather times only when no observing zone is set, and labelled as the forecast service's zone.
+- Saved data is always labelled with its download time and age. It is never called current or live.
+
 ### Storage safety
 
 - Wrap reads, parsing, writes, and serialization in `try/catch`.

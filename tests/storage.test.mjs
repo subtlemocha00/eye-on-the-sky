@@ -4,7 +4,7 @@ import { STORAGE_KEYS, browserStorage, readRecord, writeRecord } from '../js/sto
 import { memoryStorage } from './helpers.mjs';
 
 test('keys are the documented namespaced, versioned keys', () => {
-  assert.deepEqual({ ...STORAGE_KEYS }, { location: 'eots.location.v1', settings: 'eots.settings.v1' });
+  assert.deepEqual({ ...STORAGE_KEYS }, { location: 'eots.location.v1', settings: 'eots.settings.v1', weather: 'eots.weather.v1' });
 });
 
 test('readRecord: missing, ok, corrupt, unavailable', () => {

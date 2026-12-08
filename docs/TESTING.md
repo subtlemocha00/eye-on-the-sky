@@ -76,7 +76,7 @@ Use deterministic mock responses to test:
 - Corrupt cached weather.
 - A timezone/DST boundary.
 
-The exact weather-verdict thresholds must be approved and recorded before P4. Avoid tests that rely on live weather being a particular value.
+The approved weather-verdict thresholds are recorded in `OPEN_DECISIONS.md` and `PROJECT_SPEC.md` §4.9, and are tested at, below, and just above each limit. Avoid tests that rely on live weather being a particular value. The P4 tests are listed in §10.
 
 ## 4. Storage and malformed-data tests
 
@@ -158,6 +158,10 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `time-selection.test.mjs` | P3: the captured instant and 12-hour range, slider steps and clamping, the clock moving on, “Tonight at 10 PM” edge cases across DST, and the zoned wall-time helpers. |
 | `sky.test.mjs` | P3: the sky snapshot from the P2 modules, the 6 PM–2 AM scrub, states, sorting with missing values, and circumpolar/never-rising cases. |
 | `object-view.test.mjs` | P3: detail value text, honest no-event text, observing-zone formatting across DST, and route parsing (no Sun route). |
+| `weather.test.mjs` | P4: the Open-Meteo URL, variables, and units; elevation only when known; reply validation with nulls kept as null; the 8-second abort; every failure resolving without throwing; no request offline; and weather isolated in `js/weather.js`. |
+| `weather-cache.test.mjs` | P4: the `eots.weather.v1` record, revalidation on read, matching by coordinates and elevation, corrupt and unavailable storage, independence from other keys, and age text. |
+| `outlook.test.mjs` | P4: the verdict thresholds and inclusive limits, maximum precipitation probability, 75% coverage, the `[dusk, midnight)` window across DST and high latitudes, Magnus and the dew warning, and the weather time-zone choice. |
+| `weather-controller.test.mjs` | P4: one request per location, duplicate-tap prevention, cancelling a request on a location change, keeping the last good forecast on failure, and storage failures. |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -278,3 +282,69 @@ The P0/P1/P2 browser regression scripts were re-run with only their expected cac
 - Copy directions into another app.
 - Confirm a reference on a real object, hop to a second object, and rebase.
 - Night mode readability.
+
+## 10. P4 tests: weather, darkness window, and observing outlook
+
+### P4 unit tests (Node)
+
+No unit test calls the real weather service. Replies are deterministic fixtures in Open-Meteo's exact shape (`tests/weather-fixtures.mjs`), `fetch` and the timers are injected, and locations are the public Greenwich, Toronto, Santiago, and Tromsø fixture sites. The window tests use the real engine through P2's `searchTwilight`.
+
+**Request and validation** (`weather.test.mjs`)
+
+- The URL has the documented endpoint, current and hourly variables, units, `timezone=auto`, `timeformat=unixtime`, and `forecast_days=3`, with no API key; elevation is sent only when known; coordinates are never in exponent notation; invalid coordinates send nothing.
+- Valid replies become instants and plain values; `null` readings stay `null`.
+- Wrong units, bad times, uneven hours, mismatched array lengths, out-of-range values, and non-objects are rejected; an API error object is reported with its reason.
+- The 8-second abort, including a timeout while the body is being read; the real timer is cleared after a reply.
+- HTTP errors, API errors, invalid JSON, invalid data, network failures, cancellation, and an offline browser all resolve with a reason and never throw.
+- Only `js/weather.js` mentions the weather service or calls `fetch`; the astronomy, scrubber, and view modules do not import weather.
+
+**Cache** (`weather-cache.test.mjs`)
+
+- The saved record's fields; loading returns the same forecast as the live reply.
+- Matching: a time-zone-only change still matches; other coordinates or elevation do not; unknown elevation is `null`.
+- Missing, unavailable, unreadable, corrupt, and tampered records are safe and never used; a corrupt weather record does not affect location or settings.
+- Age is whole minutes, never negative, with minute, hour, and day wording.
+
+**Verdict, window, and dew** (`outlook.test.mjs`)
+
+- Thresholds: each tier below, exactly at, and just above both limits; either partly-cloudy limit alone gives Stay inside; missing values are refused, never 0.
+- One wet hour in a dry evening raises the maximum precipitation probability; averaged boundaries are inclusive.
+- Samples are selected by instant in `[start, end)`, including a half-hour-offset grid.
+- Coverage: missing samples are skipped while coverage is at least 75%; below that there is no tier; a window outside the forecast or shorter than one hour step gives no tier.
+- Window: Greenwich dusk equals P2 `searchTwilight` and ends at the next London midnight. After midnight, the coming evening is used. Toronto works on both 2026 DST dates and across the UTC date. A Santiago skipped midnight is handled. A missing zone, no dusk, dusk after midnight, and a too-short window are explicit. Tromsø midsummer and polar night are covered.
+- Dew: Magnus against published values and at 100% humidity; out-of-domain inputs give `null`. The returned dew point is preferred. The 3.0 °C boundary is inclusive at forecast precision. The minimum spread and its time are reported. Insufficient data is unavailable.
+- The weather time zone: P1 zone first, then the provider zone, otherwise none.
+
+**Controller** (`weather-controller.test.mjs`)
+
+- The first location loads the saved forecast and makes one request.
+- Repeated refreshes while a request is pending make no new request. The same coordinates never fetch again.
+- New coordinates cancel the old request and never show the old place's weather. An elevation change is a new request.
+- A failure keeps the last good forecast on screen and in storage. With no saved forecast, nothing is written.
+- A reply that cannot be saved is still shown, with the failure reported. Storage unavailable still works for the session.
+- Clearing the location clears weather.
+
+### P4 browser checks (Chrome, static server)
+
+These were run against `python -m http.server` with Chrome DevTools Protocol scripts kept outside the repository. Open-Meteo was answered by a deterministic stand-in through the DevTools `Fetch` domain, so no check depended on live weather. The page clock was fixed (Greenwich, 22 December 2026, 6 PM London time), the device zone was `America/Toronto`, and the app's `fetch` calls were counted. The scripts checked:
+
+- **Tonight card:** darkness and twilight times equal the P2 functions, the Moon's illumination, and the button that moves to the sky list.
+- **Outlook:** the window label in the observing zone; every tier and boundary through the page (clear, partly cloudy, stay inside for cloud and for one rainy hour, incomplete); the dew warning, its boundary, the Magnus-derived case, and unavailable dew; conditions, freshness, attribution, and Help.
+- **Requests:** exactly one request on load with the documented URL, and the cache record written. Location and settings records are untouched. None from 49 slider moves, 5 route changes, timer ticks, or time-zone-only changes (which relabel times only).
+- **Refresh:** a pending state with “Updating…”, duplicate taps ignored with feedback, one request, then “Weather updated.”
+- **Ageing:** after 75 minutes the data is no longer called current.
+- **Failures:** network failure, HTTP 503, API error, unreadable JSON, and invalid data each keep the saved forecast and cache unchanged and say so. A request with no answer is abandoned after about 8 seconds. With no cache, the outlook is unavailable while darkness, the sky list, scrubbing, details, True North pointing, Settings, theme, and Help all still work.
+- **Location and zones:** new coordinates make one new request and never show the old weather. The device zone is labelled provisional. With no P1 zone, the provider zone is used with a note and is not written to the location; a fixed-offset provider zone is not used. Without a location there is no weather card and no request. Tromsø midsummer shows no-dusk explanations.
+- **Connectivity:** with the browser offline, nothing is requested and the saved forecast is labelled; coming back online retries once.
+- **Network and console:** requests go only to the app, the pinned engine, and the forecast URL, with zero app console errors.
+- **Layout and themes:** at 390 × 844 and 768 × 1024, the loading, stay-inside, dew-warning, live, cached-error, unavailable, provider-zone, and offline states have no overflow, clipping, overlap, or covered controls, and every target is at least 48 × 48. Every visible colour comes from the active palette in both themes.
+- **Offline relaunch** (server stopped, DNS blocked): the app runs from the service worker. In airplane mode (browser offline) no request is made and nothing is logged. With the browser online but the network blocked, the failure is shown with the saved forecast.
+- **Upgrade:** P3 (`eots-shell-v4`) to P4 (`eots-shell-v5`) keeps the saved settings and location, caches the five new modules, and deletes the old cache.
+
+The P0–P3 browser regression scripts were re-run with their expected cache name (v5) and shell-file list updated. The forecast URL is allowed in their network audits and answered by the same stand-in. In the P1 offline relaunch check, the “every response from the service worker” rule is applied to the app and engine responses, as in the P3 script, because the forecast is meant to come from the network.
+
+### P4 manual checks on the phone
+
+- The outlook and current conditions for the saved location on a real network, compared with another forecast source.
+- Refresh weather on mobile data, and the saved-forecast label in airplane mode.
+- Readability of the weather card outdoors and in night mode.

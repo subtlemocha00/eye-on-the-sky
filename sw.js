@@ -4,7 +4,7 @@
 // new worker installs a fresh copy and removes the old cache when it activates.
 
 const CACHE_PREFIX = 'eots-';
-const SHELL_CACHE = 'eots-shell-v4';
+const SHELL_CACHE = 'eots-shell-v5';
 const CURRENT_CACHES = [SHELL_CACHE];
 
 // Pinned exactly; keep in step with the <script> tag in index.html.
@@ -26,6 +26,7 @@ const SHELL_FILES = [
   './js/location-ui.js',
   './js/object-view.js',
   './js/observing-ui.js',
+  './js/outlook.js',
   './js/pointing.js',
   './js/pointing-reference.js',
   './js/pointing-view.js',
@@ -36,7 +37,11 @@ const SHELL_FILES = [
   './js/theme.js',
   './js/time-selection.js',
   './js/time-zone.js',
+  './js/tonight-ui.js',
   './js/twilight.js',
+  './js/weather.js',
+  './js/weather-cache.js',
+  './js/weather-controller.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

@@ -48,8 +48,54 @@
       </header>
 
       <div class="content">
+        <section class="card stack" id="tonight-card" aria-labelledby="tonight-title" hidden>
+          <h2 id="tonight-title">Tonight</h2>
+          <div>
+            <p class="badge" id="darkness-label">Astronomical darkness</p>
+            <p class="value-large" id="darkness-value"></p>
+            <p class="hint" id="darkness-note"></p>
+          </div>
+          <details class="term tonight-details" id="twilight-details">
+            <summary>Twilight times</summary>
+            <dl class="facts" id="twilight-list"></dl>
+            <p class="hint">Twilight is named by how far the Sun is below the horizon. See Help for what each stage means.</p>
+          </details>
+          <p class="moon-line" id="moon-text"></p>
+          <button type="button" class="button button-secondary" id="sky-jump">See what’s in the sky</button>
+        </section>
+
+        <section class="card stack" id="weather-card" aria-labelledby="weather-title" hidden>
+          <h2 id="weather-title">Weather outlook</h2>
+          <div>
+            <p class="badge" id="outlook-window"></p>
+            <p class="verdict" id="outlook-verdict"></p>
+            <p class="card-text" id="outlook-reason"></p>
+          </div>
+          <p class="dew-text" id="dew-text"></p>
+          <div id="conditions">
+            <h3 class="sky-heading" id="conditions-title"></h3>
+            <dl class="facts conditions-list">
+              <div><dt>Cloud cover</dt><dd id="current-cloud"></dd></div>
+              <div><dt>Temperature</dt><dd id="current-temperature"></dd></div>
+              <div><dt id="current-precipitation-label">Precipitation</dt><dd id="current-precipitation"></dd></div>
+              <div><dt>Humidity</dt><dd id="current-humidity"></dd></div>
+              <div><dt>Wind</dt><dd id="current-wind"></dd></div>
+            </dl>
+          </div>
+          <p class="hint" id="weather-freshness"></p>
+          <p class="hint" id="weather-zone-note" hidden></p>
+          <p class="status" id="weather-status" role="status"></p>
+          <button type="button" class="button button-secondary" id="weather-refresh">Refresh weather</button>
+          <details class="term tonight-details">
+            <summary>How the outlook works</summary>
+            <p>It looks at the forecast for tonight from astronomical dusk to midnight. <strong>Clear skies</strong> means an average cloud cover of 25% or less and no hour with more than a 20% chance of rain or snow. <strong>Partly cloudy</strong> allows up to 60% average cloud and a 40% chance. Anything cloudier or wetter is <strong>Stay inside</strong>.</p>
+            <p>The dew warning appears when the air is forecast to come within 3 °C of its dew point. It’s a forecast for the area, not a measurement at your telescope, so it can’t promise clear or steady skies.</p>
+          </details>
+          <p class="attribution">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+        </section>
+
         <section class="card" id="sky-card" aria-labelledby="sky-title" hidden>
-          <h2 id="sky-title">In the sky</h2>
+          <h2 id="sky-title" tabindex="-1">In the sky</h2>
           <div class="time-slot" id="home-time-slot">
             <div class="time-panel" id="time-panel">
               <div class="time-readout">
@@ -437,6 +483,22 @@
           <details class="term">
             <summary>Astronomical darkness</summary>
             <p>When the Sun is at least 18° below the horizon, so sunlight no longer brightens the sky at all. This is the best time for faint objects, although moonlight and city lights can still brighten the sky. Far from the equator in summer, it may never get this dark.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-weather">
+          <h2 id="glossary-weather">Weather</h2>
+          <details class="term">
+            <summary>Weather outlook</summary>
+            <p>A simple guide to tonight from the Open-Meteo forecast, from astronomical dusk to midnight. <strong>Clear skies</strong>: average cloud 25% or less and no hour with more than a 20% chance of rain or snow. <strong>Partly cloudy</strong>: average cloud up to 60% and chances up to 40%. Otherwise, <strong>Stay inside</strong>. If too many forecast hours are missing, no outlook is given. It’s a forecast for the area, not a measurement of your sky, so clouds can still surprise you.</p>
+          </details>
+          <details class="term">
+            <summary>Dew point and dew risk</summary>
+            <p>The dew point is the temperature at which the air can’t hold its moisture, so water starts to form on surfaces. When the air is forecast to come within 3 °C of its dew point, the app warns that the telescope mirror and eyepieces may fog. Glass can cool below the air temperature at night, so it can fog even when the forecast gap is a little bigger. Keep caps on when you’re not looking through it.</p>
+          </details>
+          <details class="term">
+            <summary>Saved forecast</summary>
+            <p>The app keeps the last forecast it received. If it can’t get a new one, for example with no signal, it shows the saved one and says how old it is. It never calls a saved forecast current. Everything else in the app works without a connection.</p>
           </details>
         </section>
 

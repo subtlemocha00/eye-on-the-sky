@@ -185,8 +185,48 @@ Requirements:
 - Cache the last successful response with its fetch timestamp.
 - On failure, show the cached response with its age; never label stale weather as current/live.
 - Weather failure must not block any astronomy feature.
-- Show a concise three-tier recommendation: “Clear skies”, “Partly cloudy”, or “Stay inside”. Exact numerical thresholds are intentionally left for confirmation before P4; see `OPEN_DECISIONS.md`.
+- Show a concise three-tier recommendation: “Clear skies”, “Partly cloudy”, or “Stay inside”, using the confirmed thresholds below (see `OPEN_DECISIONS.md`).
 - Show a dew warning when the temperature is sufficiently close to the dew point for optics to be at risk. Prefer a returned dew-point value when available; otherwise derive it consistently from temperature and relative humidity.
+
+#### As built (P4)
+
+**Request.** One `GET https://api.open-meteo.com/v1/forecast`, built with `URL` and `URLSearchParams` in `js/weather.js` (the only module that talks to the weather service):
+
+- `latitude`, `longitude` from the saved P1 observing location (decimal, at most 6 places, no exponent notation); `elevation` only when the location marks it as known (`elevationKnown: true`), otherwise omitted so the service uses its own terrain model.
+- `current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,wind_speed_10m`
+- `hourly=cloud_cover,precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,dew_point_2m`
+- `timezone=auto`, `timeformat=unixtime`, `temperature_unit=celsius`, `wind_speed_unit=kmh`, `precipitation_unit=mm`, `forecast_days=3`.
+- Sent with `credentials: 'omit'` and `cache: 'no-store'`. No GPS is requested, no geocoding is done, and no API key is used.
+
+**When it is sent.** When the app starts with a saved location, when the location's coordinates or known elevation change, when the user taps **Refresh weather**, and once when the browser comes back online after a failed attempt. Never from the time scrubber, view changes, time-zone edits, theme changes, or a timer. While the browser reports that it is offline nothing is sent. Only one request runs at a time: a tap during a request is refused with a visible message, and a location change cancels the earlier request so its reply can never appear for the new place.
+
+**Timeout.** An `AbortController` aborts the request when no complete, readable reply has arrived 8 seconds after it was sent (`WEATHER_TIMEOUT_MS = 8000`); the timer is cleared as soon as the request settles.
+
+**Validation.** A reply is used only when every part is valid: coordinates; elevation (`−1000`–`9000` m or absent); a time-zone string; unit strings exactly `unixtime`, `°C`, `%`, `mm` and `km/h`; `current.time` and every hourly time an integer Unix time between 2000 and 2100; `current.interval` 60–3600 s; hourly times exactly one hour apart with every hourly array the same length; and each reading either `null` or a finite number within plausible limits (temperature −90 to 60 °C, dew point −100 to 60 °C, percentages 0–100, precipitation 0–1000 mm, wind 0–500 km/h). `null` stays “not available”; it is never turned into 0. An Open-Meteo error object (`{"error": true, "reason": …}`) is shown with its reason. Any other invalid reply, an HTTP error, unreadable JSON, a network failure, or the timeout leaves the previous forecast and the cache untouched.
+
+**Evening window.** From astronomical dusk to the following local midnight, `[dusk, midnight)`, for the observing date in the P1 observing time zone. The dusk search is P2's `searchTwilight`, started at local noon of the observing date (the calendar date at the current time in that zone). Midnight is the start of the next calendar day in that zone, found as a calendar boundary rather than by adding 24 hours, so 23- and 25-hour days are handled; where a daylight-saving change skips midnight, the day starts at the first instant that exists. When there is no astronomical dusk (high-latitude summer) or dusk falls after midnight, the outlook is unavailable and says why; the darkness window shows its own explanation.
+
+**Coverage.** The window's expected hourly samples are the forecast-grid instants in `[dusk, midnight)`. A verdict is given only when at least 75% of them (`MIN_FORECAST_COVERAGE = 0.75`) have both a cloud-cover and a precipitation-probability value. Otherwise the outlook is “unavailable” with the reason: window too short (no forecast hour inside it), outside the forecast, or incomplete (with the usable count).
+
+**Verdict.** Over the window: mean cloud cover (mean of the valid hourly values) and the **maximum** hourly precipitation probability, not an average, so a short wet spell is not hidden by a dry rest of the evening.
+
+| Verdict | Mean cloud cover | Max precipitation probability |
+|---|---|---|
+| Clear skies | ≤ 25% | ≤ 20% |
+| Partly cloudy | ≤ 60% | ≤ 40% |
+| Stay inside | otherwise | otherwise |
+
+Limits are inclusive (a value exactly at a limit belongs to the better tier), and both conditions of a tier must hold. The constants are `OUTLOOK_THRESHOLDS` in `js/outlook.js`. The verdict is guidance, not a guarantee of sky quality.
+
+**Dew.** For each hour in the window the spread is temperature minus dew point, rounded to 0.1 °C. The forecast's `dew_point_2m` is used when present; when it is `null`, the dew point is derived from that hour's temperature and relative humidity with the Magnus formula (`a = 17.62`, `b = 243.12 °C`, valid −45 to 60 °C, humidity above 0% and at most 100%; outside that domain no value is derived). A warning is shown when the smallest spread is **3.0 °C or less** (`DEW_RISK_MAX_SPREAD_C`), with the hour it occurs. When fewer than 75% of the expected hours have a usable spread, dew risk is shown as unavailable, never as “low risk”.
+
+**Freshness.** “Current conditions” is used only for a reply downloaded during this session less than 60 minutes ago. Older or saved data is titled with its time, such as “Conditions at 6:00 PM (saved)” or “… (not current)”, and the freshness line gives the download time and age (“Saved forecast, downloaded 3 h ago … It isn’t live.”). The age is never negative, even if the device clock moves backwards. Stale data is never labelled current or live.
+
+**Cache.** The last good reply is stored in `eots.weather.v1` (`DATA_SCHEMAS.md` §5.3) and shown immediately at start-up for the same coordinates and elevation while a fresh request runs. A record for other coordinates is never shown. The service worker does not cache weather replies; it passes them to the network.
+
+**Time zone.** Weather times use the P1 observing time zone. When no observing zone is set, the zone that Open-Meteo resolved for the coordinates (`timezone=auto`) is used for weather times only, with a visible note naming it; it is never written to `eots.location.v1`. A fixed-offset zone from the service (for example `Etc/GMT+2` over the ocean) is not used. With neither, weather times are not shown and the user is asked to set a zone in Settings.
+
+**Dashboard.** The Tonight card shows the darkness window (astronomical dusk to dawn) with civil and nautical twilight in a collapsible detail, the Moon's current illumination, and a button that moves to the sky list. The Weather card shows the evening window, the verdict with its plain-language reason, the dew line, current conditions (cloud, temperature, precipitation, humidity, wind), the freshness line, a status line that announces changes, the **Refresh weather** button (labelled “Updating…” and refusing repeat taps while a request runs), a short explanation of how the outlook works, and the “Weather by Open-Meteo” attribution, linking to open-meteo.com. Weather failures never affect the sky list, darkness, object details, or pointing.
 
 ### 4.10 Bortle light-pollution filter
 
@@ -244,7 +284,7 @@ Use the direct spherical angular-separation formula documented in `ASTRONOMY_CON
 
 - Root-level `sw.js` controls the full app scope.
 - Cache-first for app shell, pinned Astronomy Engine browser script, `catalog.json`, and `facts.json`.
-- Network-first with cached fallback for weather.
+- Network-first with cached fallback for weather. As built in P4, this is done by the app (`eots.weather.v1`, §4.9); the service worker leaves forecast requests to the network.
 - Version caches; on an app update use `skipWaiting()`, `clients.claim()`, and delete obsolete caches.
 - Present an in-app “Update available — reload” prompt. Do not treat pull-to-refresh as the update mechanism.
 - After the first successful load, airplane-mode use must support accurate sky positions, pointing instructions, darkness/twilight, facts, catalog details, and saved settings. Weather alone may be stale or unavailable, with visible status.

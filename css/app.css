@@ -1116,6 +1116,76 @@ h1 {
   padding: 0 4px;
 }
 
+/* Tonight and the weather outlook */
+
+.verdict {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.verdict[data-tier="clear"] {
+  color: var(--accent);
+}
+
+.verdict[data-tier="stay-inside"] {
+  color: var(--danger);
+}
+
+.verdict + .card-text {
+  margin-top: 4px;
+}
+
+.dew-text:empty,
+.moon-line:empty {
+  display: none;
+}
+
+.dew-text,
+.moon-line {
+  font-size: 0.9375rem;
+}
+
+.dew-text[data-risk="warning"] {
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.conditions-list {
+  margin-top: 10px;
+}
+
+.tonight-details > .facts {
+  padding-bottom: 12px;
+}
+
+.tonight-details > .hint {
+  padding: 0 2px 14px;
+}
+
+.tonight-details p + p {
+  padding-top: 0;
+}
+
+.attribution {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.stack > .attribution {
+  margin-top: 4px;
+}
+
+.attribution a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  color: var(--text);
+}
+
 /* Larger screens: a little more breathing room. */
 
 @media (min-width: 640px) {

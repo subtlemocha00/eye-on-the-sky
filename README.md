@@ -108,7 +108,7 @@ No secrets or API keys are required for the planned V1 integrations. Do not add 
 - The app has no account or application backend in V1.
 - The saved location and settings are stored locally in the browser.
 - GPS is requested only when the user presses the location-refresh control; the app must not continuously track location.
-- Weather requests send the selected latitude and longitude to Open-Meteo. Weather responses may be cached locally with their fetch time so stale data can be clearly labelled.
+- Weather requests send the saved latitude and longitude (and the elevation, when it is known) to Open-Meteo. The last good response is cached on the device (`eots.weather.v1`) with its fetch time, so stale data can be clearly labelled.
 - Astronomy calculations, facts, and the object catalog are processed locally.
 - Do not add analytics, tracking pixels, advertising, or runtime AI services.
 

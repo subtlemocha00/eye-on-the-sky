@@ -10,11 +10,11 @@ The owner confirms that `facts.json` already exists in the project root and is c
 
 Before P6, Claude must inspect the actual `facts.json`, report its exact fact count, unique target labels, category counts, duplicate IDs, and schema compatibility. Preserve every approved fact's wording, target, and category. Do not regenerate, rephrase, reduce, expand, or overwrite the dataset. If its actual structure differs from `DATA_SCHEMAS.md`, stop and report the differences for approval before changing either the file or schema. Never fall back to the original handoff's seven-target/approximately-50-fact draft.
 
-### 2. Numeric weather verdict thresholds — before P4
-
-The handoff defines the three labels (“Clear skies”, “Partly cloudy”, “Stay inside”) and says to evaluate average evening cloud cover plus precipitation probability, but does not define the numeric thresholds. Agree on the thresholds before P4. Keep them as documented constants and test them with deterministic data. The verdict is guidance, not a guarantee of sky quality.
+Item 2 (numeric weather verdict thresholds) was confirmed by the owner for P4 and is now listed under Confirmed decisions.
 
 ## Confirmed decisions
+
+- Weather verdict and dew thresholds (confirmed for P4; constants in `js/outlook.js`, details in `PROJECT_SPEC.md` §4.9): the evening window is astronomical dusk to the following local midnight, `[dusk, midnight)`, in the observing time zone. A verdict needs at least 75% of the window's hourly samples to have both cloud cover and precipitation probability. “Clear skies” when mean cloud cover ≤ 25% and the maximum hourly precipitation probability ≤ 20%; “Partly cloudy” when mean cloud cover ≤ 60% and the maximum ≤ 40%; otherwise “Stay inside”. Limits are inclusive, and the maximum (not the average) precipitation probability is used. Dew warning when the smallest temperature − dew-point spread in the window is ≤ 3.0 °C; the forecast dew point is preferred, with the Magnus formula (`a = 17.62`, `b = 243.12 °C`) used only when it is missing; with too few usable hours, dew risk is unavailable, never “no risk”. The verdict is guidance, not a guarantee of sky quality.
 
 - Larger approved facts database replaces the handoff's original approximately-50-fact/seven-target assumption.
 - `facts.json` uses a versioned root object, unique IDs, exact target labels from the approved dataset, category, and text.

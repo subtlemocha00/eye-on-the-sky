@@ -5,6 +5,7 @@
 export const STORAGE_KEYS = Object.freeze({
   location: 'eots.location.v1',
   settings: 'eots.settings.v1',
+  weather: 'eots.weather.v1',
 });
 
 /** Returns window.localStorage, or null when it is missing or reading it throws. */
