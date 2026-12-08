@@ -20,74 +20,293 @@
 </head>
 <body>
   <div class="app">
-    <header class="intro">
-      <span class="mark-tile">
-        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-          <defs>
-            <mask id="mark-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-              <rect width="64" height="64" fill="#fff"/>
-              <circle cx="36" cy="30" r="7.5" fill="#000"/>
-            </mask>
-          </defs>
-          <path class="mark-eye" d="M8 33C16 18 48 18 56 33C48 48 16 48 8 33Z"/>
-          <circle class="mark-moon" cx="32" cy="33" r="9" mask="url(#mark-crescent)"/>
-          <path class="mark-moon" d="M51 8L52.3 12.7L57 14L52.3 15.3L51 20L49.7 15.3L45 14L49.7 12.7Z"/>
-        </svg>
-      </span>
-      <h1>Eye on the Sky</h1>
-      <p class="tagline">A family stargazing companion for backyard nights at the telescope.</p>
-    </header>
 
-    <main class="content">
-      <section class="card card-setting">
-        <button type="button" class="setting-toggle" id="night-mode-toggle"
-                role="switch" aria-checked="false"
-                aria-labelledby="night-mode-title" aria-describedby="night-mode-description">
-          <span class="setting-text">
-            <span class="setting-title" id="night-mode-title">Red night mode</span>
-            <span class="setting-description" id="night-mode-description">Turns the screen deep red to help protect your night vision outside.</span>
+    <!-- Home -->
+    <section class="view" id="view-home" aria-labelledby="home-title">
+      <header class="intro">
+        <div class="intro-top">
+          <span class="mark-tile">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <defs>
+                <mask id="mark-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                  <rect width="64" height="64" fill="#fff"/>
+                  <circle cx="36" cy="30" r="7.5" fill="#000"/>
+                </mask>
+              </defs>
+              <path class="mark-eye" d="M8 33C16 18 48 18 56 33C48 48 16 48 8 33Z"/>
+              <circle class="mark-moon" cx="32" cy="33" r="9" mask="url(#mark-crescent)"/>
+              <path class="mark-moon" d="M51 8L52.3 12.7L57 14L52.3 15.3L51 20L49.7 15.3L45 14L49.7 12.7Z"/>
+            </svg>
           </span>
-          <span class="switch" aria-hidden="true">
-            <span class="switch-state">Off</span>
-            <span class="switch-track"><span class="switch-knob"></span></span>
-          </span>
-        </button>
-        <p class="save-note" id="night-mode-note" role="status"></p>
-      </section>
+          <a class="button button-secondary" href="#settings">
+            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+            Settings
+          </a>
+        </div>
+        <h1 id="home-title" tabindex="-1">Eye on the Sky</h1>
+        <p class="tagline">A family stargazing companion for backyard nights at the telescope.</p>
+      </header>
 
-      <section class="card" aria-labelledby="tips-title">
-        <h2 id="tips-title">Before you head outside</h2>
-        <ul class="tips">
-          <li class="tip">
-            <span class="tip-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-            </span>
-            <div class="tip-text">
-              <h3>Give your eyes time</h3>
-              <p>Your eyes need 20 minutes or more in the dark to spot faint stars. A glance at a bright white screen can undo it.</p>
+      <div class="content">
+        <section class="card" aria-labelledby="home-location-title">
+          <h2 id="home-location-title">Observing location</h2>
+          <p class="card-text" id="home-location-text">Tell the app where you observe from. You can use GPS or type in the coordinates.</p>
+          <a class="button button-primary" id="home-location-link" href="#settings">Set your location</a>
+        </section>
+
+        <section class="card" aria-labelledby="tips-title">
+          <h2 id="tips-title">Before you head outside</h2>
+          <ul class="tips">
+            <li class="tip">
+              <span class="tip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+              </span>
+              <div class="tip-text">
+                <h3>Give your eyes time</h3>
+                <p>Your eyes need 20 minutes or more in the dark to spot faint stars. A glance at a bright white screen can undo it.</p>
+              </div>
+            </li>
+            <li class="tip">
+              <span class="tip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M10 14.3V5a2 2 0 1 1 4 0v9.3a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></svg>
+              </span>
+              <div class="tip-text">
+                <h3>Let the telescope cool</h3>
+                <p>Carry the telescope outside about 30 minutes early so its mirror can match the night air. The views get sharper.</p>
+              </div>
+            </li>
+            <li class="tip tip-safety">
+              <span class="tip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path d="M3.5 3.5l17 17"/></svg>
+              </span>
+              <div class="tip-text">
+                <h3>Never look at the Sun</h3>
+                <p>Never point a telescope or binoculars at or near the Sun. It can permanently damage eyes in an instant.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+      <header class="view-header">
+        <a class="button button-ghost back-link" href="#" data-back="">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          Home
+        </a>
+        <h1 id="settings-title" tabindex="-1">Settings</h1>
+      </header>
+
+      <div class="content">
+        <section class="settings-group" aria-labelledby="appearance-title">
+          <h2 class="group-title" id="appearance-title">Appearance</h2>
+          <div class="card card-setting">
+            <button type="button" class="setting-toggle" id="night-mode-toggle"
+                    role="switch" aria-checked="false"
+                    aria-labelledby="night-mode-title" aria-describedby="night-mode-description">
+              <span class="setting-text">
+                <span class="setting-title" id="night-mode-title">Red night mode</span>
+                <span class="setting-description" id="night-mode-description">Turns the screen deep red to help protect your night vision outside.</span>
+              </span>
+              <span class="switch" aria-hidden="true">
+                <span class="switch-state">Off</span>
+                <span class="switch-track"><span class="switch-knob"></span></span>
+              </span>
+            </button>
+            <p class="save-note" id="night-mode-note" role="status"></p>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="location-title">
+          <h2 class="group-title" id="location-title">Observing location</h2>
+          <div class="card stack">
+            <div id="location-summary">
+              <p class="card-text" id="location-empty">No observing location yet. Use GPS where you set up the telescope, or type in the coordinates.</p>
+              <dl class="facts" id="location-details" hidden>
+                <div><dt>Latitude</dt><dd id="location-latitude"></dd></div>
+                <div><dt>Longitude</dt><dd id="location-longitude"></dd></div>
+                <div><dt>Elevation</dt><dd id="location-elevation"></dd></div>
+                <div><dt>Source</dt><dd id="location-source"></dd></div>
+              </dl>
             </div>
-          </li>
-          <li class="tip">
-            <span class="tip-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><path d="M10 14.3V5a2 2 0 1 1 4 0v9.3a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></svg>
-            </span>
-            <div class="tip-text">
-              <h3>Let the telescope cool</h3>
-              <p>Carry the telescope outside about 30 minutes early so its mirror can match the night air. The views get sharper.</p>
+            <p class="notice" id="location-notice" hidden></p>
+            <p class="status" id="location-status" role="status"></p>
+            <div class="button-row">
+              <button type="button" class="button button-primary" id="gps-button">Use my current location</button>
+              <button type="button" class="button button-secondary" id="manual-toggle" aria-expanded="false" aria-controls="manual-form">Enter coordinates</button>
             </div>
-          </li>
-          <li class="tip tip-safety">
-            <span class="tip-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path d="M3.5 3.5l17 17"/></svg>
-            </span>
-            <div class="tip-text">
-              <h3>Never look at the Sun</h3>
-              <p>Never point a telescope or binoculars at or near the Sun. It can permanently damage eyes in an instant.</p>
+            <p class="hint" id="gps-unsupported" hidden>This browser can’t share its location, so type in the coordinates instead.</p>
+
+            <form class="form" id="manual-form" novalidate hidden>
+              <div class="field">
+                <label for="latitude-input">Latitude</label>
+                <p class="hint" id="latitude-hint">Decimal degrees from −90 to 90. Use a minus sign for south.</p>
+                <input id="latitude-input" name="latitude" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="latitude-hint latitude-error">
+                <p class="field-error" id="latitude-error"></p>
+              </div>
+              <div class="field">
+                <label for="longitude-input">Longitude</label>
+                <p class="hint" id="longitude-hint">Decimal degrees from −180 to 180. Use a minus sign for west.</p>
+                <input id="longitude-input" name="longitude" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="longitude-hint longitude-error">
+                <p class="field-error" id="longitude-error"></p>
+              </div>
+              <div class="field">
+                <label for="elevation-input">Elevation in metres <span class="optional">(optional)</span></label>
+                <p class="hint" id="elevation-hint">Height above sea level. Leave blank if you don’t know it; 0 m is used.</p>
+                <input id="elevation-input" name="elevation" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="elevation-hint elevation-error">
+                <p class="field-error" id="elevation-error"></p>
+              </div>
+              <div class="button-row">
+                <button type="submit" class="button button-primary">Save location</button>
+                <button type="button" class="button button-secondary" id="manual-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="settings-group" id="timezone-group" aria-labelledby="timezone-title" hidden>
+          <h2 class="group-title" id="timezone-title">Observing time zone</h2>
+          <div class="card stack">
+            <div>
+              <p class="badge" id="timezone-label"></p>
+              <p class="value-large" id="timezone-value"></p>
+              <p class="hint" id="timezone-now"></p>
             </div>
-          </li>
-        </ul>
-      </section>
-    </main>
+            <p class="card-text" id="timezone-explain"></p>
+            <form class="form" id="timezone-form" novalidate>
+              <div class="field">
+                <label for="timezone-input">Observing location’s time zone</label>
+                <p class="hint" id="timezone-hint">A Region/City name, for example America/Toronto or Europe/London.</p>
+                <input id="timezone-input" name="timeZone" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="timezone-hint timezone-error">
+                <p class="field-error" id="timezone-error"></p>
+              </div>
+              <div class="button-row">
+                <button type="submit" class="button button-primary">Save time zone</button>
+                <button type="button" class="button button-secondary" id="timezone-device" hidden>Use device time zone</button>
+              </div>
+            </form>
+            <p class="status" id="timezone-status" role="status"></p>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="help-group-title">
+          <h2 class="group-title" id="help-group-title">Help</h2>
+          <a class="card link-row" href="#help">
+            <span class="link-text">
+              <span class="link-title">What does this mean?</span>
+              <span class="link-description">Plain-language explanations of sky words like altitude, azimuth, and twilight.</span>
+            </span>
+            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </section>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section class="view" id="view-help" aria-labelledby="help-title" hidden>
+      <header class="view-header">
+        <a class="button button-ghost back-link" href="#settings" data-back="settings">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          Settings
+        </a>
+        <h1 id="help-title" tabindex="-1">What does this mean?</h1>
+        <p class="tagline">Short explanations of the words used when finding things in the night sky. Tap a word to read about it.</p>
+      </header>
+
+      <div class="content">
+        <section class="card glossary" aria-labelledby="glossary-position">
+          <h2 id="glossary-position">Where things are in the sky</h2>
+          <details class="term">
+            <summary>Altitude</summary>
+            <p>How high something is above the horizon, measured in degrees. The horizon is 0° and straight overhead is 90°. A negative altitude means the object is below the horizon, so you can’t see it.</p>
+          </details>
+          <details class="term">
+            <summary>Azimuth</summary>
+            <p>The direction around the horizon, measured in degrees clockwise from true north: north is 0°, east is 90°, south is 180°, and west is 270°. True north is the direction to the North Pole, which can differ from where a magnetic compass points.</p>
+          </details>
+          <details class="term">
+            <summary>Culmination</summary>
+            <p>The moment an object reaches its highest point in the sky for the day, as it crosses the imaginary north–south line that runs across the sky through the point straight overhead. Objects usually look clearest around then, because you are looking through less air.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-brightness">
+          <h2 id="glossary-brightness">How bright and how dark</h2>
+          <details class="term">
+            <summary>Apparent magnitude</summary>
+            <p>How bright something looks from Earth. Smaller numbers mean brighter, and the very brightest things have negative numbers. Each step of 1 is about 2.5 times brighter or fainter. From a dark site, the faintest stars you can see without a telescope are around magnitude 6.</p>
+          </details>
+          <details class="term">
+            <summary>Bortle scale</summary>
+            <p>A 1 to 9 scale for how dark the sky is where you observe. Class 1 is an excellent dark site far from any town; class 9 is an inner-city sky where only the brightest stars show. Lower numbers mean darker skies and more faint things to find.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-twilight">
+          <h2 id="glossary-twilight">Twilight and darkness</h2>
+          <p class="card-text">After sunset the sky darkens in stages, named by how far the Sun is below the horizon. The same stages happen in reverse before sunrise.</p>
+          <details class="term">
+            <summary>Civil twilight</summary>
+            <p>The first stage after sunset, or the last before sunrise, while the Sun is between 0° and 6° below the horizon. The sky is still bright, and only the brightest planets and stars appear.</p>
+          </details>
+          <details class="term">
+            <summary>Nautical twilight</summary>
+            <p>While the Sun is between 6° and 12° below the horizon. The sky gets much darker, the horizon becomes hard to see, and many stars come out.</p>
+          </details>
+          <details class="term">
+            <summary>Astronomical twilight</summary>
+            <p>While the Sun is between 12° and 18° below the horizon. The sky looks dark to most people, but a faint glow still hides the dimmest galaxies and nebulae.</p>
+          </details>
+          <details class="term">
+            <summary>Astronomical darkness</summary>
+            <p>When the Sun is at least 18° below the horizon, so sunlight no longer brightens the sky at all. This is the best time for faint objects, although moonlight and city lights can still brighten the sky. Far from the equator in summer, it may never get this dark.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-moon">
+          <h2 id="glossary-moon">The Moon</h2>
+          <details class="term">
+            <summary>Moon illumination</summary>
+            <p>How much of the Moon’s face we see lit by the Sun, shown as a percentage: 0% is a new moon and 100% is a full moon. It says nothing about how high the Moon is. A full moon can still be below the horizon.</p>
+          </details>
+          <details class="term">
+            <summary>Moon interference</summary>
+            <p>A bright Moon lights up the whole sky, which can wash out faint things such as galaxies and nebulae, especially those close to the Moon in the sky. The Moon itself, the planets, and bright stars stay easy to see.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-pointing">
+          <h2 id="glossary-pointing">Pointing the telescope</h2>
+          <details class="term">
+            <summary>Alignment reference</summary>
+            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as a planet or star in the eyepiece and confirm it. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
+          </details>
+          <details class="term">
+            <summary>Delta-AZ</summary>
+            <p>How far to turn the telescope’s base from your confirmed reference object to a target, in degrees of azimuth. A positive number means turn clockwise as seen from above (toward east); a negative number means turn the other way (toward west). It always takes the shorter way around, and both positions are worked out for the same place and the same moment.</p>
+          </details>
+          <details class="term">
+            <summary>Delta-ALT</summary>
+            <p>How far to raise or lower the telescope tube from your confirmed reference object to a target, in degrees of altitude. A positive number means raise it; a negative number means lower it. Both positions are worked out for the same place and the same moment.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-time">
+          <h2 id="glossary-time">Location and time</h2>
+          <details class="term">
+            <summary>IANA time zone</summary>
+            <p>The standard name for a time zone, written as Region/City, such as America/Toronto or Europe/London. Unlike a fixed offset such as UTC−5, it includes that place’s daylight-saving changes.</p>
+          </details>
+          <details class="term">
+            <summary>Device time zone</summary>
+            <p>The time zone your phone or tablet is set to. The app uses it as a provisional guess for your observing site, which is right when you observe near home. If you observe somewhere in a different time zone, enter that place’s time zone in Settings.</p>
+          </details>
+        </section>
+      </div>
+    </section>
+
   </div>
 </body>
 </html>

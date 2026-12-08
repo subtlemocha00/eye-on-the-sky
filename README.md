@@ -48,7 +48,7 @@ See [`docs/PROJECT_SPEC.md`](docs/PROJECT_SPEC.md) for the complete product requ
 
 1. Open the deployed HTTPS URL on the phone.
 2. Set the observing location using the one-shot GPS refresh or enter latitude and longitude manually.
-3. Confirm the saved location and optional elevation in Settings.
+3. Confirm the saved location and optional elevation in Settings. Check the observing time zone: the app starts with the device's time zone, labelled as provisional, and you can enter the observing location's zone (for example `America/Toronto`).
 4. Level the Dobsonian base reasonably well. The app assumes the mount's azimuth and altitude axes correspond to the local horizon.
 5. When ready to observe, choose a pointing reference:
    - **True North:** use a separately established True North direction. If using a magnetic compass, account for local magnetic declination.
@@ -83,6 +83,12 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000` in a browser. Local HTTPS is not required for localhost, but deployed use must be over HTTPS.
+
+Unit tests for the pure modules use Node's built-in test runner (Node 22 or later; no packages to install):
+
+```bash
+node --test "tests/*.test.mjs"
+```
 
 ## Deployment
 

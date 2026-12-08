@@ -130,8 +130,71 @@ Use namespaced, versioned keys:
 
 | Key | Contents |
 |---|---|
-| `eots.location.v1` | Latitude, longitude, elevation, source (`saved`, `gps`, or `manual`), timestamp, and resolved time-zone identifier when available. |
-| `eots.settings.v1` | Night-mode state, Bortle filter enabled state, Bortle class, and wake-lock enabled state. |
+| `eots.location.v1` | Latitude, longitude, elevation, acquisition source (`gps` or `manual`), timestamp, and the observing time-zone identifier with its provenance. See §5.1. |
+| `eots.settings.v1` | Night-mode state, Bortle filter enabled state, Bortle class, and wake-lock enabled state. See §5.2. |
+
+### 5.1 Location record (`eots.location.v1`)
+
+```json
+{
+  "latitude": 51.4779,
+  "longitude": -0.0015,
+  "elevationMeters": 46,
+  "elevationKnown": true,
+  "source": "manual",
+  "timestamp": "2026-12-08T20:00:00.000Z",
+  "timeZone": "Europe/London",
+  "timeZoneSource": "manual"
+}
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `latitude` | number | Required. Finite decimal degrees, inclusive range `[-90, 90]`; negative is south. |
+| `longitude` | number | Required. Finite decimal degrees, inclusive range `[-180, 180]`; negative is west. |
+| `elevationMeters` | number | Metres above sea level, finite, range `[-500, 9000]`. `0` when unknown. |
+| `elevationKnown` | boolean | `false` when the elevation was left blank or GPS gave no plausible altitude, so the `0` m default is shown as unknown. |
+| `source` | string | Required. How the coordinates were acquired: `gps` (a successful user-requested geolocation fix) or `manual` (entered or deliberately edited by the user, including an elevation-only edit). |
+| `timestamp` | string | ISO 8601 UTC time the location was acquired or last edited. |
+| `timeZone` | string or null | IANA Region/City identifier for the observing location, validated with `Intl.DateTimeFormat`. `null` when unset. |
+| `timeZoneSource` | string or null | `device` (the browser's own zone, a provisional fallback), `manual` (entered by the user), or `null` when unset. |
+
+`saved` is not stored as a source. It is a runtime display state only: a location loaded from storage at startup is shown as “Saved on this device”, together with its stored acquisition source.
+
+Validation and fallbacks:
+
+- Manual input is parsed as a plain decimal (`43.6532`, `-79.3832`, `+12`, `.5`). Empty required fields, non-numeric text, comma decimals, exponent notation, `NaN`, infinities, and out-of-range values are rejected with field-specific messages. Values are never clamped, wrapped, swapped, or repaired. A blank elevation means unknown and stores `0` with `elevationKnown: false`.
+- A GPS fix is accepted only when latitude and longitude are valid. Its altitude is used only when it is a finite number in the elevation range; otherwise `0` with `elevationKnown: false`. Browser altitude is height above the WGS 84 ellipsoid and is treated as an approximation the user may edit.
+- On load, a record without valid `latitude`, `longitude`, and `source` is not used; the app shows that the saved location could not be read and offers GPS and manual entry. An invalid elevation alone falls back to `0`/unknown, and an invalid time zone alone falls back to the device rule below; the coordinates are kept. Loading never rewrites the record.
+
+Time-zone rules (owner decision; see `OPEN_DECISIONS.md`):
+
+- A newly saved location takes the device zone from `Intl.DateTimeFormat().resolvedOptions().timeZone` as `timeZoneSource: "device"`. The interface labels it “Device time zone — provisional” and explains that it may differ from the observing location's zone.
+- The user may enter an IANA Region/City identifier (for example `America/Toronto`). A valid entry is stored with `timeZoneSource: "manual"` and labelled “Observing time zone — set manually”. It takes precedence over the device zone.
+- Fixed offsets are not accepted: `UTC`, `GMT`, `Etc/*`, and offset strings such as `UTC-5` or `+05:00` are rejected because they cannot follow daylight-saving changes. The identifier the user typed is stored (with letter case corrected), even where `Intl` reports a legacy canonical alias.
+- If the browser cannot provide a valid Region/City zone, `timeZone` and `timeZoneSource` are `null`, the interface shows “Time zone not set”, and the user is asked to enter one. UTC is never assumed.
+- Replacing the coordinates (new GPS fix or new manual latitude/longitude) returns the zone to the device fallback, because a manual zone may belong to the previous place. An edit that keeps the same latitude and longitude (for example elevation only) keeps the zone in effect.
+- A future approved resolver (for example a forecast response's zone) may replace only a `device` value, recording its own documented provenance. It must never overwrite a `manual` value.
+- Every observing-time display must format with `Intl.DateTimeFormat` and an explicit `timeZone` taken from this record, never the browser's implicit zone.
+
+### 5.2 Settings record (`eots.settings.v1`)
+
+```json
+{ "nightMode": true, "bortleEnabled": false, "bortleClass": 4, "wakeLockEnabled": false }
+```
+
+| Field | Type | Default | Rule |
+|---|---|---|---|
+| `nightMode` | boolean | `false` | Deep-red palette when `true`. |
+| `bortleEnabled` | boolean | `false` | Stored for P5; no control yet. |
+| `bortleClass` | integer or null | absent | When present, an integer `1`–`9` (or `null`). No class is invented. Stored for P5. |
+| `wakeLockEnabled` | boolean | `false` | Stored for P7; no control yet. |
+
+- Each known field is validated on its own; an invalid value falls back to its default without affecting the others.
+- A write re-reads the record and changes only the requested field. Valid known fields and properties this version does not recognize are preserved; invalid known fields are dropped (their defaults already apply).
+- Only deliberate changes are written. Fields that were never chosen are not filled in with defaults.
+- The P0 record shape (`{"nightMode": true}`) is already valid under this schema; no migration is needed.
+- `js/theme-boot.js` reads `nightMode` before first paint using the same rule (a plain object with `nightMode === true`); an automated test keeps the two readers consistent.
 | `eots.weather.v1` | Last-good Open-Meteo response, fetch timestamp, and response time-zone metadata. |
 | `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. |
 
@@ -142,6 +205,8 @@ Use namespaced, versioned keys:
 - Missing or corrupt settings fall back to safe defaults.
 - Corrupt cached weather is ignored and treated as unavailable.
 - A failed storage operation must not prevent the app from loading or calculating the sky.
+- Each key is read, validated, and written independently: a corrupt location never discards valid settings, and vice versa. Saving a location writes only `eots.location.v1`; saving a setting writes only `eots.settings.v1`.
+- When a write fails, the change still applies for the current session and the interface says plainly that it could not be saved on this device.
 - Never persist the actual GPS permission state as if it were a location source; store only the location and its acquisition source.
 
 ## 6. Initial safe defaults

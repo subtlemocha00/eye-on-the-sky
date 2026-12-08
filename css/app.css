@@ -8,6 +8,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius-lg: 20px;
   --radius-md: 14px;
+  --radius-sm: 12px;
   --touch-min: 48px;
 }
 
@@ -20,10 +21,12 @@
   --surface: #0f131a;
   --surface-raised: #161b25;
   --border: #242b37;
+  --border-strong: #3a4354;
   --text: #e8ecf3;
   --text-muted: #a5afbf;
   --accent: #a3bcff;
   --on-accent: #07090d;
+  --danger: #ffb4a8;
   --moon: #f2d58c;
   --focus: #d6e1ff;
   --switch-off: #2a3241;
@@ -39,10 +42,12 @@
   --surface: #110202;
   --surface-raised: #190303;
   --border: #3b0807;
+  --border-strong: #5a0d0a;
   --text: #f04a3e;
   --text-muted: #d9463a;
   --accent: #e2392d;
   --on-accent: #050000;
+  --danger: #ff6d61;
   --moon: #ff5446;
   --focus: #ff6d61;
   --switch-off: #2a0504;
@@ -54,6 +59,11 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Components set their own display, so make `hidden` always win. */
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -99,10 +109,17 @@ body {
   outline-offset: 3px;
 }
 
+/* View headings receive focus on navigation for screen readers; no ring is needed there. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 h1,
 h2,
 h3,
-p {
+p,
+dl,
+dd {
   margin: 0;
 }
 
@@ -111,7 +128,6 @@ p {
 .app {
   display: flex;
   flex-direction: column;
-  gap: 28px;
   width: 100%;
   max-width: 36rem;
   min-height: 100vh;
@@ -124,13 +140,19 @@ p {
     max(20px, env(safe-area-inset-left));
 }
 
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
 .content {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Intro */
+/* Home intro */
 
 .intro {
   display: flex;
@@ -139,12 +161,20 @@ p {
   gap: 10px;
 }
 
+.intro-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
 .mark-tile {
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
-  margin-bottom: 8px;
   border-radius: 18px;
   background-color: var(--surface-raised);
   border: 1px solid var(--border);
@@ -179,6 +209,19 @@ h1 {
   max-width: 30rem;
 }
 
+/* View header with a back link */
+
+.view-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.back-link {
+  margin-left: -10px;
+}
+
 /* Cards */
 
 .card {
@@ -192,6 +235,109 @@ h1 {
   font-size: 1.125rem;
   font-weight: 650;
   margin-bottom: 14px;
+}
+
+.card-text {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.card > .card-text + .button {
+  margin-top: 16px;
+}
+
+/* Vertical rhythm inside a card; empty status lines take no space. */
+.stack > * + * {
+  margin-top: 16px;
+}
+
+.stack > .status:empty {
+  margin-top: 0;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-title {
+  padding-left: 4px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+/* Buttons and button-like links */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.button-secondary {
+  background-color: var(--surface-raised);
+  border-color: var(--border-strong);
+}
+
+.button-ghost {
+  padding-left: 10px;
+  padding-right: 12px;
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.button-icon {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button-row > .button {
+  flex: 1 1 auto;
+}
+
+@media (hover: hover) {
+  .button-secondary:hover,
+  .button-ghost:hover {
+    background-color: var(--surface-raised);
+    border-color: var(--border-strong);
+  }
 }
 
 /* Night-mode switch: the whole row is the button, so the touch target is generous. */
@@ -304,6 +450,206 @@ h1 {
   padding: 0;
 }
 
+/* Location summary */
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts > div:first-child {
+  padding-top: 0;
+}
+
+.facts dt {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.facts dd {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-raised);
+  font-size: 0.9375rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Time zone */
+
+.badge {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background-color: var(--surface-raised);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.value-large {
+  font-size: 1.25rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Forms */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 650;
+}
+
+.optional {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  caret-color: var(--text);
+  font: inherit;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+/* Help link row */
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.link-title {
+  font-weight: 650;
+}
+
+.link-description {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+@media (hover: hover) {
+  .link-row:hover {
+    background-color: var(--surface-raised);
+  }
+}
+
+/* Glossary */
+
+.glossary h2 {
+  margin-bottom: 6px;
+}
+
+.glossary > .card-text {
+  margin-bottom: 8px;
+}
+
+.term {
+  border-top: 1px solid var(--border);
+}
+
+.term:first-of-type {
+  border-top: 0;
+}
+
+.term summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--touch-min);
+  padding: 10px 2px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.term summary::-webkit-details-marker {
+  display: none;
+}
+
+.term summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.term[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.term p {
+  padding: 0 2px 14px;
+}
+
 /* Tips */
 
 .tips {
@@ -362,14 +708,17 @@ h1 {
   font-size: 0.9375rem;
 }
 
-/* Larger screens: a little more breathing room, content centred vertically. */
+/* Larger screens: a little more breathing room. */
 
 @media (min-width: 640px) {
   .app {
     justify-content: center;
-    gap: 36px;
     padding-left: max(32px, env(safe-area-inset-left));
     padding-right: max(32px, env(safe-area-inset-right));
+  }
+
+  .view {
+    gap: 36px;
   }
 
   h1 {
@@ -382,5 +731,9 @@ h1 {
 
   .card-setting {
     padding: 8px;
+  }
+
+  .button-row > .button {
+    flex: 0 1 auto;
   }
 }

@@ -56,8 +56,9 @@ Do not place every technical statistic on the dashboard. A user should not need 
 - Provide a visible, user-initiated, one-shot GPS refresh using `navigator.geolocation.getCurrentPosition`. Never use `watchPosition`.
 - Provide manual latitude and longitude entry so the app remains fully usable when location permission is denied.
 - Provide optional elevation in metres, defaulting to 0 when unknown.
-- Show the active coordinates and whether they came from saved, GPS, or manual entry.
+- Show the active coordinates and whether they came from saved, GPS, or manual entry. The stored record keeps the acquisition source (`gps` or `manual`); “saved” is shown when a stored location is restored at startup.
 - Persist the location under `eots.location.v1`.
+- Observing time zone: a newly saved location uses the device's IANA time zone as a provisional fallback, visibly labelled “Device time zone — provisional” with a note that it may differ from the observing location's zone. The user can enter the observing location's IANA Region/City zone (for example `America/Toronto`); a valid entry is labelled “Observing time zone — set manually” and takes precedence. Fixed UTC offsets are not accepted. If the browser cannot provide a valid zone, show it as not set and ask for one; never assume UTC. New coordinates reset a manual zone to the device fallback; an elevation-only edit does not. The zone is never inferred from coordinates or fetched from a network service. Observing times are always formatted with this explicit zone, never silently mixed with the device's implicit zone. See `DATA_SCHEMAS.md` §5.1.
 - Settings include night mode, Bortle filter, and optional wake lock.
 - Include an accessible Help / “What does this mean?” section with short definitions and practical explanations for at least: altitude, azimuth, apparent magnitude, Bortle scale, civil/nautical/astronomical twilight, astronomical darkness, culmination, Moon illumination, Moon interference, alignment reference, delta-AZ, and delta-ALT.
 
@@ -147,7 +148,7 @@ Rank recommendations so the easiest candidates appear first; do not present a de
 - Include a “Tonight at 10 PM” preset.
 - Recalculate positions, altitude, azimuth, visibility, and object ordering when the selected time changes.
 - Clearly label whether the display is showing now or a future selected time.
-- Display local civil time for the observing location. The exact time-zone source must be consistent and documented; see `OPEN_DECISIONS.md`.
+- Display local civil time for the observing location, using the observing time zone defined in §4.2 and `DATA_SCHEMAS.md` §5.1, and show which kind of zone is in use when it is only the provisional device zone.
 
 ### 4.8 Darkness and twilight
 

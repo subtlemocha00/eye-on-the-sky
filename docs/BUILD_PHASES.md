@@ -33,6 +33,7 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 - Explicit one-shot GPS refresh control.
 - Manual latitude/longitude entry and optional elevation.
 - Location source display.
+- Observing time zone: provisional device-zone fallback, clearly labelled, with a manual IANA override.
 - Versioned local-storage layer with validation and safe defaults.
 - Settings screen and the plain-language astronomy glossary/help section.
 
@@ -45,6 +46,8 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 - [ ] Reload restores valid settings and location.
 - [ ] Manually corrupting each stored JSON value does not white-screen the app; the app reports/falls back safely.
 - [ ] Help entries explain key concepts in accessible language.
+- [ ] The device-time-zone fallback is visibly identified as provisional; a manual IANA override works and persists.
+- [ ] The service worker caches and serves all new P1 assets offline.
 - [ ] Zero console errors.
 
 ## P2 — Astronomy core (pure calculations and reference tests)

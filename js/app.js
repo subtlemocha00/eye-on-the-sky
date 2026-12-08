@@ -1,5 +1,8 @@
-import { loadSettings, nightModeOf, saveNightMode } from './settings.js';
+import { browserStorage } from './storage.js';
+import { loadSettings, nightModeIsOn, updateSettings } from './settings.js';
 import { applyTheme } from './theme.js';
+import { startRouter } from './router.js';
+import { setUpLocation } from './location-ui.js';
 
 const SAVE_FAILED_MESSAGE =
   'This choice could not be saved on this device, so it will reset the next time the app opens.';
@@ -9,12 +12,13 @@ function setUpNightMode() {
   const stateLabel = toggle.querySelector('.switch-state');
   const note = document.getElementById('night-mode-note');
 
-  const { record, warning } = loadSettings();
-  if (warning !== null) {
-    console.warn(`Eye on the Sky: ${warning}`);
+  const { settings, issue } = loadSettings(browserStorage());
+  if (issue !== null) {
+    console.warn(`Eye on the Sky: ${issue}`);
+    note.textContent = issue;
   }
 
-  let nightMode = nightModeOf(record);
+  let nightMode = nightModeIsOn(settings);
 
   function render() {
     applyTheme(nightMode);
@@ -27,7 +31,8 @@ function setUpNightMode() {
   toggle.addEventListener('click', () => {
     nightMode = !nightMode;
     render();
-    note.textContent = saveNightMode(nightMode) ? '' : SAVE_FAILED_MESSAGE;
+    const { saved } = updateSettings(browserStorage(), { nightMode });
+    note.textContent = saved ? '' : SAVE_FAILED_MESSAGE;
   });
 }
 
@@ -44,4 +49,6 @@ function registerServiceWorker() {
 }
 
 setUpNightMode();
+setUpLocation();
+startRouter();
 registerServiceWorker();
