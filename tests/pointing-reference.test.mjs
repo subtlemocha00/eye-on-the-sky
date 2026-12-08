@@ -38,6 +38,8 @@ test('confirming an object stores its AZ/ALT at the exact confirmation instant',
   const expected = bodyPosition('Saturn', CONFIRMED_AT, observer);
   assert.deepEqual(result.reference, {
     mode: 'object',
+    id: 'saturn',
+    kind: 'body',
     body: 'Saturn',
     azimuth: expected.azimuth,
     altitude: expected.altitude,
@@ -101,7 +103,7 @@ test('rebasing captures the new target at the actual confirmation instant', () =
   assert.equal(result.ok, true);
   const jupiter = bodyPosition('Jupiter', later, observer);
   assert.deepEqual(store.get(), {
-    mode: 'object', body: 'Jupiter', azimuth: jupiter.azimuth, altitude: jupiter.altitude, capturedAtMs: later.getTime(),
+    mode: 'object', id: 'jupiter', kind: 'body', body: 'Jupiter', azimuth: jupiter.azimuth, altitude: jupiter.altitude, capturedAtMs: later.getTime(),
   });
 });
 
@@ -166,12 +168,15 @@ test('the reference is never written to any storage', async () => {
   }
 });
 
-test('reference candidates are the Moon and planets up at the actual instant, highest first', () => {
+test('without the catalog, reference candidates are the bright Moon and planets up at the actual instant', () => {
   const candidates = referenceCandidates(greenwich(), CONFIRMED_AT);
-  assert.deepEqual(candidates.map((position) => position.body), ['Moon', 'Uranus', 'Saturn', 'Neptune', 'Jupiter']);
-  assert.ok(candidates.every((position) => position.altitude > 0));
+  // P5: Uranus and Neptune are too faint to pick out by eye (magnitude > 4.0), so they are no
+  // longer offered; Jupiter at 2.8° is offered but marked low and ranked after the others.
+  assert.deepEqual(candidates.map((candidate) => candidate.name), ['Moon', 'Saturn', 'Jupiter']);
+  assert.deepEqual(candidates.map((candidate) => candidate.marginal), [false, false, true]);
+  assert.ok(candidates.every((candidate) => candidate.altitude > 0));
   // At 6 PM Jupiter has not risen, so it cannot be offered for centring then.
-  const early = referenceCandidates(greenwich(), at('2026-12-22T18:00:00Z')).map((position) => position.body);
+  const early = referenceCandidates(greenwich(), at('2026-12-22T18:00:00Z')).map((candidate) => candidate.name);
   assert.equal(early.includes('Jupiter'), false);
   // Listing candidates never activates one.
   const store = createReferenceStore();

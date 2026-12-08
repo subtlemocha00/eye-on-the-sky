@@ -10,6 +10,8 @@ The owner confirms that `facts.json` already exists in the project root and is c
 
 Before P6, Claude must inspect the actual `facts.json`, report its exact fact count, unique target labels, category counts, duplicate IDs, and schema compatibility. Preserve every approved fact's wording, target, and category. Do not regenerate, rephrase, reduce, expand, or overwrite the dataset. If its actual structure differs from `DATA_SCHEMAS.md`, stop and report the differences for approval before changing either the file or schema. Never fall back to the original handoff's seven-target/approximately-50-fact draft.
 
+P5 observation for P6 (read-only inspection, file unchanged): `facts.json` is currently a bare JSON array of 165 facts, not the versioned root object that `DATA_SCHEMAS.md` §2 describes. P5 only checks that each catalog `factTarget` is one of its existing target labels. The structural difference is left for the P6 report and approval.
+
 Item 2 (numeric weather verdict thresholds) was confirmed by the owner for P4 and is now listed under Confirmed decisions.
 
 ## Confirmed decisions
@@ -27,6 +29,13 @@ Item 2 (numeric weather verdict thresholds) was confirmed by the owner for P4 an
 - Use fixed reference coordinates for development tests; do not embed the user's home coordinates in source code.
 - Observing-location time zone (decided before P1): use the phone/browser's IANA time zone as a provisional fallback, label it explicitly as the device time zone, and let the user manually specify the observing location's IANA time zone. Never silently imply that the device time zone is verified for the observing location. A manual zone persists with the location, is reset to the device fallback when the coordinates are replaced, and is never overwritten by any later automatic resolver; a later approved resolver may replace only the provisional device value. No zone is inferred from coordinates or fetched from a network service. Details: `DATA_SCHEMAS.md` §5.1.
 - No runtime AI, no backend, no local server dependency, no framework, and no build step.
+- P5 catalog and alignment choices (as built; details in `DATA_SCHEMAS.md` §3–§4 and `docs/CATALOG_SOURCES.md`):
+  - **Catalog contents.**
+    - Constellations are represented by one real guide star (`anchorStar`).
+    - M81 and M82 are separate entries.
+    - The Double Cluster uses NGC 869's position and has `mag: null` (“visibility unassessed”), because no source gives one reliable value.
+    - Catalog types are limited to star, constellation, nebula, cluster, and galaxy.
+  - **Alignment Targets.** They are shown at the actual current instant: a reference can only be confirmed now, and confirming resets the selected time to Now. They are limited to objects of magnitude 4.0 or brighter, so Uranus and Neptune are no longer offered as they were in P3, and at most 8 are shown. Owner review is welcome on any of these.
 
 ## Items that do not block P0
 

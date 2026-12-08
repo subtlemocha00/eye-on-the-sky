@@ -456,6 +456,14 @@ h1 {
   padding: 0;
 }
 
+.card-setting > .field {
+  padding: 0 16px;
+}
+
+.card-setting.stack > * + * {
+  margin-top: 12px;
+}
+
 /* Location summary */
 
 .facts > div {
@@ -480,6 +488,18 @@ h1 {
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Sentence-length values read as text under their label, not as a right-aligned figure. */
+.facts > .facts-prose {
+  display: block;
+}
+
+.facts > .facts-prose dd {
+  margin-top: 4px;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: normal;
 }
 
 .status {
@@ -968,6 +988,163 @@ h1 {
 
 #sky-rising .sky-status {
   color: var(--text-muted);
+}
+
+.sky-warning {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--moon);
+  border-radius: 999px;
+  color: var(--moon);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+/* Stars and deep-sky objects: collapsible groups under the Moon and planets */
+
+.sky-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sky-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+}
+
+.sky-group-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-min);
+  padding: 10px 14px 10px 16px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sky-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sky-group-summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.sky-group[open] > .sky-group-summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.sky-group-summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.sky-group-title {
+  flex: 1 1 auto;
+  font-weight: 650;
+}
+
+.sky-group-count {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.sky-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px 14px;
+}
+
+.sky-group-body > .hint,
+.sky-group-body > .card-text,
+.sky-subheading {
+  padding: 0 4px;
+}
+
+.sky-subheading {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.sky-group-body > ul[id$="-rising"] .sky-status {
+  color: var(--text-muted);
+}
+
+.moon-hint {
+  color: var(--moon);
+}
+
+.limits-table {
+  width: 100%;
+  margin: 0 0 14px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.limits-table caption {
+  padding-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.limits-table th,
+.limits-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.limits-table th {
+  color: var(--text-muted);
+  font-weight: 650;
+}
+
+.select {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.select option {
+  background-color: var(--surface-raised);
+  color: var(--text);
+}
+
+.choice-warning {
+  color: var(--moon);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.object-note {
+  margin-bottom: 16px;
 }
 
 /* Object details and pointing */

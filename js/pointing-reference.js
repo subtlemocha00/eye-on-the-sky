@@ -6,13 +6,18 @@
 // telescope physically points until the user moves it, so the stored numbers are never
 // recalculated as the object drifts across the sky. Only a new confirmation replaces them.
 
-import { bodyPosition, requireInstant, requireObservableBody, requireObserver } from './astro-core.js';
+import { bodyPosition, isObservableBody, requireInstant, requireObserver } from './astro-core.js';
+import { isCatalogObject } from './catalog.js';
+import { fixedObjectPosition } from './fixed-objects.js';
 
 /**
  * @typedef {{ mode: 'north', confirmedAtMs: number } |
- *   { mode: 'object', body: string, azimuth: number, altitude: number, capturedAtMs: number }} PointingReference
- *   azimuth/altitude: degrees, the confirmed mechanical direction; capturedAtMs: the
- *   confirmation instant in epoch milliseconds.
+ *   { mode: 'object', id: string, kind: 'body'|'fixed', body: string,
+ *     azimuth: number, altitude: number, capturedAtMs: number }} PointingReference
+ *   id: the object's stable id (a body name in lower case, or the catalog id), never an engine
+ *   slot; kind: 'body' for the Moon or a planet, 'fixed' for a catalog object; body: the
+ *   display name; azimuth/altitude: degrees, the confirmed mechanical direction;
+ *   capturedAtMs: the confirmation instant in epoch milliseconds.
  */
 
 /** True North, as the user confirms they have established it independently. */
@@ -20,17 +25,29 @@ export function northReference(now) {
   return Object.freeze({ mode: 'north', confirmedAtMs: requireInstant(now, 'now').getTime() });
 }
 
+// What can be a reference: an observable body name (never the Sun) or a validated catalog object.
+function describeTarget(target) {
+  if (typeof target === 'string' && isObservableBody(target)) {
+    return { id: target.toLowerCase(), kind: 'body', name: target, position: (date, observer) => bodyPosition(target, date, observer) };
+  }
+  if (isCatalogObject(target)) {
+    return { id: target.id, kind: 'fixed', name: target.name, position: (date, observer) => fixedObjectPosition(target, date, observer) };
+  }
+  throw new TypeError(`Not an observable body or catalog object: ${String(target?.id ?? target)}`);
+}
+
 /**
- * Captures an object reference at the actual confirmation instant `now`. The object must be
+ * Captures an object reference at the actual confirmation instant `now`. `target` is an
+ * observable body name (e.g. 'Jupiter') or a validated catalog object. The object must be
  * above the horizon then, since nothing below it can be centred in the eyepiece.
  * @returns {{ ok: true, reference: PointingReference } |
  *   { ok: false, reason: 'below-horizon', altitude: number }}
  */
-export function captureObjectReference(body, observer, now) {
-  requireObservableBody(body);
+export function captureObjectReference(target, observer, now) {
+  const described = describeTarget(target);
   requireObserver(observer);
   requireInstant(now, 'now');
-  const position = bodyPosition(body, now, observer);
+  const position = described.position(now, observer);
   if (!(position.altitude > 0)) {
     return { ok: false, reason: 'below-horizon', altitude: position.altitude };
   }
@@ -38,7 +55,9 @@ export function captureObjectReference(body, observer, now) {
     ok: true,
     reference: Object.freeze({
       mode: 'object',
-      body,
+      id: described.id,
+      kind: described.kind,
+      body: described.name,
       azimuth: position.azimuth,
       altitude: position.altitude,
       capturedAtMs: now.getTime(),
@@ -51,7 +70,9 @@ export function isValidReference(reference) {
   if (reference === null || typeof reference !== 'object') return false;
   if (reference.mode === 'north') return Number.isFinite(reference.confirmedAtMs);
   if (reference.mode === 'object') {
-    return typeof reference.body === 'string'
+    return typeof reference.id === 'string' && reference.id !== ''
+      && (reference.kind === 'body' || reference.kind === 'fixed')
+      && typeof reference.body === 'string'
       && Number.isFinite(reference.azimuth) && reference.azimuth >= 0 && reference.azimuth < 360
       && Number.isFinite(reference.altitude) && reference.altitude > 0 && reference.altitude <= 90
       && Number.isFinite(reference.capturedAtMs);
@@ -82,8 +103,8 @@ export function createReferenceStore() {
       return active;
     },
     /** Confirms an object reference at the actual instant `now`; the store is unchanged on failure. */
-    confirmObject(body, observer, now) {
-      const result = captureObjectReference(body, observer, now);
+    confirmObject(target, observer, now) {
+      const result = captureObjectReference(target, observer, now);
       if (result.ok) set(result.reference, 'object');
       return result;
     },

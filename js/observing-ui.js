@@ -3,8 +3,10 @@
 // Every calculation comes from the pure modules; this file only renders and wires events.
 
 import { AstronomyError, createObserver } from './astro-core.js';
-import { DEFAULT_SKY_SORT, SKY_SORTS, bodyFromId, groupSkyEntries, skySnapshot } from './sky.js';
+import { DEFAULT_SKY_SORT, SKY_CATEGORIES, SKY_SORTS, bodyFromId, groupSkyEntries, skySnapshot } from './sky.js';
 import { directionCue } from './pointing.js';
+import { applyBortleFilter, bortleFilterState } from './bortle.js';
+import { deprioritizeWashedOut, isDeepSky } from './moon-interference.js';
 import { createReferenceStore } from './pointing-reference.js';
 import {
   advanceSelection,
@@ -27,6 +29,13 @@ const TICK_MS = 30_000;
 const NO_ZONE_TEXT = 'time unknown: set the observing time zone in Settings';
 
 const byId = (id) => document.getElementById(id);
+
+// The catalog groups under the Moon and planets, and the words used in their summaries.
+const CATALOG_GROUPS = [
+  { key: 'deep-sky', category: 'deepSky', noun: 'deep-sky objects' },
+  { key: 'stars', category: 'stars', noun: 'bright stars' },
+  { key: 'constellations', category: 'constellations', noun: 'constellations' },
+];
 
 const SORT_HINTS = {
   altitude: 'Highest in the sky first. Higher objects are easier to find and look sharper.',
@@ -71,7 +80,21 @@ export function setUpObserving() {
     risingTitle: byId('sky-rising-title'),
     risingList: byId('sky-rising'),
     down: byId('sky-down'),
+    catalogStatus: byId('sky-catalog-status'),
+    bortleNote: byId('sky-bortle-note'),
+    groups: byId('sky-groups'),
   };
+  const groupEls = CATALOG_GROUPS.map((group) => ({
+    ...group,
+    count: byId(`sky-${group.key}-count`),
+    up: byId(`sky-${group.key}-up`),
+    empty: byId(`sky-${group.key}-empty`),
+    moon: byId(`sky-${group.key}-moon`),
+    risingTitle: byId(`sky-${group.key}-rising-title`),
+    rising: byId(`sky-${group.key}-rising`),
+    down: byId(`sky-${group.key}-down`),
+    hidden: byId(`sky-${group.key}-hidden`),
+  }));
 
   const references = createReferenceStore();
   let getLocation = () => ({ location: null, timeZone: null, timeZoneSource: null });
@@ -85,6 +108,11 @@ export function setUpObserving() {
   let snapshotError = null;
   let frame = 0;
   let started = false;
+  // The bundled catalog: loading until app.js hands over the result of loadCatalog.
+  let catalog = [];
+  let catalogById = new Map();
+  let catalogState = { status: 'loading', message: '' };
+  let bortleFilter = bortleFilterState(null);
 
   // ---- Formatting in the observing time zone (never UTC or the device zone by default)
 
@@ -123,6 +151,7 @@ export function setUpObserving() {
         selected: selectedInstant(selection),
         rangeStart: rangeStart(selection),
         rangeEnd: rangeEnd(selection),
+        catalog,
       });
     } catch (error) {
       snapshotError = error;
@@ -146,6 +175,15 @@ export function setUpObserving() {
     observer: () => observer,
     snapshot: () => snapshot,
     snapshotError: () => snapshotError,
+    catalog: () => catalog,
+    bortleFilter: () => bortleFilter,
+    /** Name and reference target for a stable id, or null for an unknown id. */
+    objectInfo(id) {
+      const body = bodyFromId(id);
+      if (body !== null) return { id, name: body, target: body };
+      const object = catalogById.get(id);
+      return object === undefined ? null : { id, name: object.name, target: object };
+    },
     selection: () => selection,
     /** Sets the selected time to the actual current instant. */
     showNow() {
@@ -217,7 +255,7 @@ export function setUpObserving() {
     link.href = `#object/${entry.id}`;
     const text = document.createElement('span');
     text.className = 'sky-text';
-    for (const part of ['sky-name', 'sky-type', 'sky-status', 'sky-next']) {
+    for (const part of ['sky-name', 'sky-type', 'sky-status', 'sky-next', 'sky-warning']) {
       const span = document.createElement('span');
       span.className = part;
       text.append(span);
@@ -242,11 +280,13 @@ export function setUpObserving() {
     const items = entries.map((entry) => {
       const item = existing.get(entry.id) ?? listItem(entry);
       existing.delete(entry.id);
-      const [name, type, status, next] = item.querySelector('.sky-text').children;
+      const [name, type, status, next, warning] = item.querySelector('.sky-text').children;
       name.textContent = entry.name;
       type.textContent = entry.type;
       status.textContent = entry.state === 'up' ? directionCue(entry) : 'Below the horizon';
       next.textContent = nextEventText(entry, end);
+      warning.textContent = entry.moon?.applies ? 'Moon may wash this out' : '';
+      warning.hidden = !entry.moon?.applies;
       return item;
     });
     for (const item of existing.values()) item.remove();
@@ -265,11 +305,12 @@ export function setUpObserving() {
 
     const live = isLive(selection);
     const end = rangeEnd(selection);
-    const groups = groupSkyEntries(snapshot, sortKey);
+    const groups = groupSkyEntries(snapshot.filter(SKY_CATEGORIES.planets), sortKey);
     const when = live ? 'now' : `at ${fmt.clock(selectedInstant(selection))}`;
+    const catalogUp = renderCatalogGroups(when, end);
 
     el.upTitle.textContent = `Above the horizon ${when}`;
-    el.sort.hidden = groups.up.length < 2;
+    el.sort.hidden = groups.up.length + catalogUp < 2;
     el.sortHint.textContent = SORT_HINTS[sortKey];
     syncList(el.upList, groups.up, end);
     el.upEmpty.hidden = groups.up.length > 0;
@@ -280,6 +321,51 @@ export function setUpObserving() {
 
     el.down.hidden = groups.down.length === 0;
     el.down.textContent = `Below the horizon until after ${fmt.clock(end)}: ${groups.down.map((entry) => entry.name).join(', ')}.`;
+  }
+
+  function catalogStatusText() {
+    if (catalogState.status === 'loading') return 'Loading the stars and deep-sky objects…';
+    if (catalogState.status === 'failed') {
+      return `${catalogState.message} Only the Moon and planets are shown. Reload the app with a connection to try again.`;
+    }
+    return '';
+  }
+
+  // Renders the catalog groups; returns how many listed catalog objects are up.
+  function renderCatalogGroups(when, end) {
+    el.catalogStatus.textContent = catalogStatusText();
+    el.catalogStatus.hidden = catalogState.status === 'ready';
+    el.groups.hidden = catalogState.status !== 'ready';
+    el.bortleNote.hidden = !bortleFilter.needsClass;
+    el.bortleNote.textContent = bortleFilter.needsClass
+      ? 'The light-pollution filter is on, but no Bortle class is chosen, so nothing is hidden. Choose your class in Settings.'
+      : '';
+    if (catalogState.status !== 'ready') return 0;
+
+    let totalUp = 0;
+    for (const group of groupEls) {
+      const { shown, hidden } = applyBortleFilter(snapshot.filter(SKY_CATEGORIES[group.category]), bortleFilter);
+      const grouped = groupSkyEntries(shown, sortKey);
+      const up = deprioritizeWashedOut(grouped.up);
+      const washedOut = up.filter((entry) => entry.moon.applies && isDeepSky(entry)).length;
+      totalUp += up.length;
+
+      group.count.textContent = `${up.length} up ${when}`;
+      syncList(group.up, up, end);
+      group.empty.hidden = up.length > 0;
+      group.empty.textContent = shown.length === 0 ? `No ${group.noun} are listed for your sky.` : `None of these is above the horizon ${when}.`;
+      group.moon.hidden = washedOut === 0;
+      group.moon.textContent = washedOut === 0 ? ''
+        : `The bright Moon may wash out ${washedOut === 1 ? 'one of these' : `${washedOut} of these`}, so ${washedOut === 1 ? 'it’s' : 'they’re'} listed last.`;
+      group.risingTitle.hidden = grouped.rising.length === 0;
+      syncList(group.rising, grouped.rising, end);
+      group.down.hidden = grouped.down.length === 0;
+      group.down.textContent = `Below the horizon until after ${fmt.clock(end)}: ${grouped.down.map((entry) => entry.name).join(', ')}.`;
+      group.hidden.hidden = hidden.length === 0;
+      group.hidden.textContent = hidden.length === 0 ? ''
+        : `Hidden as probably too faint for a Bortle ${bortleFilter.bortleClass} sky: ${hidden.map((entry) => entry.name).join(', ')}.`;
+    }
+    return totalUp;
   }
 
   el.sort.addEventListener('change', (event) => {
@@ -333,7 +419,7 @@ export function setUpObserving() {
     renderTime();
     renderList();
     renderReference();
-    if (route.name === 'object') objectView.render(bodyFromId(route.param));
+    if (route.name === 'object') objectView.render(route.param);
     if (route.name === 'pointing') pointingView.render();
   }
 
@@ -367,6 +453,29 @@ export function setUpObserving() {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') tick();
       });
+    },
+    /**
+     * The result of loadCatalog. Invalid entries were already dropped by validation; a
+     * failure leaves the Moon and planets working and says so.
+     */
+    setCatalog(result) {
+      if (result.ok) {
+        catalog = [...result.objects];
+        catalogById = new Map(catalog.map((object) => [object.id, object]));
+        catalogState = { status: 'ready', message: '' };
+      } else {
+        catalogState = { status: 'failed', message: result.message };
+      }
+      render();
+    },
+    /** True for an id the object view can show: a body or a loaded catalog object. */
+    knownObjectId(id) {
+      return context.objectInfo(id) !== null;
+    },
+    /** The Bortle filter changed in Settings. */
+    bortleChanged(filter) {
+      bortleFilter = filter;
+      render();
     },
     /** Location or time-zone change from Settings. */
     locationChanged({ observerChanged }) {

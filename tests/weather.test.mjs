@@ -315,9 +315,14 @@ test('only js/weather.js talks to the weather service, and the scrubber and view
   for (const file of await readdir(folder)) {
     if (file.endsWith('.js')) sources[file] = await readFile(new URL(file, folder), 'utf8');
   }
-  const mentions = Object.keys(sources).filter((file) => /open-meteo|fetch\(/i.test(sources[file].replace(/^\s*\/\/.*$/gm, '')));
-  assert.deepEqual(mentions, ['weather.js']);
-  for (const file of ['observing-ui.js', 'object-view.js', 'pointing-view.js', 'sky.js', 'time-selection.js', 'pointing.js', 'pointing-reference.js', 'router.js']) {
+  const code = (file) => sources[file].replace(/^\s*\/\/.*$/gm, '');
+  assert.deepEqual(Object.keys(sources).filter((file) => /open-meteo/i.test(code(file))), ['weather.js']);
+  // P5: the bundled catalog is also fetched, but only from its own relative URL.
+  assert.deepEqual(Object.keys(sources).filter((file) => /fetch\(/.test(code(file))), ['catalog.js', 'weather.js']);
+  assert.match(sources['catalog.js'], /export const CATALOG_URL = '\.\/catalog\.json';/);
+  assert.doesNotMatch(code('catalog.js'), /https?:/, 'the catalog is never fetched from another site');
+  for (const file of ['observing-ui.js', 'object-view.js', 'pointing-view.js', 'sky.js', 'time-selection.js', 'pointing.js', 'pointing-reference.js', 'router.js',
+    'catalog.js', 'fixed-objects.js', 'bortle.js', 'moon-interference.js']) {
     assert.doesNotMatch(sources[file], /weather|outlook|tonight-ui/, file);
   }
   for (const file of ['astro-core.js', 'astro-events.js', 'twilight.js']) {

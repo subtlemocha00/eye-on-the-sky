@@ -68,7 +68,8 @@ export function searchRiseSet(body, observer, start) {
   };
 }
 
-function requireWindow(windowStart, windowEnd) {
+/** Checks an observing window: it must end after it starts and last at most 48 hours. */
+export function requireObservingWindow(windowStart, windowEnd) {
   requireInstant(windowStart, 'windowStart');
   requireInstant(windowEnd, 'windowEnd');
   const length = windowEnd.getTime() - windowStart.getTime();
@@ -81,15 +82,11 @@ function requireWindow(windowStart, windowEnd) {
 }
 
 /**
- * Highest sampled position in [windowStart, windowEnd]: altitude every 10 minutes from
- * the start, plus the end itself. Deterministic; the earliest sample wins a tie.
- * @returns {{ date: Date, azimuth: number, altitude: number }}
+ * Highest of the positions sampled in [windowStart, windowEnd]: every 10 minutes from the
+ * start, plus the end itself. `positionAt(date)` gives `{ date, azimuth, altitude }`.
+ * Deterministic; the earliest sample wins a tie.
  */
-export function sampleHighestPosition(body, observer, windowStart, windowEnd) {
-  requireObservableBody(body);
-  requireObserver(observer);
-  requireWindow(windowStart, windowEnd);
-
+export function highestSample(windowStart, windowEnd, positionAt) {
   const step = CULMINATION_SAMPLE_MINUTES * MS_PER_MINUTE;
   const times = [];
   for (let t = windowStart.getTime(); t < windowEnd.getTime(); t += step) {
@@ -99,22 +96,31 @@ export function sampleHighestPosition(body, observer, windowStart, windowEnd) {
 
   let best = null;
   for (const t of times) {
-    const position = bodyPosition(body, new Date(t), observer);
+    const position = positionAt(new Date(t));
     if (best === null || position.altitude > best.altitude) {
       best = position;
     }
   }
-  return { date: best.date, azimuth: best.azimuth, altitude: best.altitude };
+  return { date: new Date(best.date.getTime()), azimuth: best.azimuth, altitude: best.altitude };
 }
 
-/** Engine culmination (hour angle 0) after windowStart, or null if unavailable/unusable. */
-function hourAngleCulmination(engine, body, observer, windowStart, windowEnd) {
-  if (typeof engine.SearchHourAngle !== 'function') {
-    return null;
-  }
+/**
+ * Highest sampled position in [windowStart, windowEnd]: altitude every 10 minutes from
+ * the start, plus the end itself. Deterministic; the earliest sample wins a tie.
+ * @returns {{ date: Date, azimuth: number, altitude: number }}
+ */
+export function sampleHighestPosition(body, observer, windowStart, windowEnd) {
+  requireObservableBody(body);
+  requireObserver(observer);
+  requireObservingWindow(windowStart, windowEnd);
+  return highestSample(windowStart, windowEnd, (date) => bodyPosition(body, date, observer));
+}
+
+/** A culmination event from `search()` (an engine SearchHourAngle call) inside the window, or null. */
+function hourAngleCulmination(search, windowStart, windowEnd) {
   let event;
   try {
-    event = engine.SearchHourAngle(body, observer, 0, windowStart, +1);
+    event = search();
   } catch {
     return null;
   }
@@ -128,6 +134,26 @@ function hourAngleCulmination(engine, body, observer, windowStart, windowEnd) {
     return null;
   }
   return { date: new Date(time), azimuth: normalizeAzimuth(azimuth), altitude };
+}
+
+/**
+ * The culmination rule of findCulmination for any target, given two calculations for it:
+ * `searchHourAngle()` (the engine's hour-angle-0 search from windowStart, or null when the
+ * engine has none) and `positionAt(date)`. The caller checks the window.
+ * @returns {{ status: 'found'|'below-horizon', method: 'hour-angle'|'sampled',
+ *   date: Date|null, azimuth: number|null, altitude: number|null }}
+ */
+export function culminationWithin(windowStart, windowEnd, { searchHourAngle, positionAt }) {
+  const transit = searchHourAngle === null ? null : hourAngleCulmination(searchHourAngle, windowStart, windowEnd);
+  if (transit !== null && transit.altitude > 0) {
+    return { status: 'found', method: 'hour-angle', ...transit };
+  }
+
+  const highest = highestSample(windowStart, windowEnd, positionAt);
+  if (requireFinite(highest.altitude, 'altitude') > 0) {
+    return { status: 'found', method: 'sampled', ...highest };
+  }
+  return { status: 'below-horizon', method: 'sampled', date: null, azimuth: null, altitude: null };
 }
 
 /**
@@ -146,23 +172,18 @@ function hourAngleCulmination(engine, body, observer, windowStart, windowEnd) {
 export function findCulmination(body, observer, windowStart, windowEnd) {
   requireObservableBody(body);
   requireObserver(observer);
-  requireWindow(windowStart, windowEnd);
+  requireObservingWindow(windowStart, windowEnd);
   const engine = astronomyEngine();
 
-  const base = {
+  return {
     body,
     windowStart: new Date(windowStart.getTime()),
     windowEnd: new Date(windowEnd.getTime()),
+    ...culminationWithin(windowStart, windowEnd, {
+      searchHourAngle: typeof engine.SearchHourAngle === 'function'
+        ? () => engine.SearchHourAngle(body, observer, 0, windowStart, +1)
+        : null,
+      positionAt: (date) => bodyPosition(body, date, observer),
+    }),
   };
-
-  const transit = hourAngleCulmination(engine, body, observer, windowStart, windowEnd);
-  if (transit !== null && transit.altitude > 0) {
-    return { ...base, status: 'found', method: 'hour-angle', ...transit };
-  }
-
-  const highest = sampleHighestPosition(body, observer, windowStart, windowEnd);
-  if (requireFinite(highest.altitude, 'altitude') > 0) {
-    return { ...base, status: 'found', method: 'sampled', ...highest };
-  }
-  return { ...base, status: 'below-horizon', method: 'sampled', date: null, azimuth: null, altitude: null };
 }

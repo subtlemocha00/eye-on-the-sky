@@ -191,6 +191,11 @@ for (const item of fixedObjectCatalog) {
 - `DefineStar` distance is expressed in light-years. If a reliable distance is unavailable for a distant object, a large value such as 1000 light-years is an acceptable approximation for the tiny parallax term.
 - The eight slots are reusable scratch slots, not a catalog capacity limit. The catalog may contain more than eight objects as long as define-and-compute happens sequentially.
 - Add a regression test that would fail if more than one object's definition were overwritten before its coordinates were computed.
+- As built (P5), see §16:
+  - Everything dependent on the slot for one object is calculated before the next object is defined: the position (`Equator(..., true, true)` and `Horizon(..., 'normal')`), the rise and set (`SearchRiseSet`), and the culmination (`SearchHourAngle` plus altitude samples).
+  - Only `Star1` is used.
+  - The work is synchronous, so it cannot interleave with anything else.
+  - Results are labelled with the catalog `id`, never the slot.
 
 ## 10. Angular separation for Moon interference
 
@@ -203,6 +208,15 @@ Compute angular separation directly from equatorial coordinates of date:
 Convert right ascension from sidereal hours to degrees by multiplying by 15. Convert all angles to radians before evaluating the formula. Clamp the computed cosine to `[-1, 1]` to protect against floating-point rounding, then convert `acos` back to degrees.
 
 For a fixed catalog target, calculate its current equatorial coordinates using the verified sequential star-slot pattern. Compare against the Moon's equatorial coordinates at the same selected instant.
+
+As built (P5), `angularSeparation` in `js/moon-interference.js` implements this formula. Both positions are the topocentric equator-of-date values from §3 or §9 (`Equator(..., true, true)`) at the same selected instant for the same observer. The result is in [0°, 180°] and is rounded to 10⁻⁹ degrees (about 4 micro-arcseconds), so that an exact geometric 30° compares as 30 and not as 29.99999999999999. The trigger is strict and must meet all of these:
+
+- illuminated fraction > 0.6;
+- Moon altitude > 0°;
+- target altitude > 0°;
+- separation < 30°.
+
+The Moon itself is never warned about.
 
 ## 11. Time handling
 
@@ -331,3 +345,50 @@ Sorting (`sortSkyEntries`) applies to the objects that are up. `altitude` (Highe
 ### Reference state
 
 See `DATA_SCHEMAS.md` §4. `captureObjectReference(body, observer, now)` calls `bodyPosition(body, now, observer)` at the actual confirmation instant and rejects an object at or below the horizon.
+
+## 16. Implementation (P5): fixed objects, Moon interference, and Alignment Targets
+
+| Module | Responsibility |
+|---|---|
+| `js/catalog.js` | Validates and loads `catalog.json` (`DATA_SCHEMAS.md` §3). Only its frozen copies are accepted as catalog objects. |
+| `js/fixed-objects.js` | Positions, rise and set, and culmination for catalog objects through the single slot `Star1` (§9). |
+| `js/moon-interference.js` | `angularSeparation`, the strict trigger (§10), and the stable reordering of washed-out deep-sky objects. |
+| `js/bortle.js` | The Bortle limits and the pure filter (`PROJECT_SPEC.md` §4.10). |
+
+### Fixed objects
+
+- `fixedObjectPosition(object, date, observer)` returns `{ id, date, raHours, decDeg, azimuth, altitude }`. It uses the same calculation and conventions as `bodyPosition`: the J2000 catalog coordinates are given to `DefineStar`, then `Equator(Star1, date, observer, true, true)` and `Horizon(..., 'normal')`. The distance is the catalog's `distanceLightYears`, or 1000 ly when it is null; the 1000 ly figure is a calculation input only.
+- `fixedObjectSky(object, { observer, selected, rangeStart, rangeEnd })` returns `{ id, position, rise, set, best }`. All of it is calculated while the slot holds this object:
+  - `rise` and `set` use the same 24-hour `EventResult` shape as `searchRiseSet`.
+  - `best` uses the same rule as `findCulmination` (`culminationWithin` in `js/astro-events.js`), with the same result shape plus `id`.
+  - A value the engine cannot calculate is `null`; it is never invented.
+  - `best` depends only on the object, the observer, and the range. The last result for each object is therefore kept, keyed by observer and range, and reused while only the selected time moves. A changed observer or range recalculates it, and callers receive copies.
+- `fixedObjectsSky(objects, context)` is a plain sequential loop over `fixedObjectSky`.
+- The P5 tests check these points:
+  - The recorded engine calls for 20 objects show every `Equator`, `SearchRiseSet`, and `SearchHourAngle` call happening while its own object is in the slot.
+  - Batch results equal per-object results for all 43 objects.
+  - A deliberately wrong define-all-then-calculate order is detected.
+  - 18 positions match Stellarium 26.3 within 0.5° on each axis (`tests/stellarium-fixed-reference.json`): 10 stars, 2 guide-star positions, and 6 deep-sky objects, at Greenwich and Sydney. The P2 file `tests/stellarium-reference.json` is unchanged.
+
+### Sky snapshot (extends §15)
+
+`skySnapshot({ observer, selected, rangeStart, rangeEnd, catalog = [] })` returns the `OBSERVABLE_BODIES` entries and then one entry per catalog object, in catalog order. Every entry now also has:
+
+- `kind`: `'body'` or `'fixed'`;
+- `raHours` and `decDeg`: equator of date at the selected instant;
+- `order`: the tie-break for sorting;
+- `moon`: `{ applies, separation, reason }`, from `moonInterference` against the Moon's entry at the same instant.
+
+Body entries add `phaseFraction`. Fixed entries add:
+
+- `body: null` and `object` (the validated catalog object);
+- `catalogType` and a plain-language `type`;
+- `magnitude` (the catalog `mag`), `constellation`, `note`, `anchorStar`, `nakedEye`, and `telescope`.
+
+Without a catalog the snapshot is exactly the P3 one.
+
+### Alignment Targets and references
+
+- `referenceCandidates(observer, now, catalog)` (`js/pointing-view.js`) is evaluated at the **actual current instant**, never a planned time, because a reference can only be confirmed now. The eligibility, the low marker, the ranking, and the limit of 8 are given in `DATA_SCHEMAS.md` §4.
+- `captureObjectReference(target, observer, now)` accepts an observable-body name or a validated catalog object. Anything else throws `TypeError`; this includes the Sun, a plain object that only looks like a catalog entry, and a star's name given as a string. The function returns `{ mode: 'object', id, kind, body, azimuth, altitude, capturedAtMs }`, captured at `now` with `bodyPosition` or `fixedObjectPosition`. It rejects a target at or below the horizon.
+

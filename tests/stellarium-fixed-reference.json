@@ -1,0 +1,467 @@
+{
+  "description": "Independent Stellarium reference positions for P5 catalog objects (stars, deep-sky objects, and a constellation guide star). Generated from Stellarium script output (output.txt of eots-p5.ssc); do not edit values by hand. The P2 file stellarium-reference.json is separate and unchanged.",
+  "toleranceDegrees": 0.5,
+  "stellarium": {
+    "version": "26.3 (v26.3.0), Qt 6.9.3, Windows 11",
+    "script": "setObserverLocation(lon, lat, elevation, 0, name, \"Earth\"); setDate(instant, \"utc\"); setTimeRate(0); getObjectInfo(name).azimuth / .altitude",
+    "atmosphere": "on (refraction applied): pressure 1013 mbar, temperature 15 °C, as reported by StelSkyDrawer",
+    "values": "apparent azimuth (from North) and altitude including refraction; Stellarium uses its own star and DSO catalogs, including proper motion",
+    "names": "The Orion entry is its guide star Alnilam; the Double Cluster entry is NGC 869."
+  },
+  "astronomyEngine": {
+    "version": "2.1.19 (https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js)",
+    "calculation": "fixedObjectPosition(): DefineStar('Star1', catalog J2000 RA/Dec, distance or 1000 ly) then Equator('Star1', date, observer, true, true) and Horizon(date, observer, ra, dec, 'normal')"
+  },
+  "comparisons": [
+    {
+      "fixture": "N1",
+      "id": "capella",
+      "stellariumName": "Capella",
+      "type": "star",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 90.91324852563451,
+        "altitude": 67.62412595119274
+      },
+      "astronomyEngine": {
+        "azimuth": 90.90630681238054,
+        "altitude": 67.62610929129201
+      },
+      "absoluteDifference": {
+        "azimuth": 0.006942,
+        "altitude": 0.001983
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "polaris",
+      "stellariumName": "Polaris",
+      "type": "star",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 0.013658580057156602,
+        "altitude": 52.10954135169176
+      },
+      "astronomyEngine": {
+        "azimuth": 0.013161064735007673,
+        "altitude": 52.10953814205342
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000498,
+        "altitude": 0.000003
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "aldebaran",
+      "stellariumName": "Aldebaran",
+      "type": "star",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 143.928183735971,
+        "altitude": 50.617120051026966
+      },
+      "astronomyEngine": {
+        "azimuth": 143.92802873644123,
+        "altitude": 50.618801973844064
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000155,
+        "altitude": 0.001682
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "deneb",
+      "stellariumName": "Deneb",
+      "type": "star",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 305.54749649920905,
+        "altitude": 30.84537597242286
+      },
+      "astronomyEngine": {
+        "azimuth": 305.54752305918845,
+        "altitude": 30.845714222733598
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000027,
+        "altitude": 0.000338
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "orion",
+      "stellariumName": "Alnilam",
+      "type": "constellation",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 135.6575582051132,
+        "altitude": 28.368502292219503
+      },
+      "astronomyEngine": {
+        "azimuth": 135.657578418057,
+        "altitude": 28.36895237085635
+      },
+      "absoluteDifference": {
+        "azimuth": 0.00002,
+        "altitude": 0.00045
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "m31",
+      "stellariumName": "M31",
+      "type": "galaxy",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 261.3119803955417,
+        "altitude": 63.9606700034641
+      },
+      "astronomyEngine": {
+        "azimuth": 261.31205194482743,
+        "altitude": 63.96076160419194
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000072,
+        "altitude": 0.000092
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "m45",
+      "stellariumName": "M45",
+      "type": "cluster",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 159.1453214771449,
+        "altitude": 61.51646746125884
+      },
+      "astronomyEngine": {
+        "azimuth": 159.42392199966395,
+        "altitude": 61.54679462199955
+      },
+      "absoluteDifference": {
+        "azimuth": 0.278601,
+        "altitude": 0.030327
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "m81",
+      "stellariumName": "M81",
+      "type": "galaxy",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 28.518623485923957,
+        "altitude": 42.83207165744779
+      },
+      "astronomyEngine": {
+        "azimuth": 28.518630733965146,
+        "altitude": 42.8322802635811
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000007,
+        "altitude": 0.000209
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "m82",
+      "stellariumName": "M82",
+      "type": "galaxy",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 27.798978902656565,
+        "altitude": 43.14972588290072
+      },
+      "astronomyEngine": {
+        "azimuth": 27.798991041267595,
+        "altitude": 43.14993728361026
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000012,
+        "altitude": 0.000211
+      }
+    },
+    {
+      "fixture": "N1",
+      "id": "double-cluster",
+      "stellariumName": "NGC 869",
+      "type": "cluster",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46
+      },
+      "stellarium": {
+        "azimuth": 316.0058559456021,
+        "altitude": 81.30876781447552
+      },
+      "astronomyEngine": {
+        "azimuth": 316.01745889440747,
+        "altitude": 81.30121387055723
+      },
+      "absoluteDifference": {
+        "azimuth": 0.011603,
+        "altitude": 0.007554
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "sirius",
+      "stellariumName": "Sirius",
+      "type": "star",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 90.14234202819736,
+        "altitude": 30.96677829064592
+      },
+      "astronomyEngine": {
+        "azimuth": 90.13626869569774,
+        "altitude": 30.958897241362514
+      },
+      "absoluteDifference": {
+        "azimuth": 0.006073,
+        "altitude": 0.007881
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "canopus",
+      "stellariumName": "Canopus",
+      "type": "star",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 133.15232094159188,
+        "altitude": 45.145116114469175
+      },
+      "astronomyEngine": {
+        "azimuth": 133.15256961082252,
+        "altitude": 45.14550884829855
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000249,
+        "altitude": 0.000393
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "fomalhaut",
+      "stellariumName": "Fomalhaut",
+      "type": "star",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 260.3803581277594,
+        "altitude": 45.02383705374664
+      },
+      "astronomyEngine": {
+        "azimuth": 260.38082759753763,
+        "altitude": 45.021289141186024
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000469,
+        "altitude": 0.002548
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "rigel",
+      "stellariumName": "Rigel",
+      "type": "star",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 65.31374384722417,
+        "altitude": 44.423504597184326
+      },
+      "astronomyEngine": {
+        "azimuth": 65.31369945063541,
+        "altitude": 44.42374703437219
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000044,
+        "altitude": 0.000242
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "betelgeuse",
+      "stellariumName": "Betelgeuse",
+      "type": "star",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 59.5866813929705,
+        "altitude": 26.416434195705104
+      },
+      "astronomyEngine": {
+        "azimuth": 59.58657082086298,
+        "altitude": 26.417106159520685
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000111,
+        "altitude": 0.000672
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "orion",
+      "stellariumName": "Alnilam",
+      "type": "constellation",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 63.13238948731273,
+        "altitude": 35.7489073684409
+      },
+      "astronomyEngine": {
+        "azimuth": 63.132348795128635,
+        "altitude": 35.74922603126807
+      },
+      "absoluteDifference": {
+        "azimuth": 0.000041,
+        "altitude": 0.000319
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "m42",
+      "stellariumName": "M42",
+      "type": "nebula",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 66.89835168847256,
+        "altitude": 38.68063277210935
+      },
+      "astronomyEngine": {
+        "azimuth": 66.89324921882893,
+        "altitude": 38.68018920071548
+      },
+      "absoluteDifference": {
+        "azimuth": 0.005102,
+        "altitude": 0.000444
+      }
+    },
+    {
+      "fixture": "S2",
+      "id": "m45",
+      "stellariumName": "M45",
+      "type": "cluster",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43
+      },
+      "stellarium": {
+        "azimuth": 20.05552031481412,
+        "altitude": 29.173361071833227
+      },
+      "astronomyEngine": {
+        "azimuth": 19.908255642285287,
+        "altitude": 29.21869973213684
+      },
+      "absoluteDifference": {
+        "azimuth": 0.147265,
+        "altitude": 0.045339
+      }
+    }
+  ]
+}

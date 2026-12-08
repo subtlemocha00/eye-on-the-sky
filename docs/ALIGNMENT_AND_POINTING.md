@@ -37,7 +37,13 @@ This mode does not require the user to select a sky object as the starting refer
 Use this mode when it is easier to identify a bright object than to establish True North precisely.
 
 1. Open **Telescope pointing** (from the home screen or an object's details) and look at **Option 2: A bright object in the sky**.
-2. Choose one of the app's recommended bright objects. Recommendations are recognizable objects above the horizon at the actual current time. In P3 these are the Moon and the planets, highest first; P5 adds bright catalog stars and the fuller Alignment Targets ranking. The Sun is never eligible. Choosing an object only selects it; it does not make it the reference.
+2. Choose one of the app's recommended bright objects. Recommendations are recognizable objects above the horizon at the actual current time:
+
+   - the Moon;
+   - the planets of magnitude 4.0 or brighter;
+   - the brightest naked-eye catalog stars, magnitude 4.0 or brighter.
+
+   The ones at least 15° up come first, brightest first. Lower ones follow, marked “Low in the sky”. At most 8 are shown. Deep-sky objects and constellation guide stars are never offered, and the Sun is never eligible. Choosing an object only selects it; it does not make it the reference.
 3. Physically point the telescope at the chosen object and center it in the eyepiece.
 4. Tap **It’s centred — use … as my reference** to confirm.
 5. Select the desired target. The app calculates how far to move each Dobsonian axis from the confirmed reference direction.

@@ -78,6 +78,16 @@ As built in P3 (Moon and planets; P5 adds catalog objects):
 - Sort options: **Highest** (altitude; the default), **Brightest** (apparent magnitude), and **Best time** (earliest highest point within the 12-hour range). Missing values sort last. The options appear when at least two bodies are up.
 - The list recalculates and re-sorts whenever the selected time changes.
 
+As built in P5 (catalog objects):
+
+- Below the Moon and planets, the card has a **Stars and deep-sky objects** section with three collapsible groups: **Deep-sky objects** (galaxies, nebulae, star clusters), **Bright stars**, and **Constellations**.
+  - The groups are collapsed by default, so the dashboard stays short. Each summary says how many are up, for example “11 up now”.
+  - Each group uses the same cards, sort order, “Rising later” list, and “below the horizon” line as the Moon and planets.
+  - Constellation cards are typed **Constellation guide star**, so they can't be mistaken for a deep-sky object.
+- A card for an object that the Moon may wash out shows the **“Moon may wash this out”** badge (§4.11).
+- When the Bortle filter hides objects, each group names them in one line, for example “Hidden as probably too faint for a Bortle 9 sky: Ring Nebula (M57).” When the filter is on but no class is chosen, a notice asks for a class and nothing is hidden.
+- The catalog loads in the background, so the Moon and planets never wait for it. If it can't be loaded, the card says so and the Moon and planets keep working.
+
 ### 4.4 Object details
 
 The details view may display:
@@ -93,6 +103,15 @@ The details view may display:
 - When a celestial-object reference is active, an action to make the selected object the new current reference after the user has physically centered it.
 
 As built in P3, the details view (`#object/<id>`) shows the type, a one-line position summary, the time scrubber, altitude and azimuth with units and compass direction, magnitude with “lower is brighter”, the next rise and set after the selected time, and the highest point in the next 12 hours, all in the observing time zone. When an event is not found it says so (for example “None in the 24 hours after the selected time”), never `Invalid Date`. The pointing card shows the directions for the active reference with signed values and raw AZ/ALT, **Copy directions** with visible success or failure feedback, and a short hand-scale hint. **I’m on this object — use as my reference** is offered in every mode while the object is above the horizon at the actual current time. Facts, “Tell the Kids”, and Moon interference arrive in later phases.
+
+As built in P5:
+
+- Catalog objects open at `#object/<catalog id>`, for example `#object/m42`, with the same position, events, pointing, copy, and “I’m on this object” sections as the Moon and planets. A link opened at launch shows its object once the catalog has loaded.
+- A new **About it** card shows:
+  - the observing note, the constellation, and, for a constellation, its guide star;
+  - **Light pollution**: what the Bortle filter says. This is one of: off; choose a class; should be visible by eye or in a 6-inch telescope, as an estimate; probably too faint, with both limits; or **visibility unassessed** when there is no single reliable magnitude.
+  - **Moonlight**: the Moon's illumination as a percentage, and whether it may wash this object out, with the separation. For the Moon itself the label is **Moon phase** and it shows only the percentage.
+- An object with no reliable magnitude shows “No single reliable magnitude, so its visibility isn’t assessed” for its brightness.
 
 ### 4.5 Pointing references and instructions
 
@@ -141,6 +160,17 @@ Add a small, practical Alignment Targets chooser for celestial-object reference 
 - Provide a simple way to replace the active reference with the object currently selected in the sky list after the user centers it.
 
 Rank recommendations so the easiest candidates appear first; do not present a dense technical catalog. A low-altitude or otherwise marginal candidate should be marked clearly rather than presented as an ideal reference.
+
+As built (P5; P3 offered only the Moon and planets):
+
+- **Candidates.** The pointing view's **Option 2** lists:
+  - the Moon and the planets of magnitude 4.0 or brighter;
+  - catalog stars with `nakedEye: true` and a magnitude of 4.0 or brighter.
+
+  Each must be above the horizon. At most 8 are shown. Deep-sky objects and constellation guide stars are never offered, and neither are Uranus, Neptune, or the Sun.
+- **Each row** shows the name, the kind (Moon, Planet, or Star), a direction cue, and the raw AZ/ALT. A target below 15° is listed after the others and marked “Low in the sky: haze, trees, or buildings may hide it”. The ranking is: targets 15° or higher, brightest first, then higher; then low targets, highest first; ties broken by id. The same sky always gives the same list.
+- **Positions are for the actual current time, not the scrubbed time.** A reference can only be confirmed at the telescope now, and the view says so: “Positions are for right now… Picking one only selects it.” This interprets the bullet above that asks for the selected time, because an object can only be centred and confirmed at the current moment. Confirming returns the selected time to Now (§4.6.1).
+- **Confirming.** Selecting a row only shows the centre-then-confirm steps. Nothing becomes the reference until **It’s centred — use … as my reference** is tapped. The reference stores the object's stable id (for example `capella`) and its AZ/ALT at that instant (`DATA_SCHEMAS.md` §4). Hopping and “I’m on this object” work for catalog objects in the same way as for planets.
 
 ### 4.6.1 Active reference behavior
 
@@ -240,6 +270,18 @@ For this V1 heuristic, estimated telescope limit is approximately the naked-eye 
 
 These magnitude limits are practical estimates, not guarantees of visibility. Explain that in Help.
 
+As built (P5):
+
+- **Settings.** Settings → **Light pollution** has the switch **Hide objects too faint for my sky** (off by default) and a **Bortle class** picker (1–9, each with a short description). Both are saved in `eots.settings.v1` (`bortleEnabled`, `bortleClass`) through the settings layer, which keeps every other setting, including unknown ones. A status line confirms each change, for example: “On for Bortle 9: hiding objects fainter than magnitude 4.0 by eye or 8.5 in a 6-inch telescope.”
+- **When it hides anything.** The filter is active only when it is on **and** a class is chosen. When it is on without a class, it asks for one and hides nothing.
+- **Limits.** The telescope limit is the naked-eye limit + 4.5, rounded to 0.1 so that comparisons with catalog values are exact. Both comparisons are inclusive (≤).
+- **Which objects stay.** An object stays when either:
+  - it is `nakedEye` and its magnitude is at or below the naked-eye limit; or
+  - it is `telescope` and its magnitude is at or below the telescope limit.
+- **Exceptions.** The Moon and planets are never filtered. An object with `mag: null` is kept as “visibility unassessed”.
+- **Purity.** The filter never changes the catalog or the snapshot. It only splits a list into shown and hidden.
+- **Help** gives the full table with both limits, the 6-inch heuristic, and why visibility isn't guaranteed.
+
 ### 4.11 Moon interference
 
 When the Moon is more than 60% illuminated (`phase_fraction > 0.6`) and above the horizon:
@@ -250,6 +292,20 @@ When the Moon is more than 60% illuminated (`phase_fraction > 0.6`) and above th
 - Show Moon illumination as a simple percentage.
 
 Use the direct spherical angular-separation formula documented in `ASTRONOMY_CONTRACT.md` rather than relying on an uncertain library helper.
+
+As built (P5):
+
+- **Calculation.** The separation uses the formula and coordinates in `ASTRONOMY_CONTRACT.md` §10: equator of date for both bodies, at the same selected instant and for the same observer.
+- **Trigger.** The warning needs all of the following, every one strict:
+  - illumination > 60%;
+  - the Moon above 0°;
+  - the target above 0°;
+  - a separation under 30°.
+
+  Exactly 60% or exactly 30° does not trigger.
+- **Who gets the badge.** Every target except the Moon itself can get the badge **“Moon may wash this out”**. The details card gives the illumination percentage and the separation.
+- **Deprioritising.** Only deep-sky objects (nebulae, clusters, galaxies) are deprioritised. In every sort order, affected ones move to the end of their group's “up” list, with a line explaining why. The order of everything else is untouched, and nothing is hidden.
+- **Bright objects.** Bright stars and planets near the Moon keep their place. Help explains that they usually still show well.
 
 ### 4.12 Facts and “Tell the Kids”
 

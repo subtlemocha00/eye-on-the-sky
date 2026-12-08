@@ -114,6 +114,33 @@ Include:
 
 The list above is a scope baseline, not a substitute for validating each catalog entry. Do not insert unsupported coordinates or notes.
 
+### As built (P5)
+
+`catalog.json` holds 43 objects: 20 bright stars, 8 constellations (each represented by one real guide star), and 15 deep-sky objects, with M81 and M82 as separate entries. The source and retrieval date of every value are in `docs/CATALOG_SOURCES.md`. `js/catalog.js` loads and validates it.
+
+- **Types.** The catalog accepts only `star`, `constellation`, `nebula`, `cluster`, and `galaxy`. The Moon and planets always come from the engine, so the `planet` and `moon` types listed above are not accepted. An entry whose `id` or `name` is the Sun, Moon, Earth, a planet, or Pluto is rejected.
+- **`anchorStar`** (string or null). This field is added in P5. It is required, and non-empty, for `type: "constellation"`: it names the real star whose position, magnitude, and parallax the entry carries (for example `"Alnilam (ε Orionis)"` for Orion). It must be null or absent for every other type. A constellation is never given an invented centre.
+- **Required presence.** `mag`, `constellation`, `telescope`, `nakedEye`, and `note` must be present. `mag` and `constellation` may be `null`. `factTarget`, `distanceLightYears`, and `anchorStar` may be absent, which is read as `null`. A missing or wrongly typed value is rejected, never coerced: a string `"2.1"` is not a magnitude, and a missing flag is not `false`.
+- **Ranges.**
+  - `id`: lower-case letters, digits, and single hyphens, at most 40 characters.
+  - `name`: at most 80 characters, and `note`: at most 400. Both must be non-blank and have no leading or trailing spaces.
+  - `raHours`: in [0, 24).
+  - `decDeg`: in [−90, 90].
+  - `mag`: in [−2, 20].
+  - `distanceLightYears`: ≥ 1 (the engine's minimum).
+- **Validation is non-mutating.** Each valid entry becomes a frozen copy that is recognised as a catalog object, and only these copies are accepted by the fixed-object calculations. An invalid entry is dropped and reported with `console.warn`. When an `id` appears more than once, **every** copy is dropped, so one entry never silently replaces another.
+- **Top-level failures.** A wrong `version`, a missing `objects` array, invalid JSON, an HTTP error, or a network failure leaves the Moon and planets working. The sky card then says that the stars and deep-sky objects could not be loaded. The catalog is fetched in the background from `./catalog.json`, and from the offline cache after the first visit.
+
+**Null magnitude.** `mag: null` means that no single reliable value exists. The Double Cluster is the only such entry: sources give a range or a photographic value. Such an object:
+
+- is never hidden by the Bortle filter;
+- is shown as “Visibility unassessed” in its details;
+- shows “No single reliable magnitude” for its brightness;
+- sorts after known magnitudes under “Brightest”;
+- is never offered as an Alignment Target.
+
+**`distanceLightYears: null`** is used for stars whose parallax error is 10% or more. For the calculation only, the engine is given 1000 light-years (`ASTRONOMY_CONTRACT.md` §9). Distances are not displayed.
+
 ## 4. Pointing-reference state (transient; not persisted)
 
 The active pointing reference is runtime observing-session state, not a durable setting. Do not add it to `localStorage` or `facts.json`.
@@ -123,14 +150,16 @@ It is held only in memory by `js/pointing-reference.js` (a single variable insid
 ```js
 null                                   // no reference: relative directions are unavailable
 { mode: 'north', confirmedAtMs }       // True North, as confirmed by the user
-{ mode: 'object', body, azimuth, altitude, capturedAtMs }
+{ mode: 'object', id, kind, body, azimuth, altitude, capturedAtMs }
 ```
 
 | Field | Type | Meaning |
 |---|---|---|
 | `mode` | `'north'` or `'object'` | The reference mode. |
 | `confirmedAtMs` | number | North mode: the confirmation instant, in epoch milliseconds. |
-| `body` | string | Object mode: the confirmed body, from `OBSERVABLE_BODIES` (never the Sun). P5 extends this to catalog stars. |
+| `id` | string | Object mode: the stable id of the confirmed object: the body name in lower case (`'saturn'`) or the catalog `id` (`'capella'`). It is never an engine star slot. |
+| `kind` | `'body'` or `'fixed'` | Object mode: `'body'` for the Moon or a planet from `OBSERVABLE_BODIES` (never the Sun); `'fixed'` for a validated catalog object. |
+| `body` | string | Object mode: the confirmed object's display name (`'Saturn'`, `'Capella'`). |
 | `azimuth` | number | Object mode: degrees in `[0, 360)`, the body's calculated azimuth at `capturedAtMs`. |
 | `altitude` | number | Object mode: degrees above 0, the body's calculated altitude at `capturedAtMs`. |
 | `capturedAtMs` | number | Object mode: the confirmation instant, in epoch milliseconds. |
@@ -141,6 +170,16 @@ null                                   // no reference: relative directions are 
 - Targets are calculated for the selected instant and compared with the stored numbers using the signed shortest `deltaAz` and independent `deltaAlt` defined in `ASTRONOMY_CONTRACT.md` §5.
 - Clear the active reference on a full page reload or a change of the saved coordinates or elevation. A time-zone-only change keeps it. Require a new explicit confirmation; never silently restore a prior object alignment.
 - Candidate selection uses visible bright objects that are intended to be recognizable without the telescope. For fixed catalog objects, `nakedEye: true` is required. Dynamic planets and the Moon may also qualify. The Sun is never eligible. Rank candidates by practical visibility, brightness, and useful altitude; mark marginal low-altitude candidates clearly.
+- As built (P5): the candidates are calculated at the actual current instant. They are:
+  - the Moon and planets of magnitude 4.0 or brighter;
+  - catalog entries with `type: "star"`, `nakedEye: true`, and a known `mag` of 4.0 or brighter.
+
+  Each must be above the horizon. A candidate below 15° is marked low. The ranking is:
+  1. targets at or above 15°, brightest first, then highest;
+  2. low targets, highest first;
+  3. ties broken by `id`.
+
+  At most 8 are offered. Deep-sky objects and constellation guide stars are never offered. A reference is stored by stable `id` and plain numbers, so it is unaffected by later reuse of the engine's star slot.
 
 ## 5. Local storage keys
 

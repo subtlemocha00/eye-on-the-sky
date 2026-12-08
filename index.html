@@ -133,6 +133,59 @@
             <h3 class="sky-heading" id="sky-rising-title">Rising later</h3>
             <ul class="sky-list" id="sky-rising" aria-labelledby="sky-rising-title"></ul>
             <p class="hint" id="sky-down"></p>
+            <h3 class="sky-heading" id="sky-more-title">Stars and deep-sky objects</h3>
+            <p class="hint" id="sky-catalog-status" role="status"></p>
+            <p class="notice" id="sky-bortle-note" hidden></p>
+            <div class="sky-groups" id="sky-groups" hidden>
+              <details class="sky-group" id="sky-group-deep-sky">
+                <summary class="sky-group-summary">
+                  <span class="sky-group-title">Deep-sky objects</span>
+                  <span class="sky-group-count" id="sky-deep-sky-count"></span>
+                </summary>
+                <div class="sky-group-body">
+                  <p class="hint">Galaxies, nebulae, and star clusters. Most need the telescope; the brightest show to the eye as faint smudges.</p>
+                  <ul class="sky-list" id="sky-deep-sky-up" aria-label="Deep-sky objects above the horizon"></ul>
+                  <p class="card-text" id="sky-deep-sky-empty" hidden></p>
+                  <p class="hint moon-hint" id="sky-deep-sky-moon" hidden></p>
+                  <h4 class="sky-subheading" id="sky-deep-sky-rising-title">Rising later</h4>
+                  <ul class="sky-list" id="sky-deep-sky-rising" aria-labelledby="sky-deep-sky-rising-title"></ul>
+                  <p class="hint" id="sky-deep-sky-down"></p>
+                  <p class="hint" id="sky-deep-sky-hidden" hidden></p>
+                </div>
+              </details>
+              <details class="sky-group" id="sky-group-stars">
+                <summary class="sky-group-summary">
+                  <span class="sky-group-title">Bright stars</span>
+                  <span class="sky-group-count" id="sky-stars-count"></span>
+                </summary>
+                <div class="sky-group-body">
+                  <p class="hint">Named stars you can see with your eyes. A few are double stars that split in the telescope.</p>
+                  <ul class="sky-list" id="sky-stars-up" aria-label="Bright stars above the horizon"></ul>
+                  <p class="card-text" id="sky-stars-empty" hidden></p>
+                  <p class="hint moon-hint" id="sky-stars-moon" hidden></p>
+                  <h4 class="sky-subheading" id="sky-stars-rising-title">Rising later</h4>
+                  <ul class="sky-list" id="sky-stars-rising" aria-labelledby="sky-stars-rising-title"></ul>
+                  <p class="hint" id="sky-stars-down"></p>
+                  <p class="hint" id="sky-stars-hidden" hidden></p>
+                </div>
+              </details>
+              <details class="sky-group" id="sky-group-constellations">
+                <summary class="sky-group-summary">
+                  <span class="sky-group-title">Constellations</span>
+                  <span class="sky-group-count" id="sky-constellations-count"></span>
+                </summary>
+                <div class="sky-group-body">
+                  <p class="hint">Each one is found by a bright guide star, shown here; the pattern itself spreads across a wide part of the sky.</p>
+                  <ul class="sky-list" id="sky-constellations-up" aria-label="Constellations above the horizon"></ul>
+                  <p class="card-text" id="sky-constellations-empty" hidden></p>
+                  <p class="hint moon-hint" id="sky-constellations-moon" hidden></p>
+                  <h4 class="sky-subheading" id="sky-constellations-rising-title">Rising later</h4>
+                  <ul class="sky-list" id="sky-constellations-rising" aria-labelledby="sky-constellations-rising-title"></ul>
+                  <p class="hint" id="sky-constellations-down"></p>
+                  <p class="hint" id="sky-constellations-hidden" hidden></p>
+                </div>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -286,6 +339,41 @@
           </div>
         </section>
 
+        <section class="settings-group" aria-labelledby="bortle-title">
+          <h2 class="group-title" id="bortle-title">Light pollution</h2>
+          <div class="card card-setting stack">
+            <button type="button" class="setting-toggle" id="bortle-toggle"
+                    role="switch" aria-checked="false"
+                    aria-labelledby="bortle-toggle-title" aria-describedby="bortle-toggle-description">
+              <span class="setting-text">
+                <span class="setting-title" id="bortle-toggle-title">Hide objects too faint for my sky</span>
+                <span class="setting-description" id="bortle-toggle-description">Uses your Bortle class to hide stars and deep-sky objects that are probably too faint to see. The Moon and planets are always shown.</span>
+              </span>
+              <span class="switch" aria-hidden="true">
+                <span class="switch-state">Off</span>
+                <span class="switch-track"><span class="switch-knob"></span></span>
+              </span>
+            </button>
+            <div class="field">
+              <label for="bortle-class">Bortle class of your observing site</label>
+              <p class="hint" id="bortle-class-hint">1 is a truly dark site, 9 an inner-city sky. Most suburbs are about 5 to 7. See Help for more.</p>
+              <select id="bortle-class" class="select" aria-describedby="bortle-class-hint bortle-note">
+                <option value="">Choose a class</option>
+                <option value="1">1 — Excellent dark site</option>
+                <option value="2">2 — Truly dark site</option>
+                <option value="3">3 — Rural sky</option>
+                <option value="4">4 — Rural/suburban edge</option>
+                <option value="5">5 — Suburban sky</option>
+                <option value="6">6 — Bright suburban sky</option>
+                <option value="7">7 — Suburban/urban edge</option>
+                <option value="8">8 — City sky</option>
+                <option value="9">9 — Inner-city sky</option>
+              </select>
+            </div>
+            <p class="save-note" id="bortle-note" role="status"></p>
+          </div>
+        </section>
+
         <section class="settings-group" aria-labelledby="help-group-title">
           <h2 class="group-title" id="help-group-title">Help</h2>
           <a class="card link-row" href="#help">
@@ -339,6 +427,17 @@
           <p class="hint facts-note" id="object-events-note"></p>
         </section>
 
+        <section class="card" id="object-about" aria-labelledby="object-about-title">
+          <h2 id="object-about-title">About it</h2>
+          <p class="card-text object-note" id="object-note-row"><span id="object-note"></span></p>
+          <dl class="facts">
+            <div id="object-constellation-row"><dt>Constellation</dt><dd id="object-constellation"></dd></div>
+            <div id="object-guide-row"><dt>Guide star</dt><dd id="object-guide"></dd></div>
+            <div class="facts-prose"><dt>Light pollution</dt><dd id="object-visibility"></dd></div>
+            <div class="facts-prose"><dt id="object-moon-label">Moonlight</dt><dd id="object-moon"></dd></div>
+          </dl>
+        </section>
+
         <section class="card stack" id="object-pointing" aria-labelledby="object-pointing-title">
           <h2 id="object-pointing-title">Pointing the telescope</h2>
           <div>
@@ -380,7 +479,7 @@
           Back
         </a>
         <h1 id="pointing-title" tabindex="-1">Telescope pointing</h1>
-        <p class="tagline">Tell the app how your telescope is lined up. It can’t sense the telescope, so it relies on what you confirm here.</p>
+        <p class="tagline" id="pointing-tagline">Tell the app how your telescope is lined up. It can’t detect, track, or calibrate the telescope, and it doesn’t use your phone’s compass or motion sensors, so it relies on what you confirm here.</p>
       </header>
 
       <div class="content">
@@ -404,12 +503,13 @@
 
         <section class="card stack" id="pointing-object-card" aria-labelledby="pointing-object-title">
           <h2 id="pointing-object-title">Option 2: A bright object in the sky</h2>
-          <p class="card-text">Pick something you can recognise. You’ll point the telescope at it, centre it in the eyepiece, and confirm. Directions are then measured from where the telescope is pointing.</p>
+          <p class="card-text">Pick something you can recognise: the Moon, a bright planet, or a bright star. You’ll point the telescope at it, centre it in the eyepiece, and confirm. Directions are then measured from where the telescope is pointing.</p>
+          <p class="hint">Positions are for right now, because you confirm the reference at the telescope now. Picking one only selects it.</p>
           <fieldset class="choices" id="pointing-candidates-field">
             <legend class="sort-legend">Above the horizon right now</legend>
             <div class="choice-list" id="pointing-candidates"></div>
           </fieldset>
-          <p class="card-text" id="pointing-no-candidates" hidden>The Moon and the planets are all below the horizon right now, so none can be centred. Use True North instead, or try again later.</p>
+          <p class="card-text" id="pointing-no-candidates" hidden>None of the bright alignment targets is above the horizon right now, so none can be centred. Use True North instead, or try again later.</p>
           <div class="confirm-box stack" id="pointing-confirm" hidden>
             <ol class="steps">
               <li id="pointing-step-find"></li>
@@ -463,6 +563,31 @@
             <summary>Bortle scale</summary>
             <p>A 1 to 9 scale for how dark the sky is where you observe. Class 1 is an excellent dark site far from any town; class 9 is an inner-city sky where only the brightest stars show. Lower numbers mean darker skies and more faint things to find.</p>
           </details>
+          <details class="term">
+            <summary>The light-pollution filter</summary>
+            <p>When you turn it on in Settings and choose your Bortle class, the sky list hides stars and deep-sky objects that are probably too faint for your sky. It uses the faintest magnitude you can expect to see by eye for each class:</p>
+            <table class="limits-table">
+              <caption>Faintest magnitude by Bortle class</caption>
+              <thead><tr><th scope="col">Class</th><th scope="col">By eye</th><th scope="col">6-inch telescope</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>7.8</td><td>12.3</td></tr>
+                <tr><td>2</td><td>7.3</td><td>11.8</td></tr>
+                <tr><td>3</td><td>6.8</td><td>11.3</td></tr>
+                <tr><td>4</td><td>6.3</td><td>10.8</td></tr>
+                <tr><td>5</td><td>5.8</td><td>10.3</td></tr>
+                <tr><td>6</td><td>5.3</td><td>9.8</td></tr>
+                <tr><td>7</td><td>4.8</td><td>9.3</td></tr>
+                <tr><td>8</td><td>4.3</td><td>8.8</td></tr>
+                <tr><td>9</td><td>4.0</td><td>8.5</td></tr>
+              </tbody>
+            </table>
+            <p>A 6-inch (150 mm) telescope is counted as showing things about 4.5 magnitudes fainter than your eyes. An object is kept if it’s marked as visible by eye and is at or brighter than the eye limit, or marked as a telescope object and is at or brighter than the telescope limit. The Moon and planets are never hidden.</p>
+            <p>This is a rough rule of thumb, not a guarantee. A galaxy’s light is spread out, so it can be much harder to see than its magnitude suggests, and haze, moonlight, and how dark-adapted your eyes are all make a difference.</p>
+          </details>
+          <details class="term">
+            <summary>Visibility unassessed</summary>
+            <p>A few objects have no single reliable magnitude. For example, the Double Cluster is two clusters, and sources give different values for it. The filter keeps these in the list rather than guess, and their details say “visibility unassessed”.</p>
+          </details>
         </section>
 
         <section class="card glossary" aria-labelledby="glossary-twilight">
@@ -510,7 +635,7 @@
           </details>
           <details class="term">
             <summary>Moon interference</summary>
-            <p>A bright Moon lights up the whole sky, which can wash out faint things such as galaxies and nebulae, especially those close to the Moon in the sky. The Moon itself, the planets, and bright stars stay easy to see.</p>
+            <p>A bright Moon lights up the whole sky, which can wash out faint things such as galaxies and nebulae, especially those close to the Moon in the sky. The app shows “Moon may wash this out” when the Moon is more than 60% lit, both the Moon and the object are above the horizon, and they are less than 30° apart (about three fists at arm’s length). Affected galaxies, nebulae, and clusters move lower in the sky list but are never hidden. Planets and bright stars near the Moon usually still show well.</p>
           </details>
         </section>
 
@@ -518,7 +643,15 @@
           <h2 id="glossary-pointing">Pointing the telescope</h2>
           <details class="term">
             <summary>Alignment reference</summary>
-            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as the Moon or a planet in the eyepiece and confirm it. When you confirm an object, the app records where the telescope is pointing at that moment. The object then slowly drifts across the sky, but the recorded direction stays put, just like the telescope, until you confirm a new reference. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
+            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as the Moon, a planet, or a bright star in the eyepiece and confirm it. When you confirm an object, the app records where the telescope is pointing at that moment. The object then slowly drifts across the sky, but the recorded direction stays put, just like the telescope, until you confirm a new reference. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
+          </details>
+          <details class="term">
+            <summary>Alignment targets</summary>
+            <p>The bright objects the app suggests for setting up your reference: the Moon, the bright planets, and the brightest named stars, magnitude 4.0 or brighter, that are above the horizon right now. Their positions are for the current moment, because you confirm them at the telescope now. Ones less than 15° up are marked low, because haze, trees, or buildings may hide them. Choosing one doesn’t do anything by itself; it becomes your reference only after you centre it in the eyepiece and confirm.</p>
+          </details>
+          <details class="term">
+            <summary>Constellation guide star</summary>
+            <p>A constellation spreads across a big patch of sky, so it has no single point to aim at. The app lists each constellation by one real, bright star in it, such as Alnilam, the middle star of Orion’s Belt. Its position and directions are for that star.</p>
           </details>
           <details class="term">
             <summary>Delta-AZ</summary>

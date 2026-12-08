@@ -72,6 +72,16 @@ export function startRouter({ acceptParam = () => false, onRoute = () => {} } = 
 
   return {
     current: () => current,
+    /**
+     * Re-reads the address after what acceptParam allows has changed (the catalog finished
+     * loading), so a link such as #object/m42 opened at launch shows its object. A view
+     * reached this way counts as the first one, so Back still behaves as for a fresh launch.
+     */
+    refresh() {
+      const first = previous === null;
+      show(true);
+      if (first) previous = null;
+    },
     /** Goes back to the previous in-app view, or to `fallbackHash` when there was none. */
     back(fallbackHash = '') {
       if (previous !== null) {

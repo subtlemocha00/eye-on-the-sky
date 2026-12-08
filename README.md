@@ -8,6 +8,7 @@ Eye on the Sky helps a family decide when to observe, find worthwhile objects, u
 
 - **Plan the evening:** show the astronomical-darkness window, twilight milestones, weather outlook, Moon illumination, and a plain-language observing recommendation.
 - **Explore tonight's sky:** calculate the positions of planets, the Moon, bright stars, and selected deep-sky objects for the saved observing location and selected time.
+- **Match your sky:** optionally hide stars and deep-sky objects that are probably too faint for your sky's Bortle class, and warn when a bright Moon may wash an object out.
 - **Find an object:** show simple direction and height instructions based on azimuth and altitude, with more detailed values available when needed.
 - **Establish a pointing reference:** choose either a physical True North reference or a bright celestial object recommended by the app. Object mode supports relative telescope movements from one confirmed object to the next.
 - **Learn together:** show curated astronomy facts and short object notes, with a child-friendly “Tell the Kids” interaction.
@@ -119,6 +120,7 @@ No secrets or API keys are required for the planned V1 integrations. Do not add 
 - [`docs/ASTRONOMY_CONTRACT.md`](docs/ASTRONOMY_CONTRACT.md) — astronomy-engine usage and coordinate correctness requirements.
 - [`docs/ALIGNMENT_AND_POINTING.md`](docs/ALIGNMENT_AND_POINTING.md) — setup, True North and object-reference modes, and telescope movement instructions.
 - [`docs/DATA_SCHEMAS.md`](docs/DATA_SCHEMAS.md) — facts, catalog, and local persistence contracts.
+- [`docs/CATALOG_SOURCES.md`](docs/CATALOG_SOURCES.md) — the source of every value in the bundled object catalog.
 - [`docs/BUILD_PHASES.md`](docs/BUILD_PHASES.md) — phased implementation plan and acceptance gates.
 - [`docs/TESTING.md`](docs/TESTING.md) — automated, astronomical, responsive, and real-device testing.
 - [`docs/OPEN_DECISIONS.md`](docs/OPEN_DECISIONS.md) — decisions that must be made before the affected phase.

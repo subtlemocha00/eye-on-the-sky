@@ -162,6 +162,12 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `weather-cache.test.mjs` | P4: the `eots.weather.v1` record, revalidation on read, matching by coordinates and elevation, corrupt and unavailable storage, independence from other keys, and age text. |
 | `outlook.test.mjs` | P4: the verdict thresholds and inclusive limits, maximum precipitation probability, 75% coverage, the `[dusk, midnight)` window across DST and high latitudes, Magnus and the dew warning, and the weather time-zone choice. |
 | `weather-controller.test.mjs` | P4: one request per location, duplicate-tap prevention, cancelling a request on a location change, keeping the last good forecast on failure, and storage failures. |
+| `catalog.test.mjs` | P5: bundled catalog validity and coverage, guide stars, fact targets against `facts.json` labels (read-only), provenance rows, strict non-coercing validation, duplicate ids, and loading failures. |
+| `fixed-objects.test.mjs` | P5: the sequential single-slot rule (recorded engine calls for more than 8 objects, batch equals individual, a wrong order detected), the 1000 ly fallback, circumpolar and never-rising stars, and reuse of the highest point while scrubbing. |
+| `bortle.test.mjs` | P5: limits by class, inclusive boundaries, either-mode rule, off or no-class hides nothing, Moon and planets never removed, null magnitude unassessed, and settings persistence. |
+| `moon-interference.test.mjs` | P5: separation values, symmetry, RA wraparound, stability near 0° and 180°, the strict 60% and 30° boundaries, altitude conditions, no warning for the Moon, and the stable deprioritising. |
+| `catalog-sky.test.mjs` | P5: catalog entries in the snapshot, Moon interference on real positions, deprioritising, the Bortle filter on real entries, Alignment Targets, and catalog-star references with rebasing. |
+| `stellarium-fixed.test.mjs` | P5: 18 catalog positions against independent Stellarium values in `stellarium-fixed-reference.json`, with each axis within 0.5°. |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -348,3 +354,94 @@ The P0–P3 browser regression scripts were re-run with their expected cache nam
 - The outlook and current conditions for the saved location on a real network, compared with another forecast source.
 - Refresh weather on mobile data, and the saved-forecast label in airplane mode.
 - Readability of the weather card outdoors and in night mode.
+
+## 11. P5 tests: catalog, Bortle filter, Moon interference, and Alignment Targets
+
+### P5 unit tests (Node)
+
+The files are listed in §8. Key points:
+
+- **Catalog.**
+  - `catalog.json` validates and drops nothing.
+  - It has at least 15 deep-sky objects, 20 stars, and 8 constellations (M81 and M82 separate; Orion present).
+  - Each constellation names a real guide star.
+  - No entry is the Sun, the Moon, or a planet.
+  - Every `factTarget` is an existing `facts.json` label. The file is only read.
+  - `docs/CATALOG_SOURCES.md` has a row for every id.
+  - Validation rejects missing and wrongly typed values instead of coercing them, drops every copy of a duplicated id, and never changes its input.
+- **Slot rule.**
+  - For 20 objects (more than 8), the recorded `DefineStar`, `Equator`, `SearchRiseSet`, and `SearchHourAngle` calls show each object's calculations finishing before the next object is defined.
+  - Batch and individual results are identical for all 43 objects, and positions are distinct.
+  - A deliberately wrong define-all-first order gives wrong positions for all but the last object. This shows that the equality check can catch the mistake.
+- **Stellarium.**
+  - 18 catalog positions match Stellarium 26.3: 10 stars, 2 guide-star positions (Alnilam), and 6 deep-sky objects, at Greenwich (2026-12-22 21:00Z) and Sydney (2026-12-05 11:30Z).
+  - Azimuth and altitude are each within 0.5°. The largest gap is M45 at 0.28° in azimuth, from a different cluster centre; most are under 0.01°.
+  - The P2 fixtures are unchanged.
+- **Bortle.**
+  - The approved limits; telescope limit = naked-eye limit + 4.5, which is exact at 0.1.
+  - Inclusive at the limit and hidden just beyond it.
+  - Either-mode rule; off, or on without a class, hides nothing; the Moon and planets are always kept; `mag: null` is unassessed.
+  - Deterministic and non-mutating.
+  - Persisted through `updateSettings` with other and unknown settings kept.
+- **Moon interference.**
+  - Separation 0°, 90°, and 180°, across the pole, Vega–Altair ≈ 34.2°, and wraparound at 0h/24h.
+  - No NaN near 0° or 180°.
+  - Exactly 60% and exactly 30° do not trigger.
+  - Altitude exactly 0 does not trigger, for either the Moon or the target.
+  - No warning for the Moon.
+  - Deprioritising moves only affected deep-sky objects and keeps every other order.
+- **Alignment and references.**
+  - Only bright Moon, planets, and naked-eye stars that are up; never deep-sky objects, guide stars, or the Sun.
+  - Deterministic ranking, with low targets marked.
+  - A catalog-star reference stores its id and AZ/ALT at confirmation and stays fixed while the slot is reused.
+  - Hopping from a planet to M31 works.
+  - Below-horizon and look-alike objects are rejected.
+
+### P5 browser checks (Chrome, static server)
+
+These run in Chrome 158 against a real static server, with the Open-Meteo stand-in:
+
+- **Online (83 checks).**
+  - The v6 cache holds `catalog.json` and the new modules.
+  - The Moon and planets list is unchanged.
+  - The groups are collapsed by default, with “N up now” counts.
+  - M45 is moved last with the Moon badge and hint; Aldebaran is warned about but not moved; there is no badge on the Moon.
+  - Guide-star labelling, and sorting in the groups.
+  - Details for M42, M45, Orion, the Double Cluster, the Moon, and Jupiter.
+  - A deep link to `#object/m31` at launch; `#object/sun` and unknown ids go home.
+  - Bortle off, on without a class, class 9 (M57 hidden and named; M27 and the Double Cluster kept), class 1, and off again. The setting is saved with other settings kept and survives a reload.
+  - The Help table and text.
+  - Alignment Targets at the current time while the scrubber is at +2 h.
+  - Selecting is not confirming; confirming Capella resets the time to Now; the hop to M31; a fixed reference ten minutes later; rebasing to M31; the hop to M13; a below-horizon star refused.
+  - A time-zone change keeps the reference; a location change clears it; a reload clears it.
+  - Low targets marked (Sydney).
+  - The pointing page says the app can’t detect, track, or calibrate the telescope and doesn’t use the compass or motion sensors.
+  - Layouts at 390×844 and 768×1024 with 48 px targets, and both themes, for Settings, Help, pointing, home with the groups open, and object details.
+  - Scrub timing.
+  - Network audit and zero console errors.
+- **Offline (11 checks).** With the server stopped and DNS blocked, the catalog, details, Bortle filter, star alignment and confirmation, and layouts all work, with zero errors.
+- **Upgrade (8 checks).**
+  - A P4 build (v5) with night mode, wake lock, and an unknown setting saved upgrades to v6; the v5 cache is deleted; every P5 file is cached.
+  - Settings and location are kept, night mode is applied, the groups appear, and the filter defaults to off.
+  - Zero errors.
+- **P0–P4 regressions.** The earlier harnesses run again with service-worker v6 and the P5 files in their shell lists. In the P3 pointing checks:
+  - the expected candidates are the P5 Alignment Targets (Uranus and Neptune are no longer offered);
+  - candidate rows are addressed by stable id;
+  - each load waits for the catalog.
+
+  In the P1–P3 layout scans, controls inside a collapsed sky group are skipped. A closed `<details>` still gives its contents layout boxes, but they are not drawn and cannot be tapped (`checkVisibility()` is false), so they cannot overlap anything. The groups are opened, and their contents measured, in the P5 layout checks.
+
+  The P1 copy also takes viewport screenshots instead of full-page ones, as the later harnesses do. With every Help section open, the longer P5 Help page at 3× density is larger than Chrome can capture in one image, so the capture never returned. The layout checks measure the page itself, not the screenshots.
+
+  Before its accessible-name and Tab-order checks on the home view, the P1 copy opens the sky groups. Contents of a closed group are correctly left out of the accessibility tree and the Tab order, and opening the groups means every catalog link is checked for a name, Tab reachability, and a visible focus ring.
+
+### P5 manual checks on the phone
+
+- The catalog groups, details, and badges are readable outdoors and in night mode.
+- Scrubbing stays responsive with every group open.
+- The Bortle switch and class picker work by touch.
+- Centre a recommended bright star, confirm it, and hop to a deep-sky object.
+- Use “I’m on this object” on a deep-sky object and hop again.
+- With a bright Moon, check that nearby deep-sky objects show the badge.
+- Airplane-mode relaunch shows the catalog.
+

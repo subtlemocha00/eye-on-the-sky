@@ -2,6 +2,10 @@
 // directions for the active reference, copy-to-clipboard, and "use as my reference".
 
 import { bodyPosition } from './astro-core.js';
+import { bortleVisibility } from './bortle.js';
+import { fixedObjectPosition } from './fixed-objects.js';
+import { isDeepSky } from './moon-interference.js';
+import { findSkyEntry } from './sky.js';
 import {
   directionCue,
   formatAzimuth,
@@ -60,6 +64,59 @@ export function bestText(best, fmt) {
   return `${fmt.full(best.date)}, ${degrees < 1 ? 'less than 1°' : `${degrees}°`} up`;
 }
 
+/** Brightness for a catalog object: its catalog magnitude, or an honest note when it has none. */
+export function catalogMagnitudeText(magnitude) {
+  if (magnitude === null) return 'No single reliable magnitude, so its visibility isn’t assessed';
+  return magnitudeText(magnitude);
+}
+
+/** The Moon's illuminated fraction as a percentage that never rounds across the 60% limit. */
+export function illuminationText(fraction) {
+  const percent = fraction * 100;
+  const rounded = Math.round(percent);
+  if (rounded === 60 && percent !== 60) return `${percent.toFixed(2)}%`;
+  return `${rounded}%`;
+}
+
+/**
+ * What the Bortle filter says about an entry, in plain words.
+ * `filter`: bortleFilterState(settings); `status`: bortleVisibility(entry, filter).
+ */
+export function bortleText(entry, filter, status = bortleVisibility(entry, filter)) {
+  if (status.status === 'always') return 'Always listed: the light-pollution filter never hides the Moon or the planets.';
+  if (filter.needsClass) return 'Choose your Bortle class in Settings to check this.';
+  if (status.status === 'not-filtered') return 'Not checked: the light-pollution filter is off in Settings.';
+  const sky = `a Bortle ${filter.bortleClass} sky`;
+  if (status.status === 'unassessed') {
+    return `Visibility unassessed: there’s no single reliable magnitude for it, so the filter keeps it listed for ${sky} without judging it.`;
+  }
+  if (status.status === 'too-faint') {
+    return `Probably too faint for ${sky} (limits: magnitude ${status.limits.nakedEye.toFixed(1)} by eye, ${status.limits.telescope.toFixed(1)} in a 6-inch telescope), so it’s hidden from the sky list.`;
+  }
+  const ways = [status.nakedEye ? 'by eye' : null, status.telescope ? 'in a 6-inch telescope' : null].filter(Boolean).join(' and ');
+  return `Should be visible ${ways} from ${sky}. That’s an estimate, not a promise: haze, the Moon, and your eyes all matter.`;
+}
+
+/**
+ * The Moon line for an entry. `moon` is the Moon's own snapshot entry (for its brightness);
+ * `when` is 'now' or 'at <time>'.
+ */
+export function moonText(entry, moonEntry, when) {
+  const fraction = moonEntry?.phaseFraction;
+  const lit = typeof fraction === 'number' ? `${illuminationText(fraction)} lit` : null;
+  if (entry.moon.reason === 'moon-itself') return lit === null ? 'Couldn’t be calculated.' : `${lit} ${when}.`;
+  if (entry.moon.reason === 'unknown' || lit === null) return 'Couldn’t be checked.';
+  const away = `${formatDegrees(entry.moon.separation)} away`;
+  switch (entry.moon.reason) {
+    case 'moon-dim': return `No problem: the Moon is only ${lit} ${when} (warnings start above 60%).`;
+    case 'moon-down': return `No problem: the Moon (${lit}) is below the horizon ${when}.`;
+    case 'target-down': return `Not checked: ${entry.name} is below the horizon ${when}.`;
+    case 'far': return `No problem: the Moon is ${lit} but ${away} ${when} (warnings are for less than 30°).`;
+    default: return `Moon may wash this out: it’s ${lit} and only ${away} ${when}.`
+      + (isDeepSky(entry) ? ' Faint, spread-out objects suffer most, so it’s listed lower in the sky list.' : '');
+  }
+}
+
 /** The pointing reference in the shape pointingGuidance expects (the stored numbers, unchanged). */
 export function guidanceReference(reference) {
   if (reference === null) return null;
@@ -104,14 +161,24 @@ export function setUpObjectView(ctx) {
     rebaseText: byId('rebase-text'),
     rebaseButton: byId('rebase-button'),
     rebaseStatus: byId('rebase-status'),
+    about: byId('object-about'),
+    aboutNoteRow: byId('object-note-row'),
+    aboutNote: byId('object-note'),
+    constellationRow: byId('object-constellation-row'),
+    constellation: byId('object-constellation'),
+    guideRow: byId('object-guide-row'),
+    guide: byId('object-guide'),
+    visibility: byId('object-visibility'),
+    moonLabel: byId('object-moon-label'),
+    moon: byId('object-moon'),
   };
 
   const { references, fmt } = ctx;
-  let body = null;
+  let info = null; // { id, name, target } from ctx.objectInfo, or null
   let copyText = null;
 
   function showSections(visible) {
-    for (const section of [el.timeSlot, el.position, el.events, el.pointing, el.rebase]) {
+    for (const section of [el.timeSlot, el.position, el.events, el.about, el.pointing, el.rebase]) {
       section.hidden = !visible;
     }
   }
@@ -176,11 +243,29 @@ export function setUpObjectView(ctx) {
     copyText = nextCopyText;
   }
 
+  function renderAbout(entry, when) {
+    const fixed = entry.kind === 'fixed';
+    el.aboutNoteRow.hidden = !fixed;
+    el.constellationRow.hidden = !fixed || entry.constellation === null;
+    el.guideRow.hidden = !fixed || entry.anchorStar === null;
+    if (fixed) {
+      el.aboutNote.textContent = entry.note;
+      el.constellation.textContent = entry.constellation ?? '';
+      el.guide.textContent = entry.anchorStar ?? '';
+    }
+    el.visibility.textContent = bortleText(entry, ctx.bortleFilter());
+    const moonEntry = findSkyEntry(ctx.snapshot(), 'moon');
+    el.moonLabel.textContent = entry.body === 'Moon' ? 'Moon phase' : 'Moonlight';
+    el.moon.textContent = moonText(entry, moonEntry, when);
+  }
+
   function renderRebase(entry) {
     const observer = ctx.observer();
     let upNow = false;
     try {
-      upNow = bodyPosition(entry.body, new Date(), observer).altitude > 0;
+      const now = new Date();
+      const position = entry.kind === 'fixed' ? fixedObjectPosition(entry.object, now, observer) : bodyPosition(entry.body, now, observer);
+      upNow = position.altitude > 0;
     } catch (error) {
       console.warn('Eye on the Sky: the current position could not be calculated.', error);
     }
@@ -188,7 +273,7 @@ export function setUpObjectView(ctx) {
     el.rebaseButton.hidden = !upNow;
     if (!upNow) {
       el.rebaseText.textContent = `${entry.name} is below the horizon right now, so it can’t be centred or used as a reference.`;
-    } else if (reference?.mode === 'object' && reference.body === entry.body) {
+    } else if (reference?.mode === 'object' && reference.id === entry.id) {
       el.rebaseText.textContent = `${entry.name} is your current reference, confirmed at ${fmt.clock(new Date(reference.capturedAtMs))}. If you have moved the telescope to re-centre it, tap the button to record the new direction.`;
     } else {
       el.rebaseText.textContent = `Once ${entry.name} is centred in the eyepiece, tap the button. The app records where the telescope is pointing right now, and directions to other objects start from there.`
@@ -210,15 +295,16 @@ export function setUpObjectView(ctx) {
 
   el.rebaseButton.addEventListener('click', () => {
     const observer = ctx.observer();
-    if (body === null || observer === null) return;
-    const result = references.confirmObject(body, observer, new Date());
+    if (info === null || observer === null) return;
+    const { name } = info;
+    const result = references.confirmObject(info.target, observer, new Date());
     if (!result.ok) {
-      el.rebaseStatus.textContent = `${body} has just gone below the horizon, so it can’t be used as a reference.`;
+      el.rebaseStatus.textContent = `${name} has just gone below the horizon, so it can’t be used as a reference.`;
       return;
     }
     ctx.showNow();
     const { reference } = result;
-    el.rebaseStatus.textContent = `Done. ${body} is now your reference: the telescope direction ${formatRawPosition(reference)} at ${fmt.clock(new Date(reference.capturedAtMs))}. The time is set to now.`;
+    el.rebaseStatus.textContent = `Done. ${name} is now your reference: the telescope direction ${formatRawPosition(reference)} at ${fmt.clock(new Date(reference.capturedAtMs))}. The time is set to now.`;
   });
 
   return {
@@ -228,12 +314,15 @@ export function setUpObjectView(ctx) {
       el.rebaseStatus.textContent = '';
       copyText = null;
     },
-    render(nextBody) {
-      body = nextBody;
-      el.title.textContent = body ?? '';
-      document.title = `${body} — Eye on the Sky`;
+    /** Renders the object with this stable id (a body or catalog id). */
+    render(id) {
+      info = ctx.objectInfo(id);
+      const name = info?.name ?? '';
+      el.title.textContent = name;
+      document.title = `${name} — Eye on the Sky`;
 
-      if (!ctx.hasLocation() || ctx.snapshot() === null) {
+      const entry = ctx.snapshot() === null ? null : findSkyEntry(ctx.snapshot(), id);
+      if (!ctx.hasLocation() || entry === null) {
         const noLocation = !ctx.hasLocation();
         showSections(false);
         el.type.hidden = true;
@@ -241,13 +330,14 @@ export function setUpObjectView(ctx) {
         el.missing.hidden = false;
         el.missingLink.hidden = !noLocation;
         el.missingText.textContent = noLocation
-          ? `Set your observing location to see where ${body} is in your sky.`
-          : ctx.errorText(ctx.snapshotError());
+          ? `Set your observing location to see where ${name} is in your sky.`
+          : ctx.snapshotError() === null
+            ? `${name || 'This object'} isn’t available right now. Go back to the sky list and choose it again.`
+            : ctx.errorText(ctx.snapshotError());
         copyText = null;
         return;
       }
 
-      const entry = ctx.snapshot().find((item) => item.body === body);
       const selection = ctx.selection();
       const when = isLive(selection) ? 'now' : `at ${fmt.clock(selectedInstant(selection))}`;
       el.missing.hidden = true;
@@ -265,11 +355,12 @@ export function setUpObjectView(ctx) {
 
       el.altitude.textContent = altitudeText(entry.altitude);
       el.azimuth.textContent = azimuthText(entry.azimuth);
-      el.magnitude.textContent = magnitudeText(entry.magnitude);
+      el.magnitude.textContent = entry.kind === 'fixed' ? catalogMagnitudeText(entry.magnitude) : magnitudeText(entry.magnitude);
       el.rise.textContent = eventText(entry.rise, fmt);
       el.set.textContent = eventText(entry.set, fmt);
       el.best.textContent = bestText(entry.best, fmt);
       el.eventsNote.textContent = eventsNote(entry);
+      renderAbout(entry, when);
 
       renderPointing(entry);
       renderRebase(entry);

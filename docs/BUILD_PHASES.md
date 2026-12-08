@@ -132,18 +132,18 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] Catalog JSON validates against `DATA_SCHEMAS.md`.
-- [ ] DSO, star, and constellation coordinates/notes have been checked against reliable references.
-- [ ] More than eight fixed objects calculate correctly, proving slots are reused immediately and sequentially.
-- [ ] Bortle 1–9 changes the list sensibly; telescope-only targets remain available at darker limits than naked-eye-only targets.
-- [ ] Planets and Moon are never removed by Bortle filtering.
-- [ ] Moon interference triggers only when illumination, altitude, and angular-separation conditions are met.
-- [ ] Alignment Targets recommends only eligible visible objects and shows correct azimuth/altitude at the selected instant.
-- [ ] A recommended object can be selected as a reference only after the user confirms that it is physically centered.
-- [ ] Relative instructions work from a recommended fixed star as well as available solar-system bodies.
-- [ ] Alignment UI explicitly says it does not detect, calibrate, or read device/telescope orientation.
-- [ ] Sun excluded absolutely.
-- [ ] Zero console errors.
+- [x] Catalog JSON validates against `DATA_SCHEMAS.md`.
+- [x] DSO, star, and constellation coordinates/notes have been checked against reliable references.
+- [x] More than eight fixed objects calculate correctly, proving slots are reused immediately and sequentially.
+- [x] Bortle 1–9 changes the list sensibly; telescope-only targets remain available at darker limits than naked-eye-only targets.
+- [x] Planets and Moon are never removed by Bortle filtering.
+- [x] Moon interference triggers only when illumination, altitude, and angular-separation conditions are met.
+- [x] Alignment Targets recommends only eligible visible objects and shows correct azimuth/altitude at the selected instant.
+- [x] A recommended object can be selected as a reference only after the user confirms that it is physically centered.
+- [x] Relative instructions work from a recommended fixed star as well as available solar-system bodies.
+- [x] Alignment UI explicitly says it does not detect, calibrate, or read device/telescope orientation.
+- [x] Sun excluded absolutely.
+- [x] Zero console errors.
 
 ## P6 — Facts integration
 

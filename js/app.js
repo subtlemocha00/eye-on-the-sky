@@ -5,7 +5,8 @@ import { startRouter } from './router.js';
 import { setUpLocation } from './location-ui.js';
 import { setUpObserving } from './observing-ui.js';
 import { setUpTonight } from './tonight-ui.js';
-import { bodyFromId } from './sky.js';
+import { setUpBortleFilter } from './bortle-ui.js';
+import { loadCatalog } from './catalog.js';
 import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
 
 const SAVE_FAILED_MESSAGE =
@@ -54,6 +55,8 @@ function registerServiceWorker() {
 
 setUpNightMode();
 const observing = setUpObserving();
+const bortle = setUpBortleFilter({ onChange: (filter) => observing.bortleChanged(filter) });
+observing.bortleChanged(bortle.current());
 const tonight = setUpTonight();
 const locationUi = setUpLocation({
   onChange(change) {
@@ -62,11 +65,18 @@ const locationUi = setUpLocation({
   },
 });
 const router = startRouter({
-  acceptParam: (name, param) => name === 'object' && bodyFromId(param) !== null,
+  acceptParam: (name, param) => name === 'object' && observing.knownObjectId(param),
   onRoute: observing.routeChanged,
 });
 observing.start({ location: locationUi.current, back: router.back });
 tonight.start({ location: locationUi.current });
+// The catalog loads in the background (from the offline cache after the first visit); the
+// Moon and planets don't wait for it. A link to a catalog object opens once it has loaded.
+loadCatalog().then((result) => {
+  if (!result.ok) console.warn(`Eye on the Sky: ${result.message}`);
+  observing.setCatalog(result);
+  router.refresh();
+});
 registerServiceWorker();
 
 // Development only: ?astroDebug=1 on a localhost origin. Never shown on the deployed site.
