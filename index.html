@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eye on the Sky</title>
+  <meta name="description" content="A family stargazing companion for backyard nights at the telescope.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07090d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-boot.js"></script>
+  <!-- Astronomy Engine 2.1.19, browser build. Pinned exactly; keep in step with ASTRONOMY_ENGINE in sw.js. -->
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"
+          integrity="sha384-LTVHvxfbG3XHla4Lu0C0s9U18B2sBOuzJIeOoVHm2t05SOOORvMbBMEVjXrGau9g"
+          crossorigin="anonymous" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="intro">
+      <span class="mark-tile">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="mark-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+              <rect width="64" height="64" fill="#fff"/>
+              <circle cx="36" cy="30" r="7.5" fill="#000"/>
+            </mask>
+          </defs>
+          <path class="mark-eye" d="M8 33C16 18 48 18 56 33C48 48 16 48 8 33Z"/>
+          <circle class="mark-moon" cx="32" cy="33" r="9" mask="url(#mark-crescent)"/>
+          <path class="mark-moon" d="M51 8L52.3 12.7L57 14L52.3 15.3L51 20L49.7 15.3L45 14L49.7 12.7Z"/>
+        </svg>
+      </span>
+      <h1>Eye on the Sky</h1>
+      <p class="tagline">A family stargazing companion for backyard nights at the telescope.</p>
+    </header>
+
+    <main class="content">
+      <section class="card card-setting">
+        <button type="button" class="setting-toggle" id="night-mode-toggle"
+                role="switch" aria-checked="false"
+                aria-labelledby="night-mode-title" aria-describedby="night-mode-description">
+          <span class="setting-text">
+            <span class="setting-title" id="night-mode-title">Red night mode</span>
+            <span class="setting-description" id="night-mode-description">Turns the screen deep red to help protect your night vision outside.</span>
+          </span>
+          <span class="switch" aria-hidden="true">
+            <span class="switch-state">Off</span>
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </span>
+        </button>
+        <p class="save-note" id="night-mode-note" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="tips-title">
+        <h2 id="tips-title">Before you head outside</h2>
+        <ul class="tips">
+          <li class="tip">
+            <span class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+            </span>
+            <div class="tip-text">
+              <h3>Give your eyes time</h3>
+              <p>Your eyes need 20 minutes or more in the dark to spot faint stars. A glance at a bright white screen can undo it.</p>
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M10 14.3V5a2 2 0 1 1 4 0v9.3a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></svg>
+            </span>
+            <div class="tip-text">
+              <h3>Let the telescope cool</h3>
+              <p>Carry the telescope outside about 30 minutes early so its mirror can match the night air. The views get sharper.</p>
+            </div>
+          </li>
+          <li class="tip tip-safety">
+            <span class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path d="M3.5 3.5l17 17"/></svg>
+            </span>
+            <div class="tip-text">
+              <h3>Never look at the Sun</h3>
+              <p>Never point a telescope or binoculars at or near the Sun. It can permanently damage eyes in an instant.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

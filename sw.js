@@ -1,0 +1,128 @@
+// Eye on the Sky service worker. Served from the site root so it controls the whole app.
+//
+// Caches are versioned: change SHELL_CACHE whenever a cached file changes, so the
+// new worker installs a fresh copy and removes the old cache when it activates.
+
+const CACHE_PREFIX = 'eots-';
+const SHELL_CACHE = 'eots-shell-v1';
+const CURRENT_CACHES = [SHELL_CACHE];
+
+// Pinned exactly; keep in step with the <script> tag in index.html.
+const ASTRONOMY_ENGINE = {
+  url: 'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js',
+  integrity: 'sha384-LTVHvxfbG3XHla4Lu0C0s9U18B2sBOuzJIeOoVHm2t05SOOORvMbBMEVjXrGau9g',
+};
+
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './css/app.css',
+  './js/theme-boot.js',
+  './js/app.js',
+  './js/settings.js',
+  './js/theme.js',
+  './manifest.webmanifest',
+  './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+];
+
+const SHELL_URLS = new Set(SHELL_FILES.map((file) => new URL(file, self.location.href).href));
+
+// The CDN sends Access-Control-Allow-Origin: *, so a CORS request yields a readable
+// response whose status can be checked, and the integrity hash guarantees the exact
+// pinned file is what gets stored.
+async function cacheAstronomyEngine(cache) {
+  const request = new Request(ASTRONOMY_ENGINE.url, {
+    mode: 'cors',
+    credentials: 'omit',
+    integrity: ASTRONOMY_ENGINE.integrity,
+  });
+  const response = await fetch(request);
+  if (!response.ok || response.type !== 'cors') {
+    throw new Error(
+      `Astronomy Engine could not be cached: status ${response.status}, response type ${response.type}.`,
+    );
+  }
+  await cache.put(ASTRONOMY_ENGINE.url, response);
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      await cache.addAll(SHELL_FILES.map((file) => new Request(file, { cache: 'reload' })));
+      await cacheAstronomyEngine(cache);
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => name.startsWith(CACHE_PREFIX) && !CURRENT_CACHES.includes(name))
+          .map((name) => caches.delete(name)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+async function cacheFirst(request, matchOptions) {
+  const cache = await caches.open(SHELL_CACHE);
+  const cached = await cache.match(request, matchOptions);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const response = await fetch(request);
+  if (response.ok) {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function handleNavigation(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  if (cached !== undefined) {
+    return cached;
+  }
+  try {
+    return await fetch(request);
+  } catch (error) {
+    // Offline and not cached: send the browser to the cached app shell at the root of
+    // the scope, where the shell's relative asset paths resolve correctly.
+    const shellUrl = new URL('./', self.registration.scope).href;
+    if ((await cache.match(shellUrl)) !== undefined) {
+      return Response.redirect(shellUrl, 302);
+    }
+    throw error;
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') {
+    return;
+  }
+
+  if (request.url === ASTRONOMY_ENGINE.url) {
+    event.respondWith(cacheFirst(request, { ignoreVary: true }));
+    return;
+  }
+
+  if (request.mode === 'navigate' && new URL(request.url).origin === self.location.origin) {
+    event.respondWith(handleNavigation(request));
+    return;
+  }
+
+  if (SHELL_URLS.has(request.url)) {
+    event.respondWith(cacheFirst(request));
+  }
+});

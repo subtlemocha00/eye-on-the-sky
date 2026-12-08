@@ -1,0 +1,386 @@
+/* Eye on the Sky — visual foundation.
+   Every colour comes from the palette custom properties below, so switching
+   data-theme on <html> recolours the whole interface at once. */
+
+:root {
+  color-scheme: dark;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --touch-min: 48px;
+}
+
+/* Default: near-black. */
+:root,
+:root[data-theme="dark"] {
+  --theme-color: #07090d;
+  --bg: #07090d;
+  --glow: rgb(70 98 170 / 0.22);
+  --surface: #0f131a;
+  --surface-raised: #161b25;
+  --border: #242b37;
+  --text: #e8ecf3;
+  --text-muted: #a5afbf;
+  --accent: #a3bcff;
+  --on-accent: #07090d;
+  --moon: #f2d58c;
+  --focus: #d6e1ff;
+  --switch-off: #2a3241;
+  --knob-off: #c2cad8;
+  --scrollbar-thumb: #2f3746;
+}
+
+/* Deep red: keeps light in the long red wavelengths that are kindest to dark-adapted eyes. */
+:root[data-theme="night"] {
+  --theme-color: #050000;
+  --bg: #050000;
+  --glow: rgb(110 0 0 / 0.28);
+  --surface: #110202;
+  --surface-raised: #190303;
+  --border: #3b0807;
+  --text: #f04a3e;
+  --text-muted: #d9463a;
+  --accent: #e2392d;
+  --on-accent: #050000;
+  --moon: #ff5446;
+  --focus: #ff6d61;
+  --switch-off: #2a0504;
+  --knob-off: #d9463a;
+  --scrollbar-thumb: #3b0807;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scrollbar-color: var(--scrollbar-thumb) var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+  background-color: var(--bg);
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 55% at 50% -8%, var(--glow), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Layout */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 36rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    max(28px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Intro */
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mark-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 18px;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+
+.mark {
+  width: 48px;
+  height: 48px;
+}
+
+.mark-eye {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.mark-moon {
+  fill: var(--moon);
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  max-width: 30rem;
+}
+
+/* Cards */
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.card h2 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+
+/* Night-mode switch: the whole row is the button, so the touch target is generous. */
+
+.card-setting {
+  padding: 6px;
+}
+
+.setting-toggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 14px 14px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .setting-toggle:hover {
+    background-color: var(--surface-raised);
+  }
+}
+
+.setting-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setting-title {
+  font-weight: 650;
+}
+
+.setting-description {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.switch {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.switch-state {
+  min-width: 2em;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.switch-track {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: var(--switch-off);
+  border: 1px solid var(--border);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--knob-off);
+}
+
+.setting-toggle[aria-checked="true"] .switch-track {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.setting-toggle[aria-checked="true"] .switch-knob {
+  background-color: var(--on-accent);
+  transform: translateX(24px);
+}
+
+.setting-toggle[aria-checked="true"] .switch-state {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch-knob {
+    transition: transform 150ms ease-out;
+  }
+}
+
+.save-note {
+  color: var(--text);
+  font-size: 0.9375rem;
+  padding: 0 16px 12px;
+}
+
+.save-note:empty {
+  padding: 0;
+}
+
+/* Tips */
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.tip-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.tip-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tip-safety .tip-icon {
+  color: var(--moon);
+}
+
+.tip-text {
+  min-width: 0;
+}
+
+.tip h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  margin-bottom: 2px;
+}
+
+.tip p {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Larger screens: a little more breathing room, content centred vertically. */
+
+@media (min-width: 640px) {
+  .app {
+    justify-content: center;
+    gap: 36px;
+    padding-left: max(32px, env(safe-area-inset-left));
+    padding-right: max(32px, env(safe-area-inset-right));
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .card-setting {
+    padding: 8px;
+  }
+}
