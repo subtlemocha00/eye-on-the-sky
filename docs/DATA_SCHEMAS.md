@@ -118,10 +118,28 @@ The list above is a scope baseline, not a substitute for validating each catalog
 
 The active pointing reference is runtime observing-session state, not a durable setting. Do not add it to `localStorage` or `facts.json`.
 
-- North mode stores only the mode (`north`) and uses the app's standard absolute azimuth/altitude coordinates.
-- Object mode stores the selected catalog/body identifier and the mode (`object`). It is valid only after the user confirms that the telescope is physically centered on that object.
-- Compute the reference and target positions at the same observing location and selected instant. Use the signed shortest `deltaAz` and independent `deltaAlt` defined in `ASTRONOMY_CONTRACT.md`.
-- Clear the active reference on a full page reload or observing-location change. Require a new explicit confirmation; never silently restore a prior object alignment.
+It is held only in memory by `js/pointing-reference.js` (a single variable inside `createReferenceStore()`), so a full reload always starts with no reference. The active value is one of:
+
+```js
+null                                   // no reference: relative directions are unavailable
+{ mode: 'north', confirmedAtMs }       // True North, as confirmed by the user
+{ mode: 'object', body, azimuth, altitude, capturedAtMs }
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `'north'` or `'object'` | The reference mode. |
+| `confirmedAtMs` | number | North mode: the confirmation instant, in epoch milliseconds. |
+| `body` | string | Object mode: the confirmed body, from `OBSERVABLE_BODIES` (never the Sun). P5 extends this to catalog stars. |
+| `azimuth` | number | Object mode: degrees in `[0, 360)`, the body's calculated azimuth at `capturedAtMs`. |
+| `altitude` | number | Object mode: degrees above 0, the body's calculated altitude at `capturedAtMs`. |
+| `capturedAtMs` | number | Object mode: the confirmation instant, in epoch milliseconds. |
+
+- The value is frozen. A malformed value is treated as no reference.
+- North mode uses the app's standard absolute azimuth/altitude coordinates.
+- Object mode is valid only after the user confirms that the telescope is physically centered on that object. `azimuth` and `altitude` are captured once, at the actual confirmation instant, and are the **fixed mechanical direction** of the telescope. They are never recalculated as the object moves across the sky; only a new confirmation (including “I'm on this object — use as my reference”) replaces them.
+- Targets are calculated for the selected instant and compared with the stored numbers using the signed shortest `deltaAz` and independent `deltaAlt` defined in `ASTRONOMY_CONTRACT.md` §5.
+- Clear the active reference on a full page reload or a change of the saved coordinates or elevation. A time-zone-only change keeps it. Require a new explicit confirmation; never silently restore a prior object alignment.
 - Candidate selection uses visible bright objects that are intended to be recognizable without the telescope. For fixed catalog objects, `nakedEye: true` is required. Dynamic planets and the Moon may also qualify. The Sun is never eligible. Rank candidates by practical visibility, brightness, and useful altitude; mark marginal low-altitude candidates clearly.
 
 ## 5. Local storage keys

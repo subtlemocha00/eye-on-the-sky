@@ -32,7 +32,14 @@ const byId = (id) => document.getElementById(id);
 
 const elevationFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
-export function setUpLocation() {
+/**
+ * @param {{ onChange?: (change: { observerChanged: boolean }) => void }} options
+ *   onChange runs after the saved location or its time zone changes. observerChanged is true
+ *   when the coordinates or elevation changed (not for a time-zone-only change).
+ * @returns {{ current: () => { location: object|null, timeZone: string|null,
+ *   timeZoneSource: string|null } }}
+ */
+export function setUpLocation({ onChange = () => {} } = {}) {
   const el = {
     empty: byId('location-empty'),
     details: byId('location-details'),
@@ -169,7 +176,13 @@ export function setUpLocation() {
       + ` · ${elevationText(location)}. ${zoneSummary(currentZone())}.`;
   }
 
+  function sameObserver(a, b) {
+    return a !== null && b !== null && a.latitude === b.latitude && a.longitude === b.longitude
+      && a.elevationMeters === b.elevationMeters;
+  }
+
   function commitLocation(input, source) {
+    const previous = state.location;
     const previousZone = state.location === null ? null : currentZone();
     deviceTimeZone = getDeviceTimeZone();
     const next = createLocation(input, source, { previous: state.location, deviceTimeZone, now: new Date() });
@@ -182,6 +195,7 @@ export function setUpLocation() {
     el.zoneError.textContent = '';
     el.zoneInput.removeAttribute('aria-invalid');
     render();
+    onChange({ observerChanged: !sameObserver(previous, next) });
     return { saved, zoneReset: previousZone?.timeZoneSource === 'manual' && next.timeZoneSource !== 'manual' };
   }
 
@@ -313,6 +327,7 @@ export function setUpLocation() {
       state.saved = true;
     }
     render();
+    onChange({ observerChanged: false });
     el.zoneStatus.textContent = saved
       ? successMessage
       : `${successMessage} It couldn’t be saved on this device, so it will only be used until the app is closed.`;
@@ -351,4 +366,12 @@ export function setUpLocation() {
       renderClock();
     }
   }, 30000);
+
+  return {
+    current() {
+      return state.location === null
+        ? { location: null, timeZone: null, timeZoneSource: null }
+        : { location: state.location, ...currentZone() };
+    },
+  };
 }

@@ -1,0 +1,389 @@
+// The observing views: the time scrubber, the sky list, the pointing-reference status on
+// the home screen, and the object and pointing views (object-view.js, pointing-view.js).
+// Every calculation comes from the pure modules; this file only renders and wires events.
+
+import { AstronomyError, createObserver } from './astro-core.js';
+import { DEFAULT_SKY_SORT, SKY_SORTS, bodyFromId, groupSkyEntries, skySnapshot } from './sky.js';
+import { directionCue } from './pointing.js';
+import { createReferenceStore } from './pointing-reference.js';
+import {
+  advanceSelection,
+  formatOffset,
+  isLive,
+  rangeEnd,
+  rangeStart,
+  selectedInstant,
+  selectionAtInstant,
+  selectionAtMinutes,
+  selectionNow,
+  sliderMinutes,
+  tonightAt10,
+} from './time-selection.js';
+import { formatClockInZone, formatTimeInZone } from './time-zone.js';
+import { setUpObjectView } from './object-view.js';
+import { setUpPointingView } from './pointing-view.js';
+
+const TICK_MS = 30_000;
+const NO_ZONE_TEXT = 'time unknown: set the observing time zone in Settings';
+
+const byId = (id) => document.getElementById(id);
+
+const SORT_HINTS = {
+  altitude: 'Highest in the sky first. Higher objects are easier to find and look sharper.',
+  magnitude: 'Brightest first. Lower magnitude numbers are brighter.',
+  best: 'Soonest highest point first, within the next 12 hours.',
+};
+
+const TONIGHT_MESSAGES = {
+  'passed': 'It’s already past 10 PM tonight, so there’s no 10 PM left in the next 12 hours. The time was not changed.',
+  'beyond-range': (when) => `Tonight’s 10 PM (${when}) is more than 12 hours away, so it’s outside the time range. Try again after 10 AM, or move the slider. The time was not changed.`,
+  'no-zone': 'Set the observing time zone in Settings to use this. The time was not changed.',
+  'no-such-time': 'The clocks skip 10 PM today in the observing time zone, so there’s no 10 PM to show. The time was not changed.',
+};
+
+export function setUpObserving() {
+  const el = {
+    skyCard: byId('sky-card'),
+    referenceCard: byId('reference-card'),
+    referenceSummary: byId('reference-summary'),
+    referenceStatus: byId('reference-status'),
+    referenceLink: byId('reference-link'),
+    timePanel: byId('time-panel'),
+    homeTimeSlot: byId('home-time-slot'),
+    objectTimeSlot: byId('object-time-slot'),
+    timeMode: byId('time-mode'),
+    timeValue: byId('time-value'),
+    timeRelative: byId('time-relative'),
+    slider: byId('time-slider'),
+    timeStart: byId('time-start'),
+    timeEnd: byId('time-end'),
+    timeNow: byId('time-now'),
+    timeTonight: byId('time-tonight'),
+    timeStatus: byId('time-status'),
+    timeZoneNote: byId('time-zone-note'),
+    skyError: byId('sky-error'),
+    skyResults: byId('sky-results'),
+    upTitle: byId('sky-up-title'),
+    sort: byId('sky-sort'),
+    sortHint: byId('sky-sort-hint'),
+    upList: byId('sky-up'),
+    upEmpty: byId('sky-up-empty'),
+    risingTitle: byId('sky-rising-title'),
+    risingList: byId('sky-rising'),
+    down: byId('sky-down'),
+  };
+
+  const references = createReferenceStore();
+  let getLocation = () => ({ location: null, timeZone: null, timeZoneSource: null });
+  let goBack = () => {};
+  let selection = selectionNow(new Date());
+  let sortKey = DEFAULT_SKY_SORT;
+  let route = { name: '', param: null };
+  let observer = null;
+  let observerError = null;
+  let snapshot = null;
+  let snapshotError = null;
+  let frame = 0;
+  let started = false;
+
+  // ---- Formatting in the observing time zone (never UTC or the device zone by default)
+
+  const fmt = {
+    full(date) {
+      const { timeZone } = getLocation();
+      return timeZone === null ? NO_ZONE_TEXT : formatTimeInZone(date, timeZone);
+    },
+    clock(date) {
+      const { timeZone } = getLocation();
+      return timeZone === null ? NO_ZONE_TEXT : formatClockInZone(date, timeZone);
+    },
+  };
+
+  // ---- Calculation
+
+  function rebuildObserver() {
+    const { location } = getLocation();
+    observer = null;
+    observerError = null;
+    if (location === null) return;
+    try {
+      observer = createObserver(location);
+    } catch (error) {
+      observerError = error;
+    }
+  }
+
+  function compute() {
+    snapshot = null;
+    snapshotError = observerError;
+    if (observer === null) return;
+    try {
+      snapshot = skySnapshot({
+        observer,
+        selected: selectedInstant(selection),
+        rangeStart: rangeStart(selection),
+        rangeEnd: rangeEnd(selection),
+      });
+    } catch (error) {
+      snapshotError = error;
+    }
+  }
+
+  function errorText(error) {
+    if (error instanceof AstronomyError && /not loaded/.test(error.message)) {
+      return 'The sky can’t be calculated because the astronomy library didn’t load. Connect to the internet and reload the app once; after that it works offline.';
+    }
+    return `The sky couldn’t be calculated: ${error.message}`;
+  }
+
+  // ---- Shared context for the object and pointing views
+
+  const context = {
+    references,
+    fmt,
+    errorText,
+    hasLocation: () => getLocation().location !== null,
+    observer: () => observer,
+    snapshot: () => snapshot,
+    snapshotError: () => snapshotError,
+    selection: () => selection,
+    /** Sets the selected time to the actual current instant. */
+    showNow() {
+      selection = selectionNow(new Date());
+      el.timeStatus.textContent = '';
+      render();
+    },
+    goBack: (fallback) => goBack(fallback),
+  };
+
+  const objectView = setUpObjectView(context);
+  const pointingView = setUpPointingView(context);
+
+  // ---- Time panel
+
+  function renderTime() {
+    const live = isLive(selection);
+    const selected = selectedInstant(selection);
+    el.timeMode.textContent = live ? 'Now' : 'Planned time';
+    el.timeValue.textContent = fmt.full(selected);
+    el.timeRelative.textContent = live
+      ? 'Showing the sky right now. It updates as time passes.'
+      : `${formatOffset(selection.offsetMs)} from now. Positions and directions are a plan for this time, not for right now.`;
+    el.slider.value = String(sliderMinutes(selection));
+    el.slider.style.setProperty('--fill', `${(Number(el.slider.value) / Number(el.slider.max)) * 100}%`);
+    el.slider.setAttribute('aria-valuetext', live ? `Now, ${fmt.clock(selected)}` : `${fmt.clock(selected)}, ${formatOffset(selection.offsetMs)}`);
+    el.timeStart.textContent = `Now ${fmt.clock(rangeStart(selection))}`;
+    el.timeEnd.textContent = `+12 h ${fmt.clock(rangeEnd(selection))}`;
+
+    const { timeZone, timeZoneSource } = getLocation();
+    el.timeZoneNote.hidden = timeZoneSource === 'manual';
+    el.timeZoneNote.textContent = timeZone === null
+      ? 'No observing time zone is set, so clock times can’t be shown. Set it in Settings.'
+      : `Times are in your device’s time zone (${timeZone}), which is provisional. If you observe somewhere else, set that place’s zone in Settings.`;
+  }
+
+  el.slider.addEventListener('input', () => {
+    selection = selectionAtMinutes(advanceSelection(selection, new Date()).selection, Number(el.slider.value));
+    el.timeStatus.textContent = '';
+    renderTime();
+    scheduleRender();
+  });
+
+  el.timeNow.addEventListener('click', () => {
+    context.showNow();
+    el.timeStatus.textContent = 'Showing the sky right now.';
+  });
+
+  el.timeTonight.addEventListener('click', () => {
+    selection = advanceSelection(selection, new Date()).selection;
+    const result = tonightAt10(selection, getLocation().timeZone);
+    if (result.ok) {
+      selection = selectionAtInstant(selection, result.instant);
+      render();
+      el.timeStatus.textContent = `Showing tonight at 10 PM (${fmt.full(result.instant)}).`;
+      return;
+    }
+    renderTime();
+    const message = TONIGHT_MESSAGES[result.reason];
+    el.timeStatus.textContent = typeof message === 'function' ? message(fmt.full(result.instant)) : message;
+  });
+
+  // ---- Sky list
+
+  function listItem(entry) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'sky-link';
+    link.href = `#object/${entry.id}`;
+    const text = document.createElement('span');
+    text.className = 'sky-text';
+    for (const part of ['sky-name', 'sky-type', 'sky-status', 'sky-next']) {
+      const span = document.createElement('span');
+      span.className = part;
+      text.append(span);
+    }
+    link.append(text);
+    link.insertAdjacentHTML('beforeend', '<svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>');
+    item.append(link);
+    item.dataset.id = entry.id;
+    return item;
+  }
+
+  function nextEventText(entry, end) {
+    if (entry.state === 'rising') return `Rises at ${fmt.clock(entry.rise.date)}`;
+    if (entry.set === null) return 'Setting time unavailable';
+    if (entry.set.found && entry.set.date.getTime() <= end.getTime()) return `Sets at ${fmt.clock(entry.set.date)}`;
+    return `Stays up past ${fmt.clock(end)}`;
+  }
+
+  // Updates items in place and only moves them when the order changes, so focus survives.
+  function syncList(list, entries, end) {
+    const existing = new Map([...list.children].map((item) => [item.dataset.id, item]));
+    const items = entries.map((entry) => {
+      const item = existing.get(entry.id) ?? listItem(entry);
+      existing.delete(entry.id);
+      const [name, type, status, next] = item.querySelector('.sky-text').children;
+      name.textContent = entry.name;
+      type.textContent = entry.type;
+      status.textContent = entry.state === 'up' ? directionCue(entry) : 'Below the horizon';
+      next.textContent = nextEventText(entry, end);
+      return item;
+    });
+    for (const item of existing.values()) item.remove();
+    const inOrder = items.every((item, index) => list.children[index] === item);
+    if (!inOrder) list.append(...items);
+  }
+
+  function renderList() {
+    const failed = snapshot === null;
+    el.skyError.hidden = !failed;
+    el.skyResults.hidden = failed;
+    if (failed) {
+      el.skyError.textContent = snapshotError === null ? '' : errorText(snapshotError);
+      return;
+    }
+
+    const live = isLive(selection);
+    const end = rangeEnd(selection);
+    const groups = groupSkyEntries(snapshot, sortKey);
+    const when = live ? 'now' : `at ${fmt.clock(selectedInstant(selection))}`;
+
+    el.upTitle.textContent = `Above the horizon ${when}`;
+    el.sort.hidden = groups.up.length < 2;
+    el.sortHint.textContent = SORT_HINTS[sortKey];
+    syncList(el.upList, groups.up, end);
+    el.upEmpty.hidden = groups.up.length > 0;
+    el.upEmpty.textContent = `The Moon and the planets are all below the horizon ${when}.`;
+
+    el.risingTitle.hidden = groups.rising.length === 0;
+    syncList(el.risingList, groups.rising, end);
+
+    el.down.hidden = groups.down.length === 0;
+    el.down.textContent = `Below the horizon until after ${fmt.clock(end)}: ${groups.down.map((entry) => entry.name).join(', ')}.`;
+  }
+
+  el.sort.addEventListener('change', (event) => {
+    if (event.target.name !== 'sky-sort' || !Object.hasOwn(SKY_SORTS, event.target.value)) return;
+    sortKey = event.target.value;
+    renderList();
+  });
+
+  // ---- Reference status on the home screen
+
+  function referenceSummary(reference) {
+    if (reference === null) {
+      return 'No reference yet. You can browse the sky without one; set it up when you’re at the telescope to get directions.';
+    }
+    if (reference.mode === 'north') {
+      return `True North, confirmed at ${fmt.clock(new Date(reference.confirmedAtMs))}. Directions are given from North.`;
+    }
+    return `${reference.body}: the telescope direction you confirmed at ${fmt.clock(new Date(reference.capturedAtMs))}. Directions are measured from there.`;
+  }
+
+  function renderReference() {
+    const reference = references.get();
+    el.referenceSummary.textContent = referenceSummary(reference);
+    el.referenceLink.textContent = reference === null ? 'Set up pointing' : 'Change reference';
+  }
+
+  const REFERENCE_MESSAGES = {
+    'north': () => 'True North is now your pointing reference.',
+    'object': (reference) => `${reference.body} is now your pointing reference.`,
+    'cleared': () => 'The pointing reference was cleared.',
+    'location-changed': () => 'Your observing location changed, so the pointing reference was cleared. Set it up again at the telescope.',
+  };
+
+  references.subscribe((reference, reason) => {
+    el.referenceStatus.textContent = REFERENCE_MESSAGES[reason]?.(reference) ?? '';
+    render();
+  });
+
+  // ---- Rendering
+
+  function render() {
+    if (!started) return;
+    if (frame !== 0) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    const hasLocation = getLocation().location !== null;
+    el.skyCard.hidden = !hasLocation;
+    el.referenceCard.hidden = !hasLocation;
+    compute();
+    renderTime();
+    renderList();
+    renderReference();
+    if (route.name === 'object') objectView.render(bodyFromId(route.param));
+    if (route.name === 'pointing') pointingView.render();
+  }
+
+  // Slider input can arrive faster than the screen redraws. Each frame renders the latest
+  // selection once, so an older position is never shown after a newer one.
+  function scheduleRender() {
+    if (frame === 0) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        render();
+      });
+    }
+  }
+
+  function tick() {
+    const { selection: next, reachedPlan } = advanceSelection(selection, new Date());
+    selection = next;
+    render();
+    if (reachedPlan) el.timeStatus.textContent = 'The planned time has arrived, so the sky is shown for right now.';
+  }
+
+  return {
+    /** Wires the location source and router callbacks, then draws everything. */
+    start({ location, back }) {
+      getLocation = location;
+      goBack = back;
+      started = true;
+      rebuildObserver();
+      render();
+      window.setInterval(tick, TICK_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') tick();
+      });
+    },
+    /** Location or time-zone change from Settings. */
+    locationChanged({ observerChanged }) {
+      if (observerChanged) {
+        rebuildObserver();
+        references.clear('location-changed');
+      }
+      render();
+    },
+    /** Called by the router whenever the view changes. */
+    routeChanged(next) {
+      route = next;
+      const slot = route.name === 'object' ? el.objectTimeSlot : el.homeTimeSlot;
+      if (el.timePanel.parentElement !== slot) slot.append(el.timePanel);
+      if (route.name === 'object') objectView.reset();
+      if (route.name === 'pointing') pointingView.reset();
+      render();
+    },
+  };
+}

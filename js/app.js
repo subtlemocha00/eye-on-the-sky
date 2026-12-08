@@ -3,6 +3,8 @@ import { loadSettings, nightModeIsOn, updateSettings } from './settings.js';
 import { applyTheme } from './theme.js';
 import { startRouter } from './router.js';
 import { setUpLocation } from './location-ui.js';
+import { setUpObserving } from './observing-ui.js';
+import { bodyFromId } from './sky.js';
 import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
 
 const SAVE_FAILED_MESSAGE =
@@ -50,8 +52,13 @@ function registerServiceWorker() {
 }
 
 setUpNightMode();
-setUpLocation();
-startRouter();
+const observing = setUpObserving();
+const locationUi = setUpLocation({ onChange: observing.locationChanged });
+const router = startRouter({
+  acceptParam: (name, param) => name === 'object' && bodyFromId(param) !== null,
+  onRoute: observing.routeChanged,
+});
+observing.start({ location: locationUi.current, back: router.back });
 registerServiceWorker();
 
 // Development only: ?astroDebug=1 on a localhost origin. Never shown on the deployed site.

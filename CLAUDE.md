@@ -36,7 +36,7 @@ Also inspect the existing repository structure and current implementation. These
 - Use plain language alongside technical values. Never hide the raw azimuth or altitude from the detailed view.
 - The application does not know the telescope's physical orientation. Never imply that it detects, tracks, or automatically calibrates the telescope.
 - Support two explicit pointing-reference modes: True North (absolute AZ/ALT) and a physically centered celestial object (relative delta-AZ/delta-ALT).
-- In object-reference mode, the user must confirm that the object is centered. For each target, calculate shortest signed azimuth difference and altitude difference from the reference at the same observer and selected instant.
+- In object-reference mode, the user must confirm that the object is centered. Capture the object's AZ/ALT at that confirmation instant as a fixed mechanical reference (never recalculated as the object drifts). For each target, calculate the shortest signed azimuth difference and altitude difference from that stored reference to the target at the selected instant, for the same observer.
 - After reaching a target, allow the user to mark that object as the new reference for the next hop. Active reference is in-memory only and cleared on full reload or location change.
 - Alignment Targets should recommend bright, naked-eye-identifiable objects currently above the horizon, show their calculated AZ/ALT, and explicitly require the user to center the chosen object. Never recommend the Sun.
 

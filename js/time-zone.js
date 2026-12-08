@@ -71,3 +71,53 @@ export function formatTimeInZone(date, timeZone, locale) {
     timeZoneName: 'short',
   }).format(date);
 }
+
+/** Clock time only, explicitly in the given zone, e.g. "9:04 PM". */
+export function formatClockInZone(date, timeZone, locale) {
+  return new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
+}
+
+const zonedPartsFormats = new Map();
+
+/** Calendar date and wall-clock time that the zone's clocks show at an instant. */
+export function zonedParts(date, timeZone) {
+  let format = zonedPartsFormats.get(timeZone);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    });
+    zonedPartsFormats.set(timeZone, format);
+  }
+  const parts = {};
+  for (const { type, value } of format.formatToParts(date)) {
+    if (type !== 'literal') parts[type] = Number(value);
+  }
+  return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute, second: parts.second };
+}
+
+/**
+ * The instant at which the zone's clocks show the given wall time, built from the zone's
+ * own offsets (no string parsing). Returns null when that wall time does not exist (a
+ * daylight-saving gap); a repeated wall time resolves to the earlier instant.
+ */
+export function instantAtZonedTime({ year, month, day, hour, minute }, timeZone) {
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const offsetAt = (instant) => {
+    const p = zonedParts(new Date(instant), timeZone);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - instant;
+  };
+  const candidates = [...new Set([wall - offsetAt(wall - 86_400_000), wall - offsetAt(wall + 86_400_000)])]
+    .filter((instant) => {
+      const p = zonedParts(new Date(instant), timeZone);
+      return p.year === year && p.month === month && p.day === day && p.hour === hour && p.minute === minute;
+    })
+    .sort((a, b) => a - b);
+  return candidates.length === 0 ? null : new Date(candidates[0]);
+}

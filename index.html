@@ -48,6 +48,55 @@
       </header>
 
       <div class="content">
+        <section class="card" id="sky-card" aria-labelledby="sky-title" hidden>
+          <h2 id="sky-title">In the sky</h2>
+          <div class="time-slot" id="home-time-slot">
+            <div class="time-panel" id="time-panel">
+              <div class="time-readout">
+                <p class="badge" id="time-mode">Now</p>
+                <p class="value-large" id="time-value"></p>
+                <p class="hint" id="time-relative"></p>
+              </div>
+              <div class="time-control">
+                <label class="time-label" for="time-slider">Choose a time in the next 12 hours</label>
+                <input class="time-slider" id="time-slider" type="range" min="0" max="720" step="5" value="0" aria-describedby="time-scale">
+                <p class="time-scale" id="time-scale"><span id="time-start"></span><span id="time-end"></span></p>
+              </div>
+              <div class="button-row">
+                <button type="button" class="button button-secondary" id="time-now">Now</button>
+                <button type="button" class="button button-secondary" id="time-tonight">Tonight at 10 PM</button>
+              </div>
+              <p class="status" id="time-status" role="status"></p>
+              <p class="hint" id="time-zone-note" hidden></p>
+            </div>
+          </div>
+          <p class="notice" id="sky-error" role="alert" hidden></p>
+          <div class="sky-results" id="sky-results">
+            <h3 class="sky-heading" id="sky-up-title">Above the horizon</h3>
+            <fieldset class="sort" id="sky-sort">
+              <legend class="sort-legend">Sort by</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="sky-sort" value="altitude" checked><span>Highest</span></label>
+                <label class="chip"><input type="radio" name="sky-sort" value="magnitude"><span>Brightest</span></label>
+                <label class="chip"><input type="radio" name="sky-sort" value="best"><span>Best time</span></label>
+              </div>
+              <p class="hint" id="sky-sort-hint"></p>
+            </fieldset>
+            <ul class="sky-list" id="sky-up" aria-labelledby="sky-up-title"></ul>
+            <p class="card-text" id="sky-up-empty" hidden></p>
+            <h3 class="sky-heading" id="sky-rising-title">Rising later</h3>
+            <ul class="sky-list" id="sky-rising" aria-labelledby="sky-rising-title"></ul>
+            <p class="hint" id="sky-down"></p>
+          </div>
+        </section>
+
+        <section class="card" id="reference-card" aria-labelledby="reference-title" hidden>
+          <h2 id="reference-title">Telescope pointing</h2>
+          <p class="card-text" id="reference-summary"></p>
+          <p class="status" id="reference-status" role="status"></p>
+          <a class="button button-secondary" id="reference-link" href="#pointing">Set up pointing</a>
+        </section>
+
         <section class="card" aria-labelledby="home-location-title">
           <h2 id="home-location-title">Observing location</h2>
           <p class="card-text" id="home-location-text">Tell the app where you observe from. You can use GPS or type in the coordinates.</p>
@@ -204,6 +253,132 @@
       </div>
     </section>
 
+    <!-- Object details -->
+    <section class="view" id="view-object" aria-labelledby="object-title" hidden>
+      <header class="view-header">
+        <a class="button button-ghost back-link" href="#" data-back="">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          Sky
+        </a>
+        <p class="badge" id="object-type"></p>
+        <h1 id="object-title" tabindex="-1"></h1>
+        <p class="tagline" id="object-summary"></p>
+      </header>
+
+      <div class="content">
+        <div class="card notice-card" id="object-missing" hidden>
+          <p class="card-text" id="object-missing-text"></p>
+          <a class="button button-primary" id="object-missing-link" href="#settings">Set your location</a>
+        </div>
+
+        <div class="card time-slot" id="object-time-slot"></div>
+
+        <section class="card" id="object-position" aria-labelledby="object-position-title">
+          <h2 id="object-position-title">Where it is</h2>
+          <dl class="facts">
+            <div><dt>Altitude</dt><dd id="object-altitude"></dd></div>
+            <div><dt>Azimuth</dt><dd id="object-azimuth"></dd></div>
+            <div><dt>Brightness</dt><dd id="object-magnitude"></dd></div>
+          </dl>
+          <p class="hint facts-note">Azimuth is measured clockwise from true north: 0° north, 90° east, 180° south, 270° west. For magnitude, lower numbers are brighter.</p>
+        </section>
+
+        <section class="card" id="object-events" aria-labelledby="object-events-title">
+          <h2 id="object-events-title">Rising and setting</h2>
+          <dl class="facts">
+            <div><dt>Next rise</dt><dd id="object-rise"></dd></div>
+            <div><dt>Next set</dt><dd id="object-set"></dd></div>
+            <div><dt>Highest in the next 12 hours</dt><dd id="object-best"></dd></div>
+          </dl>
+          <p class="hint facts-note" id="object-events-note"></p>
+        </section>
+
+        <section class="card stack" id="object-pointing" aria-labelledby="object-pointing-title">
+          <h2 id="object-pointing-title">Pointing the telescope</h2>
+          <div>
+            <p class="badge" id="pointing-when"></p>
+            <p class="pointing-text" id="pointing-text"></p>
+          </div>
+          <dl class="facts" id="pointing-values" hidden>
+            <div id="pointing-row-base"><dt id="pointing-base-label"></dt><dd id="pointing-base-value"></dd></div>
+            <div id="pointing-row-tube"><dt id="pointing-tube-label"></dt><dd id="pointing-tube-value"></dd></div>
+            <div><dt>Target position</dt><dd id="pointing-target-raw"></dd></div>
+            <div id="pointing-row-reference"><dt>Reference direction</dt><dd id="pointing-reference-raw"></dd></div>
+          </dl>
+          <p class="hint" id="pointing-note"></p>
+          <div class="button-row">
+            <button type="button" class="button button-primary" id="copy-button">Copy directions</button>
+            <a class="button button-secondary" id="pointing-setup-link" href="#pointing">Set up pointing</a>
+          </div>
+          <p class="status" id="copy-status" role="status"></p>
+          <details class="term hand-hint">
+            <summary>Rough aiming by hand</summary>
+            <p>Held out at arm’s length, a closed fist covers about 10° of sky and a spread hand, thumb to little finger, about 20°. Hands differ, so this is only a rough first aim, not a measurement. Use the numbers above to set the telescope.</p>
+          </details>
+        </section>
+
+        <section class="card stack" id="object-rebase" aria-labelledby="object-rebase-title">
+          <h2 id="object-rebase-title">Use it as your reference</h2>
+          <p class="card-text" id="rebase-text"></p>
+          <button type="button" class="button button-primary" id="rebase-button">I’m on this object — use as my reference</button>
+          <p class="status" id="rebase-status" role="status"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Pointing setup -->
+    <section class="view" id="view-pointing" aria-labelledby="pointing-title" hidden>
+      <header class="view-header">
+        <a class="button button-ghost back-link" href="#" data-back="*">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          Back
+        </a>
+        <h1 id="pointing-title" tabindex="-1">Telescope pointing</h1>
+        <p class="tagline">Tell the app how your telescope is lined up. It can’t sense the telescope, so it relies on what you confirm here.</p>
+      </header>
+
+      <div class="content">
+        <div class="card notice-card" id="pointing-missing" hidden>
+          <p class="card-text">Set your observing location first, so the app can work out where things are in your sky.</p>
+          <a class="button button-primary" href="#settings">Set your location</a>
+        </div>
+
+        <section class="card stack" id="pointing-current-card" aria-labelledby="pointing-current-title">
+          <h2 id="pointing-current-title" tabindex="-1">Current reference</h2>
+          <p class="card-text" id="pointing-current"></p>
+          <button type="button" class="button button-secondary" id="pointing-clear">Clear reference</button>
+          <p class="status" id="pointing-status" role="status"></p>
+        </section>
+
+        <section class="card stack" id="pointing-north-card" aria-labelledby="pointing-north-title">
+          <h2 id="pointing-north-title">Option 1: True North</h2>
+          <p class="card-text">Use this if you have already found true north where the telescope stands, for example from a landmark or a line you marked earlier. A magnetic compass points to magnetic north, so correct its reading for your local magnetic declination. Directions are then given from North.</p>
+          <button type="button" class="button button-primary" id="pointing-north">I’ve found True North — use it</button>
+        </section>
+
+        <section class="card stack" id="pointing-object-card" aria-labelledby="pointing-object-title">
+          <h2 id="pointing-object-title">Option 2: A bright object in the sky</h2>
+          <p class="card-text">Pick something you can recognise. You’ll point the telescope at it, centre it in the eyepiece, and confirm. Directions are then measured from where the telescope is pointing.</p>
+          <fieldset class="choices" id="pointing-candidates-field">
+            <legend class="sort-legend">Above the horizon right now</legend>
+            <div class="choice-list" id="pointing-candidates"></div>
+          </fieldset>
+          <p class="card-text" id="pointing-no-candidates" hidden>The Moon and the planets are all below the horizon right now, so none can be centred. Use True North instead, or try again later.</p>
+          <div class="confirm-box stack" id="pointing-confirm" hidden>
+            <ol class="steps">
+              <li id="pointing-step-find"></li>
+              <li>Point the telescope at it and centre it in the eyepiece.</li>
+              <li>Leave the telescope there, then tap the button below.</li>
+            </ol>
+            <button type="button" class="button button-primary" id="pointing-confirm-button"></button>
+            <p class="hint">The app can’t see the telescope, so it takes your word that the object is centred. It records the direction the telescope is pointing right now.</p>
+          </div>
+        </section>
+
+        <p class="hint pointing-level">Both options assume the telescope base is reasonably level.</p>
+      </div>
+    </section>
+
     <!-- Help -->
     <section class="view" id="view-help" aria-labelledby="help-title" hidden>
       <header class="view-header">
@@ -281,15 +456,19 @@
           <h2 id="glossary-pointing">Pointing the telescope</h2>
           <details class="term">
             <summary>Alignment reference</summary>
-            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as a planet or star in the eyepiece and confirm it. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
+            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as the Moon or a planet in the eyepiece and confirm it. When you confirm an object, the app records where the telescope is pointing at that moment. The object then slowly drifts across the sky, but the recorded direction stays put, just like the telescope, until you confirm a new reference. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
           </details>
           <details class="term">
             <summary>Delta-AZ</summary>
-            <p>How far to turn the telescope’s base from your confirmed reference object to a target, in degrees of azimuth. A positive number means turn clockwise as seen from above (toward east); a negative number means turn the other way (toward west). It always takes the shorter way around, and both positions are worked out for the same place and the same moment.</p>
+            <p>How far to turn the telescope’s base from your reference direction to a target, in degrees of azimuth. The reference direction is where the telescope pointed when you confirmed your reference object. A positive number means turn clockwise as seen from above (toward east); a negative number means turn the other way (toward west). It always takes the shorter way around; when both ways are exactly as far, it says toward west.</p>
           </details>
           <details class="term">
             <summary>Delta-ALT</summary>
-            <p>How far to raise or lower the telescope tube from your confirmed reference object to a target, in degrees of altitude. A positive number means raise it; a negative number means lower it. Both positions are worked out for the same place and the same moment.</p>
+            <p>How far to raise or lower the telescope tube from your reference direction to a target, in degrees of altitude. A positive number means raise it; a negative number means lower it. The reference direction stays fixed, so if you move the telescope, confirm a reference again before following new directions.</p>
+          </details>
+          <details class="term">
+            <summary>Aiming with your hand</summary>
+            <p>Held out at arm’s length, a closed fist covers about 10° of sky and a spread hand, thumb to little finger, about 20°. It’s a rough way to make a first aim, not a measurement, because hands and arms differ. Always use the numbers to set the telescope.</p>
           </details>
         </section>
 

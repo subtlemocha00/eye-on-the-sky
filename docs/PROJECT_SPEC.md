@@ -71,6 +71,13 @@ Do not place every technical statistic on the dashboard. A user should not need 
 - The Moon and visible planets should not be removed by the Bortle filter.
 - Never include the Sun.
 
+As built in P3 (Moon and planets; P5 adds catalog objects):
+
+- The home screen's **In the sky** card lists the bodies above the horizon at the selected time. Each card shows the name, type, a direction cue such as “30° up, toward the south-west” (marked “Low” below 10°), and when it sets or that it stays up past the end of the 12-hour range. Tapping a card opens its details.
+- **Rising later** lists bodies below the horizon now that rise before the range ends, in rising order, with the rise time. Bodies that stay down for the rest of the range are named in one short line.
+- Sort options: **Highest** (altitude; the default), **Brightest** (apparent magnitude), and **Best time** (earliest highest point within the 12-hour range). Missing values sort last. The options appear when at least two bodies are up.
+- The list recalculates and re-sorts whenever the selected time changes.
+
 ### 4.4 Object details
 
 The details view may display:
@@ -85,12 +92,14 @@ The details view may display:
 - Copy-to-clipboard for the complete pointing instruction.
 - When a celestial-object reference is active, an action to make the selected object the new current reference after the user has physically centered it.
 
+As built in P3, the details view (`#object/<id>`) shows the type, a one-line position summary, the time scrubber, altitude and azimuth with units and compass direction, magnitude with “lower is brighter”, the next rise and set after the selected time, and the highest point in the next 12 hours, all in the observing time zone. When an event is not found it says so (for example “None in the 24 hours after the selected time”), never `Invalid Date`. The pointing card shows the directions for the active reference with signed values and raw AZ/ALT, **Copy directions** with visible success or failure feedback, and a short hand-scale hint. **I’m on this object — use as my reference** is offered in every mode while the object is above the horizon at the actual current time. Facts, “Tell the Kids”, and Moon interference arrive in later phases.
+
 ### 4.5 Pointing references and instructions
 
 The user chooses how to establish the telescope's pointing reference when starting an observing session. Provide two modes:
 
 1. **True North:** the user has independently established a physical True North direction at the observing location. The app uses standard navigational azimuth measured clockwise from True North and gives absolute azimuth/altitude instructions.
-2. **Celestial object:** the user selects an easily recognized object recommended by the app, physically centers the telescope on it, and confirms that it is the current reference. The app calculates target movement as differences between the reference object's and target's local azimuth/altitude at the same observing location and selected instant. This mode does not require the user to establish True North.
+2. **Celestial object:** the user selects an easily recognized object recommended by the app, physically centers the telescope on it, and confirms that it is the current reference. At that moment the app captures the object's local azimuth/altitude as a fixed mechanical reference direction: where the telescope is pointing. Target movement is the difference between the target's local azimuth/altitude at the selected instant and that stored direction. This mode does not require the user to establish True North.
 
 Standard navigational azimuth is:
 
@@ -109,7 +118,7 @@ and the altitude difference:
 
 `deltaAlt = targetAlt - referenceAlt`
 
-The reference object retains its actual calculated AZ/ALT; it is not reset to AZ 0° or ALT 0°. Positive `deltaAz` means rotate the base toward increasing azimuth (East); negative means rotate toward decreasing azimuth (West). Positive `deltaAlt` means raise the tube; negative means lower it. Example: **“From Vega, rotate the base 24° toward East. Raise the tube 8°.”** Display the signed deltas clearly; absolute target AZ/ALT may appear as secondary detail.
+The stored reference is the object's actual calculated AZ/ALT at the confirmation instant; it is not reset to AZ 0° or ALT 0°, and it is not recalculated afterwards as the object drifts across the sky. Positive `deltaAz` means rotate the base toward increasing azimuth (East); negative means rotate toward decreasing azimuth (West). Positive `deltaAlt` means raise the tube; negative means lower it. Example: **“From Vega, rotate the base 24° toward East. Raise the tube 8°.”** Display the signed deltas clearly; absolute target AZ/ALT may appear as secondary detail.
 
 These are the independent coordinate movements of a level alt-azimuth Dobsonian mount. They are not a great-circle separation or a phone heading. Do not substitute angular separation or a generic bearing for the two axis differences. The telescope base must be reasonably level for these movements to correspond to local azimuth and altitude.
 
@@ -135,10 +144,11 @@ Rank recommendations so the easiest candidates appear first; do not present a de
 
 ### 4.6.1 Active reference behavior
 
-- The reference and target must always be calculated for the same observer and same selected instant.
-- In celestial-object mode, the reference object must be above the horizon at the selected instant. If it is not, suspend its relative pointing instructions and ask the user to choose or confirm a currently visible reference.
-- Changing the time scrubber recalculates both reference and target positions. Label future-time instructions as a plan for that selected time, not a live direction at the current instant.
-- The app cannot detect whether the telescope remains centered on the reference. The user is responsible for re-centering/tracking the reference object before relying on the relative instruction.
+- In celestial-object mode, the reference AZ/ALT are captured once, for the same observer, at the actual instant the user confirms that the object is centered. They are a fixed mechanical direction and are never recalculated as the reference object moves in the sky. Only a new confirmation replaces them.
+- Only objects above the horizon at the actual current time can be confirmed. A future-scrubbed position is never captured.
+- Changing the time scrubber recalculates the target only; the stored reference stays unchanged. Label future-time instructions as a plan for that selected time, not a live direction at the current instant.
+- The app cannot detect whether the telescope has moved since the confirmation. If the user moves the telescope, including to re-center or follow the reference object, they should confirm a reference again before relying on the relative instruction.
+- Confirming a new reference from an object's details captures it at the actual current time and returns the selected time to Now.
 - Changing observing location invalidates the active reference and requires the user to establish it again.
 - A full page reload clears the active reference. Browsing the dashboard does not require an alignment reference; the user chooses one when starting an observing session.
 
@@ -149,6 +159,8 @@ Rank recommendations so the easiest candidates appear first; do not present a de
 - Recalculate positions, altitude, azimuth, visibility, and object ordering when the selected time changes.
 - Clearly label whether the display is showing now or a future selected time.
 - Display local civil time for the observing location, using the observing time zone defined in §4.2 and `DATA_SCHEMAS.md` §5.1, and show which kind of zone is in use when it is only the provisional device zone.
+
+As built in P3: the slider runs from the captured current instant to exactly 12 hours later in 5-minute steps and works with touch and the keyboard. **Now** returns to the current instant, which then follows the clock. A planned time keeps its exact instant as the clock moves and becomes Now when it arrives. **Tonight at 10 PM** selects 22:00 on the observing zone's current date when that is within the range. Before 10 AM it is more than 12 hours away, and from 10 PM to midnight it has passed. In those cases, or without a time zone, a message explains why and the selection does not change. The readout shows “Now” or “Planned time”, the time in the observing zone, and for a plan how far ahead it is and that it is not for right now. See `ASTRONOMY_CONTRACT.md` §15.
 
 ### 4.8 Darkness and twilight
 

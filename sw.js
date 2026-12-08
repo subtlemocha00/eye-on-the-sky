@@ -4,7 +4,7 @@
 // new worker installs a fresh copy and removes the old cache when it activates.
 
 const CACHE_PREFIX = 'eots-';
-const SHELL_CACHE = 'eots-shell-v3';
+const SHELL_CACHE = 'eots-shell-v4';
 const CURRENT_CACHES = [SHELL_CACHE];
 
 // Pinned exactly; keep in step with the <script> tag in index.html.
@@ -24,10 +24,17 @@ const SHELL_FILES = [
   './js/astro-events.js',
   './js/location.js',
   './js/location-ui.js',
+  './js/object-view.js',
+  './js/observing-ui.js',
+  './js/pointing.js',
+  './js/pointing-reference.js',
+  './js/pointing-view.js',
   './js/router.js',
   './js/settings.js',
+  './js/sky.js',
   './js/storage.js',
   './js/theme.js',
+  './js/time-selection.js',
   './js/time-zone.js',
   './js/twilight.js',
   './manifest.webmanifest',

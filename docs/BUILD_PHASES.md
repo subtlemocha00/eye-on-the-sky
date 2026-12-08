@@ -83,20 +83,20 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] Current sky list includes eligible objects above the horizon.
-- [ ] Objects below the horizon are hidden or clearly labelled as rising later.
-- [ ] Scrubbing across several hours shows expected rise/set and direction changes.
-- [ ] True North mode displays correct absolute AZ/ALT instructions.
-- [ ] Object-reference mode requires explicit user confirmation and computes correct signed delta-AZ and delta-ALT at the same observer and instant.
-- [ ] Azimuth wraparound, positive/negative movement, and altitude up/down are covered by tests.
-- [ ] Changing the selected time recalculates both reference and target; a below-horizon reference disables relative instructions.
-- [ ] The user can make a reached target the next reference; the app does not claim to detect telescope position.
-- [ ] Full reload and location change clear the active reference.
-- [ ] Copy-to-clipboard copies the complete instruction.
-- [ ] Null rise/set/circumpolar cases show valid explanatory text, never `Invalid Date`.
-- [ ] The Sun never appears in the list, details, pointing, or fact selection.
-- [ ] Main screen remains concise; technical detail is in the detail view.
-- [ ] Zero console errors.
+- [x] Current sky list includes eligible objects above the horizon.
+- [x] Objects below the horizon are hidden or clearly labelled as rising later.
+- [x] Scrubbing across several hours shows expected rise/set and direction changes.
+- [x] True North mode displays correct absolute AZ/ALT instructions.
+- [x] Object-reference mode requires explicit user confirmation, captures the object's AZ/ALT at the confirmation instant as a fixed mechanical reference, and computes correct signed delta-AZ and delta-ALT from it to the target at the selected instant (same observer).
+- [x] Azimuth wraparound, positive/negative movement, and altitude up/down are covered by tests.
+- [x] Changing the selected time recalculates the target while the stored mechanical reference stays fixed; an object below the horizon at the confirmation time cannot become the reference, and no reference disables relative instructions only.
+- [x] The user can make a reached target the next reference; the app does not claim to detect telescope position.
+- [x] Full reload and location change clear the active reference.
+- [x] Copy-to-clipboard copies the complete instruction.
+- [x] Null rise/set/circumpolar cases show valid explanatory text, never `Invalid Date`.
+- [x] The Sun never appears in the list, details, pointing, or fact selection.
+- [x] Main screen remains concise; technical detail is in the detail view.
+- [x] Zero console errors.
 
 ## P4 — Weather, darkness window, and observing recommendation
 

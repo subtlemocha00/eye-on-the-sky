@@ -52,7 +52,7 @@ Also test on the actual target Android phone. Verify:
 - Include at least one Southern Hemisphere test location.
 - Verify the standard azimuth convention: North 0°, East 90°, South 180°, West 270°.
 - Verify object-reference delta-AZ uses the shortest signed wraparound and delta-ALT is calculated independently.
-- Verify reference and target are evaluated at the same observer and selected instant.
+- Verify an object reference stores the object's AZ/ALT at the confirmation instant for the same observer, and that scrubbing the selected time changes the target but never the stored reference.
 - Verify below-horizon references are rejected, location changes invalidate the reference, and a full reload clears it.
 - Verify a target can be made the next reference for object-to-object hopping.
 - Include dates around both spring-forward and fall-back daylight-saving transitions.
@@ -153,6 +153,11 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `astro-time.test.mjs` | Exact-instant invariance, including across machine time zones, and display in the observing zone across the Toronto, London and Sydney DST changes and a local/UTC date boundary. |
 | `astro-diagnostics.test.mjs` | The diagnostic shows only with `?astroDebug=1` on a localhost origin. |
 | `stellarium.test.mjs` | Moon, Jupiter and Saturn against independent Stellarium values in `stellarium-reference.json`, with azimuth and altitude each asserted within 0.5°. |
+| `pointing.test.mjs` | P3: ΔAZ/ΔALT arithmetic, wraparound, the 180° tie, True North wording in every quadrant and at the boundaries, object-reference wording, display rounding, and the copied text. |
+| `pointing-reference.test.mjs` | P3: confirmation-time capture, the fixed mechanical reference while scrubbing, rebasing, below-horizon rejection, the Sun, no storage writes, and reference candidates. |
+| `time-selection.test.mjs` | P3: the captured instant and 12-hour range, slider steps and clamping, the clock moving on, “Tonight at 10 PM” edge cases across DST, and the zoned wall-time helpers. |
+| `sky.test.mjs` | P3: the sky snapshot from the P2 modules, the 6 PM–2 AM scrub, states, sorting with missing values, and circumpolar/never-rising cases. |
+| `object-view.test.mjs` | P3: detail value text, honest no-event text, observing-zone formatting across DST, and route parsing (no Sun route). |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -194,3 +199,82 @@ Both systems used the same observer and the same UTC instant. The table rounds t
 | S2 | Sydney Observatory | 2026-12-05 11:30 | Saturn | 315.0420° / 45.5562° | 315.0384° / 45.5548° | 0.0036° / 0.0014° |
 
 Every comparison passes the 0.5° tolerance. The largest difference is 0.0036° in azimuth. Each object is at least 30° above the horizon, so refraction-model differences near the horizon do not dominate.
+
+## 9. P3 tests: sky list, time scrubber, and pointing
+
+### Unit tests (Node, real engine)
+
+Fixtures are fixed public sites and instants: Greenwich on 2026-12-22 (6 PM to 2 AM London time) and Tromsø on 2026-12-09 and 2026-12-23.
+
+**Sky list and scrubbing** (`sky.test.mjs`)
+
+- The snapshot has exactly the eight `OBSERVABLE_BODIES`, never the Sun; `#object/sun` is not a route.
+- Positions equal `bodyPosition` at the selected instant.
+- Scrubbing Greenwich from 6 PM to 2 AM hour by hour gives these states:
+  - Saturn and Neptune are up until midnight and set (about 00:35 and 00:02 UTC).
+  - Jupiter is “rising later” until it rises (about 20:38), then up.
+  - Mars is “rising later” until it rises (about 21:37), then up.
+  - Mercury stays down; the Moon's azimuth increases.
+- Sorting: by altitude (default), magnitude, and best time. Missing magnitudes and best times sort last.
+- Tromsø: a Moon that never rises and a circumpolar Moon give no event times and no invalid values.
+- Engine failures for magnitude or events give `null`, never invented values; with no engine the snapshot throws.
+
+**Time selection** (`time-selection.test.mjs`)
+
+- The exact captured instant and the exact 12-hour end; slider steps, endpoints, and clamping.
+- A plan keeps its instant as the clock moves and becomes Now when it arrives.
+- “Tonight at 10 PM”:
+  - selected at 6 PM London;
+  - more than 12 hours away for Sydney at the same instant;
+  - edges at exactly 10 AM, exactly 10 PM, after 10 PM, and after midnight;
+  - Toronto on both 2026 DST dates;
+  - no zone gives no time.
+
+**Pointing arithmetic and wording** (`pointing.test.mjs`)
+
+- ΔAZ: 350°→10° is +20° and 10°→350° is −20°.
+- Every pair on a 7.5° grid stays in [−180°, 180°) and lands on the target.
+- An exact 180° difference gives −180° (toward West).
+- True North: 0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°, and the 0°/360° and 180° rounding boundaries.
+- Rounding is display-only; the full-precision deltas are kept.
+
+**Mechanical reference** (`pointing-reference.test.mjs`)
+
+- Confirming Saturn at 21:00 UTC stores exactly `bodyPosition(Saturn, 21:00)`.
+- Scrubbing to 22:00, 23:00, and 00:00 recalculates Jupiter each time. The stored reference stays identical even though Saturn moves more than 5° in azimuth, and every delta is measured from the stored numbers.
+- Rebasing to Jupiter at 22:30 stores Jupiter's position at 22:30.
+- A below-horizon object (Mercury) or the Sun can never become the reference, and a failed confirmation keeps the previous one.
+- Store operations write nothing to `localStorage` or `sessionStorage`, and the reference modules' code does not reference storage.
+
+**Details** (`object-view.test.mjs`)
+
+- Units and compass directions; magnitude “lower is brighter”, or “Not available”.
+- Event times in the observing zone across both Toronto DST changes.
+- No-event, circumpolar, and never-rising text with no `Invalid Date`, `NaN`, or `Infinity`.
+
+### Browser checks (Chrome, static server)
+
+These were run against `python -m http.server` with Chrome DevTools Protocol scripts kept outside the repository. A controlled page clock fixes the instant, the device zone is deliberately `America/Toronto`, and the observing zone is `Europe/London`. The scripts checked:
+
+- **Sky list and sorting:** list contents, the rising-later and down states, and all three sorts, by tap and by arrow keys.
+- **Scrubber input:** keyboard (arrows, Home, End), touch drag, and 93 rapid input events, after which only the final position is shown.
+- **Scrubber presets:** Now, “Tonight at 10 PM” at 6 PM, 10:30 PM, and 8 AM, a plan reaching its time, the provisional device-zone note, and no location.
+- **Scrubbing results:** the 6 PM–2 AM scrub, matching the unit test.
+- **Details and navigation:** AZ/ALT, magnitude, and events; the deep link; the back link through history; `#object/sun` showing home; and Tromsø circumpolar and never-rising text.
+- **Setting a reference:** candidates up right now, highest first. Choosing a candidate (by tap or arrow keys) does not activate it. Confirmation returns to the previous view and captures the AZ/ALT at the confirmation instant.
+- **Using the reference:** relative directions and signed deltas, and scrubbing 2 hours that leaves the captured reference text identical while the target changes and is labelled a plan.
+- **Copy directions:** the copied text read back from the clipboard, and a forced copy failure with its message.
+- **Rebasing and other modes:** rebasing from a future-scrubbed detail captures at the actual time and returns to Now. True North works in the east and west quadrants. Clear works.
+- **Clearing the reference:** a full reload and a coordinate change clear it; a time-zone-only change keeps it. `localStorage` is unchanged by reference actions.
+- **Help, accessibility, and layout:** Help wording and accessible names. At 390 × 844 and 768 × 1024: no overflow, clipping, overlap, or covered controls, and every target at least 48 × 48.
+- **Themes and the network:** every visible colour comes from the active palette in both themes. Network requests go only to the app and the pinned engine, with zero console errors.
+- **Offline and upgrade:** offline, with the server stopped and DNS blocked, the list, scrubber, details, capture, rebase, True North, Settings, Help, and theme all work from the service-worker cache. The P2 (`eots-shell-v3`) to P3 (`eots-shell-v4`) upgrade keeps the saved settings and location and deletes the old cache.
+
+The P0/P1/P2 browser regression scripts were re-run with only their expected cache name (v4) and shell-file list updated. In the P1 keyboard check, a radio group counts as one Tab stop, which is standard browser behaviour.
+
+### Manual checks on the phone
+
+- Touch scrubbing outdoors.
+- Copy directions into another app.
+- Confirm a reference on a real object, hop to a second object, and rebase.
+- Night mode readability.

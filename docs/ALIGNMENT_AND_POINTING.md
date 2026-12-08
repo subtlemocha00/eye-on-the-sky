@@ -28,7 +28,7 @@ Azimuth convention:
 - 180° = South
 - 270° = West
 
-Example: **“From North, rotate the base 78° toward East. Set the tube 42° up.”**
+Example: **“From North, rotate the base 78° toward East. Set the tube 42° up.”** Targets west of the North–South line are given toward West (for example, azimuth 300° is “60° toward West”). The detail view also shows the signed turn from North (+ East, − West) and the raw AZ/ALT.
 
 This mode does not require the user to select a sky object as the starting reference. It assumes the physical North direction is correctly known.
 
@@ -36,20 +36,28 @@ This mode does not require the user to select a sky object as the starting refer
 
 Use this mode when it is easier to identify a bright object than to establish True North precisely.
 
-1. Open the observing setup and choose **Use a sky object**.
-2. Choose one of the app's recommended bright objects. Recommendations should be recognizable naked-eye objects above the horizon, ranked by practical visibility. They may include planets, the Moon, and bright catalog stars. The Sun is never eligible.
+1. Open **Telescope pointing** (from the home screen or an object's details) and look at **Option 2: A bright object in the sky**.
+2. Choose one of the app's recommended bright objects. Recommendations are recognizable objects above the horizon at the actual current time. In P3 these are the Moon and the planets, highest first; P5 adds bright catalog stars and the fuller Alignment Targets ranking. The Sun is never eligible. Choosing an object only selects it; it does not make it the reference.
 3. Physically point the telescope at the chosen object and center it in the eyepiece.
-4. Tap **Use this object as my reference** to confirm.
-5. Select the desired target. The app calculates how far to move each Dobsonian axis from the confirmed reference.
+4. Tap **It’s centred — use … as my reference** to confirm.
+5. Select the desired target. The app calculates how far to move each Dobsonian axis from the confirmed reference direction.
 
-Example: **“From Vega, rotate the base 24° toward East. Raise the tube 8°.”**
+Example: **“From your Vega reference, rotate the base 24° toward East. Raise the tube 8°.”**
 
-The reference object keeps its real calculated sky coordinates; the app does **not** reset that object to AZ 0° or ALT 0°. The calculation is based on the object's and target's local azimuth and altitude at the same location and selected instant:
+### The reference is a fixed mechanical direction
+
+When you confirm, the app calculates the reference object's azimuth and altitude at that exact moment and stores those two numbers. They describe where the telescope is physically pointing. The app does **not** reset them to AZ 0° or ALT 0°.
+
+After that, the stored numbers never change on their own. The object itself slowly drifts across the sky, but the telescope stays where you left it, so the app keeps measuring from the captured direction rather than following the object. Only a new confirmation replaces the stored direction.
+
+For each target, the app calculates the target's azimuth and altitude at the selected time and compares them with the stored reference direction:
 
 - `deltaAz` is the shortest signed azimuth-axis movement. Positive means toward increasing azimuth (East); negative means toward decreasing azimuth (West).
 - `deltaAlt` is the target altitude minus the reference altitude. Positive means raise the tube; negative means lower it.
 
-These are two separate mount-axis movements, not a single straight-line angular separation across the sky.
+These are two separate mount-axis movements, not a single straight-line angular separation across the sky. An exact 180° azimuth difference is reported as −180° (toward West) and described as a half turn either way round.
+
+The details always show the signed ΔAZ and ΔALT, the plain-language instruction, the target's absolute AZ/ALT, and the stored reference direction. **Copy directions** copies all of this as text.
 
 ### Hopping from one object to another
 
@@ -58,20 +66,26 @@ The reference is not permanently fixed to the first object for the whole night.
 After finding a target:
 
 1. Physically center the target in the eyepiece.
-2. Tap **I'm on this object — use as my reference**.
+2. In the target's details, tap **I’m on this object — use as my reference**. This is offered only while the object is above the horizon at the actual current time.
 3. Select the next target and follow the newly calculated relative movements.
+
+Each confirmation captures a new fixed reference direction: the target's azimuth and altitude at the actual moment you tap, never at a future time chosen on the scrubber. The time selection then returns to **Now**, so the stored direction and the screen share one time basis.
 
 This is an explicit user action. The app must never infer that the telescope reached a target.
 
 ## Time changes and reference validity
 
-- The reference and target positions must be calculated for the same selected instant.
-- Moving the time scrubber recalculates both positions. Future-time offsets are planning values for that future instant; they are not a live readout for the current moment.
-- The object reference must be above the horizon at the selected instant. Otherwise relative directions are unavailable until the user selects a suitable reference.
-- The user remains responsible for keeping or re-centering the reference object in the eyepiece. The app cannot see the telescope or know whether the user is tracking the object.
+- The reference direction is captured once, at the confirmation instant, and stays fixed.
+- Moving the time scrubber recalculates the target only. Future-time results are planned movements from the captured reference direction for that future instant; they are not a live readout for the current moment, and they are labelled as a plan.
+- An object can be confirmed as the reference only while it is above the horizon at the actual confirmation time. A target below the horizon at the selected time gets no directions.
+- The user remains responsible for the telescope's position. If the telescope is moved, including to re-center or follow the reference object, the user should confirm a reference again. The app cannot see the telescope or know whether it has moved.
 - Changing the saved observing location clears the active object reference.
 - A full page reload clears the active reference. The user must establish it again.
 - Merely viewing the dashboard or weather does not require an alignment reference. The user chooses a reference when starting to observe.
+
+## Hand-scale aiming
+
+Held out at arm's length, a closed fist covers about 10° of sky and a spread hand about 20°. The details and Help mention this as a rough aid for a first aim. It is not a measurement and does not replace the coordinate instructions.
 
 ## What the app must not claim
 

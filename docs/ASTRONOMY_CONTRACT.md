@@ -71,7 +71,9 @@ Plain-language rendering:
 
 The application supports relative pointing for a level alt-azimuth Dobsonian when the user has physically centered and confirmed a known celestial object as the current reference.
 
-For the same observer and same JavaScript `Date` instant, compute the reference and target horizontal coordinates with the verified position routines above. Then compute the shortest signed azimuth difference and the altitude difference:
+The reference is a **fixed mechanical direction**, not a live ephemeris position. When the user confirms that the telescope is centered on the reference object, the app computes that object's horizontal coordinates for the observer at the exact confirmation instant (the actual current time, never a scrubbed future time) and stores those two numbers as `referenceAz` and `referenceAlt`. That is where the telescope physically points, and it keeps pointing there until the user moves it. The stored numbers are therefore never recalculated as the reference object drifts across the sky; only a new explicit confirmation replaces them.
+
+For each target, compute its horizontal coordinates for the same observer at the **selected instant** with the verified position routines above. Then compute the shortest signed azimuth difference and the altitude difference from the stored reference direction:
 
 ```js
 const deltaAz = ((targetAz - referenceAz + 540) % 360) - 180;
@@ -87,9 +89,11 @@ Interpretation:
 
 `deltaAz` is a wrapped coordinate difference in the mount's azimuth axis, not a great-circle separation or a bearing measured from the reference object's position. `deltaAlt` is the separate altitude-axis movement. Do not use the Moon-interference angular-separation function as a substitute for these mount-axis differences.
 
-The user must explicitly confirm that the telescope is centered on the reference object. The app cannot detect this. The reference object must be above the horizon at the selected instant. If the time scrubber changes, recompute both the reference and target at that same instant; label future-time results as planning values. A location change invalidates the reference. A full application reload clears the transient active reference.
+The user must explicitly confirm that the telescope is centered on the reference object. The app cannot detect this. The reference object must be above the horizon at the confirmation instant; an object below the horizon then cannot be confirmed. If the time scrubber changes, only the target is recalculated at the new selected instant; the stored reference direction stays exactly as captured. Future-time results are labelled as planned movements from that captured direction. A location change invalidates the reference. A full application reload clears the transient active reference.
 
-Add tests for azimuth wraparound (for example, 358° to 4° gives +6°, not −354°), negative movement, exact/no movement, altitude up/down, an unavailable/below-horizon reference, and recalculation when the selected instant changes.
+Tie convention: an exact half turn (a 180° difference) evaluates to `−180`, so it is reported as toward West; the plain-language instruction says a half turn works either way round. Any difference short of 180° keeps its sign.
+
+Add tests for azimuth wraparound (for example, 358° to 4° gives +6°, not −354°; 350° to 10° gives +20°; 10° to 350° gives −20°), negative movement, exact/no movement, the 180° tie, altitude up/down, a below-horizon object at confirmation, and scrubbing that changes the target while leaving the stored reference unchanged.
 
 ## 5. Magnitude and Moon illumination
 
@@ -286,3 +290,44 @@ Every `Date` in a result is a new copy; no input `Date` is returned or shifted.
 It shows observer, UTC instant, display zone, RA/Dec/AZ/ALT, magnitude, illuminated fraction, rise and set, twilight, and culmination with its method.
 
 It appears only when the page is served from `localhost`, `127.0.0.1` or `[::1]` with `?astroDebug=1`, for example `http://localhost:8000/?astroDebug=1`. It is never shown on the deployed site. It does not read the saved location, storage or GPS. To remove it, delete the file and its import and call in `js/app.js`.
+
+## 15. Implementation (P3): sky list, selected instant, and pointing
+
+P3 adds pure modules on top of the P2 core. None of them calculates positions itself; every position, magnitude, and event comes from §14.
+
+| Module | Responsibility |
+|---|---|
+| `js/time-selection.js` | The selected instant: a captured current instant plus an offset of 0 to 12 hours, and “Tonight at 10 PM”. |
+| `js/sky.js` | The sky-list snapshot for one observer, selected instant, and 12-hour range; sorting and grouping. |
+| `js/pointing.js` | `deltaAz`/`deltaAlt`, True North and object-reference wording, display rounding, and the copied text. |
+| `js/pointing-reference.js` | The transient in-memory reference store and confirmation-time capture. |
+
+### Selected instant
+
+- A selection is `{ baseMs, offsetMs }`: `baseMs` is the captured current instant (an epoch-millisecond count from a `Date`, never parsed from a local-time string) and `offsetMs` is from 0 to 12 hours. The range is `[baseMs, baseMs + 12 h]`; the slider moves in 5-minute steps.
+- “Now” has `offsetMs = 0` and follows the clock. A planned selection keeps its exact instant as the clock moves; when that instant arrives it becomes “Now”.
+- “Tonight at 10 PM” is 22:00 on the observing zone's current calendar date, built with `instantAtZonedTime` from the zone's own offsets (`js/time-zone.js`). It is selected only when it lies inside the current range. Otherwise the selection is unchanged and a visible message explains why: before 10 AM local time it is more than 12 hours away; from 10 PM to midnight it has passed; without an observing time zone, or on a day whose clocks skip 22:00, there is no such time. The range is never moved and a past instant is never selected.
+- `instantAtZonedTime` returns `null` for a wall time that a daylight-saving change skips, and the earlier instant for a repeated one.
+
+### Sky snapshot
+
+`skySnapshot({ observer, selected, rangeStart, rangeEnd })` returns one entry per `OBSERVABLE_BODIES` body, never the Sun:
+
+`{ id, body, name, type, azimuth, altitude, magnitude, state, rise, set, best }`
+
+- `azimuth`/`altitude`: `bodyPosition` at the selected instant. `magnitude`: `bodyIllumination(...).magnitude`, or `null` if it cannot be calculated.
+- `rise`/`set`: `searchRiseSet` from the selected instant (24-hour search), or `null` if the search fails.
+- `best`: `findCulmination` over the 12-hour range. The window is the range, not the selected instant, so it does not move while scrubbing.
+- `state`: `'up'` when the altitude is above 0°; `'rising'` when below it and the next rise falls inside the range; otherwise `'down'`.
+
+Sorting (`sortSkyEntries`) applies to the objects that are up. `altitude` (Highest, the default) puts the highest first; `magnitude` (Brightest) the lowest magnitude first; `best` (Best time) the earliest highest point first. Missing values sort last and ties keep the `OBSERVABLE_BODIES` order. Objects rising later are listed in rising order.
+
+### Pointing
+
+- `azimuthDelta(referenceAz, targetAz)` and `altitudeDelta(referenceAlt, targetAlt)` implement §5 exactly and reject out-of-range input.
+- `pointingGuidance({ reference, target })` returns `no-reference`, `below-horizon` (target at or below 0°), or the directions. True North mode gives `azimuthTurn = azimuthDelta(0, targetAz)` (positive East, negative West) and the target altitude. Object mode gives `deltaAz` and `deltaAlt` from the stored reference numbers, used unchanged.
+- Rounding is display-only. Sentences use whole degrees; values use one decimal place, a true minus sign, and never `−0.0` or `360.0`. The underlying numbers keep full precision.
+
+### Reference state
+
+See `DATA_SCHEMAS.md` §4. `captureObjectReference(body, observer, now)` calls `bodyPosition(body, now, observer)` at the actual confirmation instant and rejects an object at or below the horizon.
