@@ -1,0 +1,15 @@
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Local dependencies and test artifacts
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Local-only environment files (V1 should not require secrets)
+.env
+.env.*
+!.env.example
