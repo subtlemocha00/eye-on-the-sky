@@ -1,0 +1,169 @@
+{
+  "description": "Independent Stellarium reference positions for the P2 astronomy gate. Generated from Stellarium script output (output.txt); do not edit values by hand.",
+  "toleranceDegrees": 0.5,
+  "stellarium": {
+    "version": "26.3 (v26.3.0), Qt 6.9.3, Windows 11",
+    "installedFrom": "winget package Stellarium.Stellarium 26.3 (stellarium-26.3-qt6-win64.exe)",
+    "script": "setObserverLocation(lon, lat, elevation, 0, name, \"Earth\"); setDate(instant, \"utc\"); setTimeRate(0); getObjectInfo(body).azimuth / .altitude",
+    "atmosphere": "on (refraction applied): pressure 1013 mbar, temperature 15 °C, as reported by StelSkyDrawer",
+    "coordinates": "topocentric (Stellarium default); azimuth from North (default; \"azimuth from South\" off)",
+    "values": "apparent azimuth and altitude including refraction (\"azimuth\", \"altitude\" from getObjectInfo)"
+  },
+  "astronomyEngine": {
+    "version": "2.1.19 (https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js)",
+    "calculation": "bodyPosition(): Equator(body, date, observer, true, true) then Horizon(date, observer, ra, dec, 'normal')"
+  },
+  "sameObserverAndInstant": "Both systems used the same topocentric observer (latitude, longitude, elevation) and the same UTC instant; Stellarium echoed each instant back (stellariumInstant).",
+  "comparisons": [
+    {
+      "fixture": "N1",
+      "body": "Moon",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "site": "Royal Observatory Greenwich, London",
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46,
+        "timeZone": "Europe/London"
+      },
+      "stellarium": {
+        "azimuth": 131.56501113059852,
+        "altitude": 58.415429220603336
+      },
+      "astronomyEngine": {
+        "azimuth": 131.5634164406409,
+        "altitude": 58.4151788770922
+      },
+      "absoluteDifference": {
+        "azimuth": 0.0016,
+        "altitude": 0.0003
+      }
+    },
+    {
+      "fixture": "N1",
+      "body": "Saturn",
+      "instant": "2026-12-22T21:00:00Z",
+      "stellariumInstant": "2026-12-22T21:00:00Z",
+      "observer": {
+        "site": "Royal Observatory Greenwich, London",
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46,
+        "timeZone": "Europe/London"
+      },
+      "stellarium": {
+        "azimuth": 225.46459407265377,
+        "altitude": 30.213021367232255
+      },
+      "astronomyEngine": {
+        "azimuth": 225.4675467039886,
+        "altitude": 30.211951358452232
+      },
+      "absoluteDifference": {
+        "azimuth": 0.003,
+        "altitude": 0.0011
+      }
+    },
+    {
+      "fixture": "N2",
+      "body": "Jupiter",
+      "instant": "2026-12-21T02:00:00Z",
+      "stellariumInstant": "2026-12-21T02:00:00Z",
+      "observer": {
+        "site": "Royal Observatory Greenwich, London",
+        "latitude": 51.4779,
+        "longitude": -0.0015,
+        "elevationMeters": 46,
+        "timeZone": "Europe/London"
+      },
+      "stellarium": {
+        "azimuth": 136.9111948985362,
+        "altitude": 44.994244520062
+      },
+      "astronomyEngine": {
+        "azimuth": 136.91240891250047,
+        "altitude": 44.99435038449848
+      },
+      "absoluteDifference": {
+        "azimuth": 0.0012,
+        "altitude": 0.0001
+      }
+    },
+    {
+      "fixture": "S1",
+      "body": "Moon",
+      "instant": "2026-12-30T18:00:00Z",
+      "stellariumInstant": "2026-12-30T18:00:00Z",
+      "observer": {
+        "site": "Sydney Observatory",
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43,
+        "timeZone": "Australia/Sydney"
+      },
+      "stellarium": {
+        "azimuth": 47.51107238472123,
+        "altitude": 53.34612155691415
+      },
+      "astronomyEngine": {
+        "azimuth": 47.51198445734379,
+        "altitude": 53.34624576807734
+      },
+      "absoluteDifference": {
+        "azimuth": 0.0009,
+        "altitude": 0.0001
+      }
+    },
+    {
+      "fixture": "S1",
+      "body": "Jupiter",
+      "instant": "2026-12-30T18:00:00Z",
+      "stellariumInstant": "2026-12-30T18:00:00Z",
+      "observer": {
+        "site": "Sydney Observatory",
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43,
+        "timeZone": "Australia/Sydney"
+      },
+      "stellarium": {
+        "azimuth": 345.25545349990534,
+        "altitude": 41.40037074688193
+      },
+      "astronomyEngine": {
+        "azimuth": 345.2544112740203,
+        "altitude": 41.40088347612275
+      },
+      "absoluteDifference": {
+        "azimuth": 0.001,
+        "altitude": 0.0005
+      }
+    },
+    {
+      "fixture": "S2",
+      "body": "Saturn",
+      "instant": "2026-12-05T11:30:00Z",
+      "stellariumInstant": "2026-12-05T11:30:00Z",
+      "observer": {
+        "site": "Sydney Observatory",
+        "latitude": -33.8597,
+        "longitude": 151.2049,
+        "elevationMeters": 43,
+        "timeZone": "Australia/Sydney"
+      },
+      "stellarium": {
+        "azimuth": 315.0419821905378,
+        "altitude": 45.556184881991484
+      },
+      "astronomyEngine": {
+        "azimuth": 315.0383513725092,
+        "altitude": 45.55479257903613
+      },
+      "absoluteDifference": {
+        "azimuth": 0.0036,
+        "altitude": 0.0014
+      }
+    }
+  ]
+}

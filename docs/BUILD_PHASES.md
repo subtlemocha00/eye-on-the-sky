@@ -61,14 +61,14 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] Correct verified Astronomy Engine API contract is used, including `new Astronomy.Observer(...)`.
-- [ ] Azimuth convention is asserted: 0° North, 90° East, 180° South, 270° West.
-- [ ] Moon, Jupiter, and Saturn values match the chosen Stellarium reference results within 0.5° for the fixed test fixture(s).
-- [ ] At least one Southern Hemisphere fixture passes.
-- [ ] DST transition test fixtures demonstrate correct instant calculations and local display formatting.
-- [ ] All rise/set/twilight return values are null-guarded.
-- [ ] No Sun observable-target object is returned by the target-selection layer.
-- [ ] Zero console errors and automated tests pass.
+- [x] Correct verified Astronomy Engine API contract is used, including `new Astronomy.Observer(...)`.
+- [x] Azimuth convention is asserted: 0° North, 90° East, 180° South, 270° West.
+- [x] Moon, Jupiter, and Saturn values match the chosen Stellarium reference results within 0.5° for the fixed test fixture(s).
+- [x] At least one Southern Hemisphere fixture passes.
+- [x] DST transition test fixtures demonstrate correct instant calculations and local display formatting.
+- [x] All rise/set/twilight return values are null-guarded.
+- [x] No Sun observable-target object is returned by the target-selection layer.
+- [x] Zero console errors and automated tests pass.
 
 ## P3 — Sky list, object details, and time scrubber
 

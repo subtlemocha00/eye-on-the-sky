@@ -223,3 +223,66 @@ For a fixed catalog target, calculate its current equatorial coordinates using t
 - [Astronomy Engine JavaScript API reference](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md)
 - [Astronomy Engine TypeScript declarations](https://github.com/cosinekitty/astronomy/blob/master/source/js/astronomy.d.ts)
 - [Pinned browser file directory](https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/)
+
+## 14. Implementation (P2): modules and result shapes
+
+The calculation core is plain ES modules with no DOM, storage, geolocation, or time-zone access. Callers pass the observer and an exact `Date` instant. The engine is the pinned global `Astronomy` loaded by `index.html`; Node tests load the same file (same URL and integrity hash) through `tests/astronomy-engine.mjs`.
+
+| Module | Responsibility |
+|---|---|
+| `js/astro-core.js` | Engine access, observer construction and validation, the observable-body list, positions, illumination, azimuth normalization. |
+| `js/astro-events.js` | Rise/set searches, culmination with the 10-minute sampling fallback, and the shared event-result shape. |
+| `js/twilight.js` | Civil, nautical, and astronomical dusk/dawn and the darkness window. The only module that uses the Sun. |
+| `js/astro-diagnostics.js` | Development-only diagnostic (see below). Not used by any calculation. |
+
+### Errors
+
+- Invalid inputs are caller errors and throw: `TypeError` for a body that is not observable (including `Sun`), an invalid `Date`, or an observer not made by `createObserver`; `RangeError` for an invalid location or observing window.
+- `AstronomyError` is thrown when the engine is not loaded, when it rejects a call (it throws plain strings, which are wrapped), or when it returns a non-finite or out-of-range value.
+- A search that finds nothing is not an error: it returns an explicit not-found result.
+
+### Public functions
+
+| Function | Input | Output |
+|---|---|---|
+| `OBSERVABLE_BODIES` | — | Frozen list: `Moon`, `Mercury`, `Venus`, `Mars`, `Jupiter`, `Saturn`, `Uranus`, `Neptune`. Never `Sun` or `Earth`. |
+| `createObserver(location)` | `{ latitude, longitude, elevationMeters? }`, for example a loaded `eots.location.v1` record. Ranges as in `DATA_SCHEMAS.md` §5.1; a missing elevation means unknown and uses 0 m. | `new Astronomy.Observer(latitude, longitude, elevationMeters)` |
+| `observerInputError(location)` | as above | Message string, or `null` when valid. |
+| `normalizeAzimuth(degrees)` | finite number | Degrees in `[0, 360)`; values already in range are returned unchanged. |
+| `bodyPosition(body, date, observer)` | observable body, instant, observer | `{ body, date, raHours, decDeg, azimuth, altitude }`. RA/Dec are of date (`Equator(body, date, observer, true, true)`); azimuth is navigational (§4) in `[0, 360)`; altitude is from `Horizon(..., 'normal')` and includes refraction. |
+| `observableBodyPositions(date, observer)` | instant, observer | `bodyPosition` for every entry of `OBSERVABLE_BODIES`, in order. |
+| `bodyIllumination(body, date)` | observable body, instant | `{ body, date, magnitude, phaseFraction }`: `Illumination(body, date).mag` (lower is brighter) and `.phase_fraction` kept as a fraction from 0 to 1. Never called for the Sun. |
+| `searchRiseSet(body, observer, start)` | observable body, observer, instant | `{ body, rise, set }`, each an event result from `SearchRiseSet(body, observer, ±1, start, 1)`. |
+| `findCulmination(body, observer, windowStart, windowEnd)` | observable body, observer, window of at most 48 hours | `{ body, windowStart, windowEnd, status, method, date, azimuth, altitude }`, explained below. |
+| `sampleHighestPosition(body, observer, windowStart, windowEnd)` | as above | `{ date, azimuth, altitude }`: the highest of the samples at the start, every 10 minutes, and the end. On a tie the earliest sample wins. |
+| `searchTwilight(observer, start)` | observer, instant | `{ civil, nautical, astronomical, darkness }`, explained below. |
+| `TWILIGHT_ALTITUDES` | — | Frozen `{ civil: -6, nautical: -12, astronomical: -18 }`. |
+
+Every `Date` in a result is a new copy; no input `Date` is returned or shifted.
+
+**Event result.** Each search returns `{ found, date, searchStart, searchEnd }`. When nothing is found, `found` is `false` and `date` is `null`. The search window is always given, so the display can say truthfully what was searched, for example “No rise found in this 24-hour search”. A missing rise or set does not by itself establish that a body is circumpolar or never rises.
+
+**Culmination.** `findCulmination` first calls `SearchHourAngle(body, observer, 0, windowStart, +1)`.
+
+- If that event is inside the window and the body is above the horizon, the result is `status: 'found'` with `method: 'hour-angle'`.
+- Otherwise the 10-minute samples are used: the function is unavailable, it throws, it returns an unusable event, or the event is outside the window.
+- If the highest sample is above the horizon, the result is `status: 'found'` with `method: 'sampled'`. If not, it is `status: 'below-horizon'`, and `date`, `azimuth` and `altitude` are all `null`, so no culmination time is made up.
+
+**Twilight.** For each level:
+
+- Dusk is the first time within 24 hours after `start` that the Sun sinks through the level: `SearchAltitude(Sun, observer, -1, start, 1, level)`.
+- Dawn is the first time it rises back through the level within 24 hours after that dusk: direction `+1`. When no dusk was found, the dawn search starts from `start` instead.
+- `darkness` is `{ found, start, end }`, running from astronomical dusk to astronomical dawn. It is found only when both events are.
+- No refraction correction is applied to the twilight altitudes.
+
+### Development diagnostic
+
+`js/astro-diagnostics.js` shows raw values for three fixed public sites:
+
+- Greenwich, 2026-12-22T21:00Z.
+- Sydney Observatory, 2026-12-30T18:00Z.
+- Tromsø, 2026-06-21T12:00Z, a high-latitude case where twilight crossings are missing.
+
+It shows observer, UTC instant, display zone, RA/Dec/AZ/ALT, magnitude, illuminated fraction, rise and set, twilight, and culmination with its method.
+
+It appears only when the page is served from `localhost`, `127.0.0.1` or `[::1]` with `?astroDebug=1`, for example `http://localhost:8000/?astroDebug=1`. It is never shown on the deployed site. It does not read the saved location, storage or GPS. To remove it, delete the file and its import and call in `js/app.js`.

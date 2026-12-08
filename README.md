@@ -90,6 +90,8 @@ Unit tests for the pure modules use Node's built-in test runner (Node 22 or late
 node --test "tests/*.test.mjs"
 ```
 
+The astronomy tests use the real pinned Astronomy Engine file. The first run downloads it once and checks it against the integrity hash in `index.html`, so it needs a network connection. See [`docs/TESTING.md`](docs/TESTING.md).
+
 ## Deployment
 
 The production deployment flow is:

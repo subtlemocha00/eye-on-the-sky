@@ -38,9 +38,9 @@ const FIELD_RULES = {
 const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const inRange = (value, { min, max }) => isFiniteNumber(value) && value >= min && value <= max;
 
-const isValidLatitude = (value) => inRange(value, FIELD_RULES.latitude);
-const isValidLongitude = (value) => inRange(value, FIELD_RULES.longitude);
-const isValidElevation = (value) => inRange(value, ELEVATION_RANGE);
+export const isValidLatitude = (value) => inRange(value, FIELD_RULES.latitude);
+export const isValidLongitude = (value) => inRange(value, FIELD_RULES.longitude);
+export const isValidElevation = (value) => inRange(value, ELEVATION_RANGE);
 
 /**
  * Parses one typed decimal. Never clamps, wraps, or repairs a value.

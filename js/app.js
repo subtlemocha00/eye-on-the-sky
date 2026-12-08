@@ -3,6 +3,7 @@ import { loadSettings, nightModeIsOn, updateSettings } from './settings.js';
 import { applyTheme } from './theme.js';
 import { startRouter } from './router.js';
 import { setUpLocation } from './location-ui.js';
+import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
 
 const SAVE_FAILED_MESSAGE =
   'This choice could not be saved on this device, so it will reset the next time the app opens.';
@@ -52,3 +53,8 @@ setUpNightMode();
 setUpLocation();
 startRouter();
 registerServiceWorker();
+
+// Development only: ?astroDebug=1 on a localhost origin. Never shown on the deployed site.
+if (diagnosticsRequested(window.location.href)) {
+  showAstronomyDiagnostics(document.getElementById('view-home'));
+}
