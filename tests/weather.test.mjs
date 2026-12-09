@@ -318,11 +318,14 @@ test('only js/weather.js talks to the weather service, and the scrubber and view
   const code = (file) => sources[file].replace(/^\s*\/\/.*$/gm, '');
   assert.deepEqual(Object.keys(sources).filter((file) => /open-meteo/i.test(code(file))), ['weather.js']);
   // P5: the bundled catalog is also fetched, but only from its own relative URL.
-  assert.deepEqual(Object.keys(sources).filter((file) => /fetch\(/.test(code(file))), ['catalog.js', 'weather.js']);
+  // P6: the bundled facts are fetched the same way, only from their own relative URL.
+  assert.deepEqual(Object.keys(sources).filter((file) => /fetch\(/.test(code(file))), ['catalog.js', 'facts.js', 'weather.js']);
   assert.match(sources['catalog.js'], /export const CATALOG_URL = '\.\/catalog\.json';/);
   assert.doesNotMatch(code('catalog.js'), /https?:/, 'the catalog is never fetched from another site');
+  assert.match(sources['facts.js'], /export const FACTS_URL = '\.\/facts\.json';/);
+  assert.doesNotMatch(code('facts.js'), /https?:/, 'the facts are never fetched from another site');
   for (const file of ['observing-ui.js', 'object-view.js', 'pointing-view.js', 'sky.js', 'time-selection.js', 'pointing.js', 'pointing-reference.js', 'router.js',
-    'catalog.js', 'fixed-objects.js', 'bortle.js', 'moon-interference.js']) {
+    'catalog.js', 'fixed-objects.js', 'bortle.js', 'moon-interference.js', 'facts.js', 'fact-selection.js', 'fact-history.js', 'facts-ui.js']) {
     assert.doesNotMatch(sources[file], /weather|outlook|tonight-ui/, file);
   }
   for (const file of ['astro-core.js', 'astro-events.js', 'twilight.js']) {

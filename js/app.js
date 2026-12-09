@@ -7,6 +7,7 @@ import { setUpObserving } from './observing-ui.js';
 import { setUpTonight } from './tonight-ui.js';
 import { setUpBortleFilter } from './bortle-ui.js';
 import { loadCatalog } from './catalog.js';
+import { loadFacts } from './facts.js';
 import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
 
 const SAVE_FAILED_MESSAGE =
@@ -76,6 +77,11 @@ loadCatalog().then((result) => {
   if (!result.ok) console.warn(`Eye on the Sky: ${result.message}`);
   observing.setCatalog(result);
   router.refresh();
+});
+// The facts load the same way; “Tell the Kids” says it is loading until they arrive.
+loadFacts().then((result) => {
+  if (!result.ok) console.warn(`Eye on the Sky: ${result.message}`);
+  observing.setFacts(result);
 });
 registerServiceWorker();
 

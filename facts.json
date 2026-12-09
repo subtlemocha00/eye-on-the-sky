@@ -1,827 +1,995 @@
-[
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The Moon formed about 4.5 billion years ago, probably after a giant object struck the young Earth and blasted rocky material into orbit. That material gradually clumped together to make the Moon."
-  },
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The dark patches on the Moon are called maria, which is Latin for “seas.” They are not water: they are ancient plains of dark volcanic rock that once flowed across the lunar surface."
-  },
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The line between lunar day and night is called the terminator. Long shadows there make mountains, crater rims and valleys especially easy to spot through a telescope."
-  },
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The Moon has so little atmosphere that wind and rain do not smooth its surface the way they do on Earth. That is why many impact craters have survived for billions of years."
-  },
-  {
-    "target": "Moon",
-    "category": "scale",
-    "text": "Tycho, one of the Moon’s most noticeable young craters, is about 85 kilometres wide. Its bright rays stretch hundreds of kilometres across the surface and are especially striking around full Moon."
-  },
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The same side of the Moon generally faces Earth because the Moon rotates once in almost exactly the time it takes to orbit us. The far side still receives sunlight; it is not permanently dark."
-  },
-  {
-    "target": "Moon",
-    "category": "science",
-    "text": "The Moon’s familiar phases repeat about every 29.5 days, from new Moon to full Moon and back again. The phases happen because we see different portions of its sunlit half as it travels around Earth."
-  },
-  {
-    "target": "Moon",
-    "category": "kids",
-    "text": "Gravity on the Moon is only about one-sixth as strong as gravity on Earth. A person who weighs 60 kilograms on Earth would feel a pull similar to weighing about 10 kilograms there."
-  },
-  {
-    "target": "Moon",
-    "category": "scale",
-    "text": "The Moon is an average of about 384,400 kilometres from Earth. Its light takes roughly 1.3 seconds to reach us."
-  },
-  {
-    "target": "Moon",
-    "category": "mythology",
-    "text": "In ancient Greek mythology, Selene was a goddess who personified the Moon and was often imagined travelling across the night sky in a chariot. This is a traditional story, not a scientific explanation of the Moon."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "Jupiter is the largest planet in our Solar System. More than 1,300 Earths could fit inside it by volume, although Jupiter is much less dense than Earth."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "The four largest moons of Jupiter—Io, Europa, Ganymede and Callisto—are called the Galilean moons. Galileo observed them in 1610, showing that not everything in the sky revolves around Earth."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "Jupiter’s Great Red Spot is a gigantic, long-lived storm in its atmosphere. It is an anticyclone, meaning its winds circulate around a region of high pressure."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "The light and dark stripes seen across Jupiter are bands of clouds moving in opposite directions. Through a 6-inch telescope, the most obvious bands can often be seen when the planet is high and the air is steady."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "Jupiter spins once in roughly 10 hours, even though it is enormous. Its rapid rotation helps make the planet bulge around its middle."
-  },
-  {
-    "target": "Jupiter",
-    "category": "kids",
-    "text": "Io, one of Jupiter’s four large moons, is the most volcanically active world known in the Solar System. Its volcanoes erupt because Jupiter’s gravity repeatedly squeezes and stretches the moon."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "Europa has a bright, icy surface and strong evidence for a salty ocean beneath its ice. A 6-inch telescope shows Europa as a tiny point of light, not its hidden ocean."
-  },
-  {
-    "target": "Jupiter",
-    "category": "scale",
-    "text": "Ganymede is the largest moon in the Solar System. It is even wider than the planet Mercury, although Mercury is much more massive."
-  },
-  {
-    "target": "Jupiter",
-    "category": "science",
-    "text": "Callisto is covered in impact craters, making its ancient surface look heavily battered. It is one of the most cratered large worlds known."
-  },
-  {
-    "target": "Jupiter",
-    "category": "kids",
-    "text": "Jupiter does not have a solid surface that a spacecraft could land on like a rocky planet. Its atmosphere gradually becomes denser and hotter deeper inside."
-  },
-  {
-    "target": "Saturn",
-    "category": "science",
-    "text": "Saturn’s rings are made mostly of countless pieces of water ice, mixed with some rocky material and dust. The pieces range from tiny grains to chunks much larger than a house."
-  },
-  {
-    "target": "Saturn",
-    "category": "scale",
-    "text": "Saturn’s main rings span roughly 280,000 kilometres from one side to the other, yet their main sections are typically only about 10 metres thick. They are extraordinarily wide and thin."
-  },
-  {
-    "target": "Saturn",
-    "category": "science",
-    "text": "The dark gap called the Cassini Division separates Saturn’s bright A and B rings. Under good conditions, a 6-inch telescope may show it as a narrow dark line when the rings are well presented."
-  },
-  {
-    "target": "Saturn",
-    "category": "science",
-    "text": "Titan, Saturn’s largest moon, has a thick atmosphere made mostly of nitrogen. It has rivers, lakes and seas of liquid methane and ethane rather than liquid water on its surface."
-  },
-  {
-    "target": "Saturn",
-    "category": "kids",
-    "text": "Tiny Enceladus, another moon of Saturn, shoots jets of water vapour and icy particles into space from cracks near its south pole. Some of this material helps supply Saturn’s faint E ring."
-  },
-  {
-    "target": "Saturn",
-    "category": "scale",
-    "text": "Saturn is so low in average density that a giant ocean large enough to hold it would make it float in a simplified thought experiment. There is no real ocean in which Saturn could be placed."
-  },
-  {
-    "target": "Saturn",
-    "category": "science",
-    "text": "A day on Saturn lasts about 10.7 Earth hours. Its rapid spin makes the planet visibly wider at the equator than from pole to pole."
-  },
-  {
-    "target": "Saturn",
-    "category": "science",
-    "text": "Saturn’s axis is tilted by about 27 degrees, so it has seasons much as Earth does. The changing angle of sunlight makes the rings appear more open or more edge-on over the course of its orbit."
-  },
-  {
-    "target": "Saturn",
-    "category": "mythology",
-    "text": "Saturn was the Roman god of agriculture and time, and the planet was named after him. The Romans associated him with the Greek god Cronus, though the two traditions were not identical."
-  },
-  {
-    "target": "Saturn",
-    "category": "kids",
-    "text": "Saturn has many confirmed moons, and scientists continue to study and sometimes confirm additional small ones. Titan is so large and interesting that it is a world of its own, with weather and surface lakes."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "Mars looks reddish because iron-rich minerals in its dust and rocks have oxidized, much like iron that rusts on Earth. The rusty dust can also be carried around the planet by the wind."
-  },
-  {
-    "target": "Mars",
-    "category": "scale",
-    "text": "Olympus Mons on Mars is the largest known volcano in the Solar System. It rises about 22 kilometres above the surrounding plains, roughly two and a half times the height of Mount Everest above sea level."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "Mars has a very thin atmosphere, made mostly of carbon dioxide. Its surface air pressure is less than one percent of Earth's average sea-level pressure."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "Mars has two small moons named Phobos and Deimos. Their irregular shapes make them look more like small asteroids than round moons."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "The bright polar caps of Mars change with the seasons. They contain water ice, while a seasonal layer of frozen carbon dioxide grows and shrinks with the temperature."
-  },
-  {
-    "target": "Mars",
-    "category": "kids",
-    "text": "A day on Mars, called a sol, lasts about 24 hours and 37 minutes. An explorer could keep a fairly familiar daily schedule, although each Martian day is a little longer than ours."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "Mars has enormous ancient channels and minerals that formed in water. These clues show that liquid water flowed across parts of the planet billions of years ago."
-  },
-  {
-    "target": "Mars",
-    "category": "science",
-    "text": "Mars has seasons because its spin axis is tilted, much like Earth's. Its seasons last longer because Mars takes about 687 Earth days to travel around the Sun."
-  },
-  {
-    "target": "Mars",
-    "category": "scale",
-    "text": "Mars is about half the diameter of Earth. Even when it comes relatively close to us, it remains a small disk in a 6-inch telescope, so fine surface details are easiest to see near a favourable opposition."
-  },
-  {
-    "target": "Mars",
-    "category": "mythology",
-    "text": "The ancient Romans named Mars after their god of war, likely because the planet’s reddish colour reminded observers of blood. Ancient Egyptians also associated the planet with its red appearance."
-  },
-  {
-    "target": "Venus",
-    "category": "science",
-    "text": "Venus goes through phases just like the Moon, changing from a thin crescent to a nearly full disk. Galileo’s observations of these phases helped show that Venus orbits the Sun rather than Earth."
-  },
-  {
-    "target": "Venus",
-    "category": "science",
-    "text": "Venus has a very thick atmosphere made mostly of carbon dioxide. The powerful greenhouse effect traps heat, making its surface hot enough to melt lead."
-  },
-  {
-    "target": "Venus",
-    "category": "scale",
-    "text": "The surface temperature on Venus is about 465 degrees Celsius on average. It is hotter than Mercury’s surface even though Venus is farther from the Sun."
-  },
-  {
-    "target": "Venus",
-    "category": "science",
-    "text": "Venus rotates very slowly and in the opposite direction to most planets. On Venus, the Sun would rise in the west and set in the east."
-  },
-  {
-    "target": "Venus",
-    "category": "scale",
-    "text": "A single rotation of Venus takes about 243 Earth days, while one orbit around the Sun takes about 225 Earth days. Its rotation is therefore longer than its year."
-  },
-  {
-    "target": "Venus",
-    "category": "kids",
-    "text": "Venus is often the brightest planet in our sky and is sometimes called the Morning Star or Evening Star. It is a planet, not a star, even when it looks like an especially brilliant point of light."
-  },
-  {
-    "target": "Venus",
-    "category": "science",
-    "text": "The clouds covering Venus contain droplets of sulfuric acid. They reflect a great deal of sunlight, helping make Venus so bright from Earth."
-  },
-  {
-    "target": "Venus",
-    "category": "science",
-    "text": "A telescope can show Venus’s changing shape, but it cannot normally show the planet’s solid surface through the thick clouds. Spacecraft have had to use radar to map much of that hidden terrain."
-  },
-  {
-    "target": "Venus",
-    "category": "scale",
-    "text": "Venus can come closer to Earth than any other planet at its nearest approach, but it spends much of the time farther away. The changing distance and phase both affect how large and bright it appears."
-  },
-  {
-    "target": "Venus",
-    "category": "mythology",
-    "text": "The Romans named Venus after their goddess of love and beauty, while the Greeks called the same planet Aphrodite. Its brilliant appearance helped make it an important object in many ancient sky traditions."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "Orion is one of the easiest constellations to recognise because three bright stars form Orion’s Belt. Those stars are named Alnitak, Alnilam and Mintaka."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "The Orion Nebula, or M42, is a vast cloud of gas and dust where new stars are forming. It lies about 1,500 light-years from Earth and is one of the best star-forming regions to explore with a small telescope."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "At the heart of the Orion Nebula is a group of young stars called the Trapezium. A 6-inch telescope can show its brightest four stars as a small, tight group when the air is steady."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "Betelgeuse, the reddish star marking Orion’s shoulder, is a red supergiant. It is much larger than the Sun, and its outer layers extend far into space."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "Rigel, the bright blue-white star marking Orion’s foot, is a hot supergiant. Although it looks like one point of light to our eyes, it is a multiple-star system."
-  },
-  {
-    "target": "Orion",
-    "category": "scale",
-    "text": "The stars that make up Orion’s familiar pattern are at very different distances from Earth. They only look like a flat drawing because we see them projected onto the sky."
-  },
-  {
-    "target": "Orion",
-    "category": "kids",
-    "text": "The Orion Nebula can be glimpsed without a telescope from a dark location as a fuzzy patch in Orion’s sword. Through a 6-inch telescope, it becomes a much more interesting misty region surrounding young stars."
-  },
-  {
-    "target": "Orion",
-    "category": "science",
-    "text": "The Orion Nebula glows because ultraviolet light from hot young stars energises the surrounding gas. The gas then gives off its own light."
-  },
-  {
-    "target": "Orion",
-    "category": "mythology",
-    "text": "In Greek mythology, Orion was a mighty hunter placed among the stars. Different ancient versions tell different stories about how he came to be in the sky."
-  },
-  {
-    "target": "Orion",
-    "category": "scale",
-    "text": "The light we see from the Orion Nebula today began its journey about 1,500 years ago. It left the nebula long before the invention of the telescope."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "science",
-    "text": "The Pleiades are an open star cluster: a family of stars that formed from the same large cloud of gas and dust. Their shared motion through space helps reveal that they belong together."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "scale",
-    "text": "The Pleiades are about 445 light-years away. Their light has travelled for more than four centuries before reaching our eyes."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "science",
-    "text": "The cluster contains more than a thousand known stars, although only a handful are bright enough to stand out easily to the unaided eye. A 6-inch telescope reveals many more of its members."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "kids",
-    "text": "The Pleiades are often called the Seven Sisters, but people with sharp eyesight may see six or more stars without a telescope. The number people count can vary with eyesight and sky conditions."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "science",
-    "text": "The brightest Pleiades stars look blue-white because they are hot, young stars. Blue-white stars have hotter surfaces than yellow or red stars like the Sun."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "scale",
-    "text": "The Pleiades are roughly 100 million years old, which is young compared with the Sun’s age of about 4.6 billion years. Their stars are still in the early part of their lives."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "science",
-    "text": "The faint blue haze sometimes photographed around the Pleiades is a reflection nebula. It is dust reflecting the light of the cluster’s stars, not a cloud of glowing gas."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "science",
-    "text": "The Pleiades are moving together through the Milky Way, but the cluster will not remain a tight group forever. Over a long time, the gravity of the Galaxy and passing stars will gradually disperse it."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "mythology",
-    "text": "In Greek mythology, the Pleiades were seven sisters, daughters of the titan Atlas and the sea-nymph Pleione. The star cluster’s traditional name comes from this story."
-  },
-  {
-    "target": "Pleiades (M45)",
-    "category": "kids",
-    "text": "The Pleiades fit beautifully into a low-power eyepiece because the group covers a fairly wide patch of sky. A little magnification is often better than using the highest power your telescope can provide."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "scale",
-    "text": "The Andromeda Galaxy is about 2.5 million light-years from Earth. The light entering your telescope tonight began its journey long before modern humans built cities."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Andromeda is the nearest major galaxy to our Milky Way. It is a spiral galaxy, like our own, with a bright central region surrounded by a broad disk."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "kids",
-    "text": "From a dark location, Andromeda can be seen with the unaided eye as a faint, elongated patch of light. Through a 6-inch telescope, its brighter central region and extended glow are easier to appreciate."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Andromeda contains hundreds of billions of stars, and estimates of its total population can reach around a trillion. Even a large telescope cannot show all those stars individually from Earth."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Astronomer Edwin Hubble used variable stars in Andromeda in the 1920s to show that it lies far beyond the Milky Way. This helped establish that the universe contains many galaxies, not just our own."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "scale",
-    "text": "Andromeda appears very large on the sky: its full visible extent is several times wider than the apparent diameter of the full Moon. Much of that faint outer glow is difficult to see without a dark sky."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Andromeda has smaller companion galaxies, including the compact elliptical galaxy M32. Under suitable conditions, M32 can also be spotted as a small, faint glow near Andromeda."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Like the Milky Way, Andromeda is surrounded by a halo containing old stars, globular clusters and dark matter. Most of this halo is far too faint to see visually through a backyard telescope."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "science",
-    "text": "Andromeda and the Milky Way are both members of a small group of galaxies called the Local Group. Several dozen known galaxies are held together in this neighbourhood by gravity."
-  },
-  {
-    "target": "Andromeda Galaxy (M31)",
-    "category": "kids",
-    "text": "When you look at Andromeda, you are seeing an entire galaxy at once, not a single star or a cloud inside our own Galaxy. Its faint oval glow is the combined light of an enormous number of distant stars."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "Bode’s Galaxy, M81, is a spiral galaxy about 11.6 million light-years away in the constellation Ursa Major. Through a 6-inch telescope, its brighter central region is usually easier to see than its faint outer arms."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "The Cigar Galaxy, M82, is a neighbouring galaxy about 12 million light-years away. Its long, narrow shape gives it the nickname “Cigar.”"
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "M82 is a starburst galaxy, which means it is forming new stars unusually quickly. Its central region forms stars at a rate many times greater than the Milky Way’s overall rate."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "The gravity of M81 and other nearby galaxies has disturbed M82. These interactions helped squeeze gas in M82 and trigger its intense period of star formation."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "kids",
-    "text": "M81 and M82 can fit in the same low-power telescope view under the right conditions. Look for two faint smudges: one more rounded and one stretched into a thin streak."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "scale",
-    "text": "The light from M81 and M82 has travelled for roughly 12 million years to reach Earth. When that light began its journey, our human ancestors were very different from people today."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "M81 has a bright central bulge and sweeping spiral arms in photographs. In a 6-inch telescope, the core is the most reliable feature; the arms generally require very dark skies and careful observing, and may not be visible."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "M82’s active star formation drives powerful outflows of gas away from its central regions. These outflows are studied in detail using large telescopes and observations beyond visible light."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "science",
-    "text": "Bode’s Galaxy and the Cigar Galaxy were both discovered by astronomer Johann Elert Bode in 1774. They were later included in Charles Messier’s famous catalogue of deep-sky objects."
-  },
-  {
-    "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
-    "category": "scale",
-    "text": "Although M81 and M82 look close together in the eyepiece, each is an enormous galaxy containing billions of stars. Their apparent closeness is a view across millions of light-years, not a pair of nearby stars."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "science",
-    "text": "The Hercules Globular Cluster, M13, is a dense ball of stars about 25,000 light-years from Earth. It lies in the constellation Hercules and is one of the best-known globular clusters in the northern sky."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "scale",
-    "text": "M13 contains hundreds of thousands of stars packed into a region only about a hundred or so light-years across. That is a remarkable number of stars in a relatively small volume of space."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "science",
-    "text": "Globular clusters are ancient groups of stars held together by gravity. Many of the stars in M13 are much older than the Sun."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "kids",
-    "text": "In a 6-inch telescope, M13 can look like a round, fuzzy ball with a brighter centre. Under dark skies and with good focus, some of its outer stars can begin to look like tiny separate points."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "science",
-    "text": "The middle of M13 is crowded with stars, making individual stars harder to distinguish there. The cluster’s outer regions are less crowded and are easier to resolve with a small telescope."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "scale",
-    "text": "The light from M13 takes about 25,000 years to reach Earth. You are seeing the cluster as it was thousands of generations before the present day."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "science",
-    "text": "M13 orbits the centre of the Milky Way as part of the Galaxy’s extended halo. It does not sit among the young stars of the Milky Way’s thin disk."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "science",
-    "text": "Edmond Halley discovered M13 in 1714, decades before Charles Messier created his catalogue of fuzzy-looking sky objects. Messier later included it as number 13 in his list."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "kids",
-    "text": "M13 is not a single giant star. It is a whole swarm of stars whose combined light makes a fuzzy patch until a telescope has enough aperture and magnification to separate some of them."
-  },
-  {
-    "target": "Hercules Globular Cluster (M13)",
-    "category": "scale",
-    "text": "The stars in M13 are so tightly packed near its centre that the night sky from a planet there would contain far more bright stars than our sky does. That is a thought experiment; no planet suitable for life is known there."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The Ring Nebula, M57, is the glowing material expelled by a dying star. It is called a planetary nebula, although it has nothing to do with planets."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "scale",
-    "text": "The Ring Nebula is about 2,000 light-years away in the constellation Lyra. Its light began travelling toward Earth around the time of ancient human civilisations."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "kids",
-    "text": "Through a 6-inch telescope, the Ring Nebula can look like a tiny grey smoke ring or a small oval with a darker-looking middle. Its famous shape is much subtler to the eye than in long-exposure photographs."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The star at the centre of M57 shed its outer layers into space near the end of its life. The exposed hot core now shines intensely and makes the surrounding gas glow."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The central star of the Ring Nebula is a very hot stellar remnant, but it is faint and difficult to see visually. A 6-inch telescope should not be expected to reveal it."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The ring shape is partly a matter of perspective: the nebula is a three-dimensional shell of gas, and we see it looking toward its denser outer regions. It is more complicated than a simple flat smoke ring."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "scale",
-    "text": "The Ring Nebula is roughly a light-year across. That is thousands of times wider than the distance between Earth and the Sun."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The gas in the Ring Nebula glows after being energised by ultraviolet light from the hot central remnant. Different gases emit different colours in photographs, though those colours are not usually obvious through a small visual telescope."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "science",
-    "text": "The French astronomer Antoine Darquier de Pellepoix discovered the Ring Nebula in 1779. Charles Messier independently observed it the same year and listed it as M57."
-  },
-  {
-    "target": "Ring Nebula (M57)",
-    "category": "kids",
-    "text": "M57 is found between the bright stars Beta and Gamma Lyrae. Using those stars as signposts makes it easier to locate the tiny nebula in a telescope."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "The Dumbbell Nebula, M27, is a planetary nebula formed when an aging star cast off its outer layers. The glowing gas is the star’s material spreading into space."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "scale",
-    "text": "M27 is about 1,200 light-years from Earth in the constellation Vulpecula. Its light has been travelling through space for roughly twelve centuries."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "kids",
-    "text": "The Dumbbell Nebula gets its name from its two brighter lobes, which can make it look like a tiny dumbbell through a telescope. A 6-inch scope can show this shape under reasonably dark skies."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "At the centre of M27 is the hot remnant of the star that created the nebula. This remnant is a white dwarf, an extremely dense object about the size of Earth."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "A planetary nebula is not a planet-forming cloud. Early telescopes made some of these objects look like small planetary disks, so astronomers kept the historical name."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "The Dumbbell Nebula was the first planetary nebula discovered. Charles Messier recorded it in 1764 while making his catalogue of objects that could be mistaken for comets."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "The Sun is not massive enough to explode as a supernova. In several billion years, it is expected to shed its outer layers and leave behind a white dwarf, although the resulting nebula will not necessarily look like M27."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "scale",
-    "text": "M27 spans several light-years across. Even though it looks small in an eyepiece, the glowing cloud is vastly larger than our entire Solar System."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "science",
-    "text": "The Dumbbell Nebula’s gas expands outward after being thrown off by its central star. Astronomers can study this expanding material to learn how stars return matter to space."
-  },
-  {
-    "target": "Dumbbell Nebula (M27)",
-    "category": "kids",
-    "text": "M27 is one of the brighter planetary nebulae for backyard observers. It is often a rewarding target even when galaxies are washed out by some light pollution, although a darker sky still helps."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "The Double Cluster consists of two open star clusters, NGC 869 and NGC 884, in the constellation Perseus. They sit close together in the sky and make a striking pair through binoculars or a telescope."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "scale",
-    "text": "The two clusters are roughly 7,500 light-years from Earth. Their light has crossed thousands of years of space before reaching your eyepiece."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "Both clusters are young by astronomical standards, about 12 million years old. The Sun is roughly 4.6 billion years old, so it is hundreds of times older."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "kids",
-    "text": "The Double Cluster is a wonderful low-power target because both groups of stars can fit into the same wide telescope view. Higher magnification can make it harder to appreciate the pair together."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "Many of the brightest stars in the Double Cluster are hot blue-white stars. These massive stars shine brightly but use their fuel much faster than stars like the Sun."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "An open cluster is a group of stars born from the same molecular cloud. Over time, gravitational nudges from other stars and clouds can pull an open cluster apart."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "The two clusters are separate groups, not one single cluster with a gap in the middle. They appear close together because they lie in nearly the same direction in the sky."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "scale",
-    "text": "The Double Cluster can be seen as a faint patch with the unaided eye under a dark sky. A telescope resolves that patch into many individual stars, transforming it into a glittering field."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "science",
-    "text": "The clusters are often identified by their catalogue numbers, NGC 869 and NGC 884. NGC stands for the New General Catalogue, a list of nebulae, galaxies and star clusters."
-  },
-  {
-    "target": "Double Cluster (NGC 869/884)",
-    "category": "kids",
-    "text": "The Double Cluster lies between the constellations Perseus and Cassiopeia, in a rich part of the Milky Way. Sweeping slowly through that region can reveal many more faint stars around it."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "Albireo in the constellation Cygnus is famous for its contrasting colours: one star looks golden and the other blue. Their separation is wide enough that a small telescope can split them easily."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "Mizar and Alcor are a naked-eye pair in the handle of the Big Dipper. A telescope reveals that Mizar itself is also a close pair of stars."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "Epsilon Lyrae is nicknamed the Double Double because each of its two widely spaced stars is itself a close pair. A 6-inch telescope can split all four stars on a steady night with sufficiently high magnification."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "kids",
-    "text": "A double star can look like one point of light until a telescope separates it into two. The surprise is that the “single” star was actually two stars lined up close together in our view."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "Not every pair of stars that looks close together is physically connected. Some are true binary systems held together by gravity, while others only appear close because they lie in nearly the same direction."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "The colours of stars are related to their surface temperatures. Blue-looking stars are generally hotter than yellow stars, and red-looking stars are cooler."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "scale",
-    "text": "Epsilon Lyrae’s close pairs are separated by only a few arcseconds in the sky. An arcsecond is one-sixtieth of an arcminute, and one arcminute is one-sixtieth of a degree."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "When two stars in a true binary system orbit each other, careful observations of their motion can help astronomers estimate their masses. This is one of the most important ways to measure the masses of stars."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "kids",
-    "text": "The two stars in Albireo look different colours, but both are far too distant for a telescope to show them as little balls. Even at high magnification, stars remain point-like in ordinary backyard telescopes."
-  },
-  {
-    "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
-    "category": "science",
-    "text": "The ability to split a double star depends on the stars’ angular separation, their relative brightness and the steadiness of Earth’s atmosphere. More magnification helps only when the telescope and the air can support it."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "A light-year is a unit of distance, not time. It is the distance light travels in one year: about 9.46 trillion kilometres."
-  },
-  {
-    "target": "General",
-    "category": "scale",
-    "text": "Sunlight takes about 8 minutes and 20 seconds to reach Earth. When you look at the Sun, you see it as it was a little more than eight minutes ago."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "The stars appear to move across the night because Earth rotates. They seem to rise in the east and set in the west, just as the Sun does during the day."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Earth’s seasons are caused mainly by the tilt of its axis, not by changes in its distance from the Sun. Each hemisphere has summer when it is tilted more directly toward the Sun."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "The Milky Way is our home galaxy. From a dark location, its cloudy band is the combined light of countless distant stars in the disk of our galaxy."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "The Sun is a star, just like the points of light seen at night. It looks much larger and brighter because it is vastly closer to Earth than any other star."
-  },
-  {
-    "target": "General",
-    "category": "scale",
-    "text": "The nearest star system beyond the Sun is Alpha Centauri, a little over four light-years away. Its light takes more than four years to reach Earth."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Stars have different colours because their surfaces have different temperatures. Blue and white stars are hotter than yellow stars, while red stars are cooler."
-  },
-  {
-    "target": "General",
-    "category": "kids",
-    "text": "Stars twinkle because their light is bent and disturbed by moving layers of air in Earth’s atmosphere. Planets usually twinkle less because they appear as tiny disks rather than perfect points."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Astronomers divide the sky into 88 officially recognised constellations. A constellation is an area of the sky, not just the lines people imagine joining its brightest stars."
-  },
-  {
-    "target": "General",
-    "category": "mythology",
-    "text": "Many cultures have their own stories about patterns in the stars. The same group of stars can represent different heroes, animals or objects in different traditions."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Polaris, the North Star, appears close to the point in the sky that Earth’s north axis aims toward. That makes it useful for finding approximate north, although it is not exactly at the celestial pole."
-  },
-  {
-    "target": "General",
-    "category": "kids",
-    "text": "The North Star is not the brightest star in the sky. It is useful because its position changes very little during the night while many other stars appear to circle around it."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "A telescope’s aperture is the diameter of its main lens or mirror. A larger aperture gathers more light and can reveal fainter objects, as well as show finer detail when the atmosphere allows it."
-  },
-  {
-    "target": "General",
-    "category": "scale",
-    "text": "A 150-millimetre telescope mirror has roughly 450 times the light-gathering area of a dark-adapted 7-millimetre human pupil. That extra light is why a 6-inch telescope can reveal faint clusters and nebulae."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Magnification is calculated by dividing a telescope’s focal length by the eyepiece’s focal length. For example, a 1,200-millimetre telescope used with a 10-millimetre eyepiece gives 120 times magnification."
-  },
-  {
-    "target": "General",
-    "category": "kids",
-    "text": "More magnification does not always make a better view. Very high power makes an image dimmer and shakier, and the atmosphere may blur the detail you hoped to see."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Astronomers use the word “seeing” for how steady the atmosphere is. Good seeing makes planets and close double stars look sharper, while poor seeing makes them shimmer and blur."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Transparency describes how clear the sky is for looking through it. Haze, smoke, moisture and thin clouds reduce transparency and make faint galaxies and nebulae harder to see."
-  },
-  {
-    "target": "General",
-    "category": "kids",
-    "text": "Your eyes need time to adapt to darkness. After about 20 to 30 minutes away from bright lights, you can usually see fainter stars and deep-sky objects more easily."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Red light is less disruptive to night vision than bright white or blue-white light. Stargazers often use a dim red flashlight to read a chart without losing as much dark adaptation."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "A Dobsonian telescope is a type of reflecting telescope on a simple mount that moves up and down and side to side. Its design makes a large mirror relatively affordable and easy to point by hand."
-  },
-  {
-    "target": "General",
-    "category": "scale",
-    "text": "The Moon looks about half a degree wide in our sky, roughly the width of a small fingernail held at arm’s length. Its apparent size changes slightly as its distance from Earth changes."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "A meteor is the streak of light made when a small piece of space debris heats the air as it enters Earth’s atmosphere. If a piece survives the journey and reaches the ground, it is called a meteorite."
-  },
-  {
-    "target": "General",
-    "category": "science",
-    "text": "Many meteor showers happen when Earth passes through trails of dust left behind by comets. The grains burn up in our atmosphere, making brief streaks of light that appear to come from one part of the sky."
-  }
-]
+{
+  "version": 1,
+  "facts": [
+    {
+      "id": "moon-001",
+      "target": "Moon",
+      "category": "science",
+      "text": "The Moon formed about 4.5 billion years ago, probably after a giant object struck the young Earth and blasted rocky material into orbit. That material gradually clumped together to make the Moon."
+    },
+    {
+      "id": "moon-002",
+      "target": "Moon",
+      "category": "science",
+      "text": "The dark patches on the Moon are called maria, which is Latin for “seas.” They are not water: they are ancient plains of dark volcanic rock that once flowed across the lunar surface."
+    },
+    {
+      "id": "moon-003",
+      "target": "Moon",
+      "category": "science",
+      "text": "The line between lunar day and night is called the terminator. Long shadows there make mountains, crater rims and valleys especially easy to spot through a telescope."
+    },
+    {
+      "id": "moon-004",
+      "target": "Moon",
+      "category": "science",
+      "text": "The Moon has so little atmosphere that wind and rain do not smooth its surface the way they do on Earth. That is why many impact craters have survived for billions of years."
+    },
+    {
+      "id": "moon-005",
+      "target": "Moon",
+      "category": "scale",
+      "text": "Tycho, one of the Moon’s most noticeable young craters, is about 85 kilometres wide. Its bright rays stretch hundreds of kilometres across the surface and are especially striking around full Moon."
+    },
+    {
+      "id": "moon-006",
+      "target": "Moon",
+      "category": "science",
+      "text": "The same side of the Moon generally faces Earth because the Moon rotates once in almost exactly the time it takes to orbit us. The far side still receives sunlight; it is not permanently dark."
+    },
+    {
+      "id": "moon-007",
+      "target": "Moon",
+      "category": "science",
+      "text": "The Moon’s familiar phases repeat about every 29.5 days, from new Moon to full Moon and back again. The phases happen because we see different portions of its sunlit half as it travels around Earth."
+    },
+    {
+      "id": "moon-008",
+      "target": "Moon",
+      "category": "kids",
+      "text": "Gravity on the Moon is only about one-sixth as strong as gravity on Earth. A person who weighs 60 kilograms on Earth would feel a pull similar to weighing about 10 kilograms there."
+    },
+    {
+      "id": "moon-009",
+      "target": "Moon",
+      "category": "scale",
+      "text": "The Moon is an average of about 384,400 kilometres from Earth. Its light takes roughly 1.3 seconds to reach us."
+    },
+    {
+      "id": "moon-010",
+      "target": "Moon",
+      "category": "mythology",
+      "text": "In ancient Greek mythology, Selene was a goddess who personified the Moon and was often imagined travelling across the night sky in a chariot. This is a traditional story, not a scientific explanation of the Moon."
+    },
+    {
+      "id": "jupiter-001",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "Jupiter is the largest planet in our Solar System. More than 1,300 Earths could fit inside it by volume, although Jupiter is much less dense than Earth."
+    },
+    {
+      "id": "jupiter-002",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "The four largest moons of Jupiter—Io, Europa, Ganymede and Callisto—are called the Galilean moons. Galileo observed them in 1610, showing that not everything in the sky revolves around Earth."
+    },
+    {
+      "id": "jupiter-003",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "Jupiter’s Great Red Spot is a gigantic, long-lived storm in its atmosphere. It is an anticyclone, meaning its winds circulate around a region of high pressure."
+    },
+    {
+      "id": "jupiter-004",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "The light and dark stripes seen across Jupiter are bands of clouds moving in opposite directions. Through a 6-inch telescope, the most obvious bands can often be seen when the planet is high and the air is steady."
+    },
+    {
+      "id": "jupiter-005",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "Jupiter spins once in roughly 10 hours, even though it is enormous. Its rapid rotation helps make the planet bulge around its middle."
+    },
+    {
+      "id": "jupiter-006",
+      "target": "Jupiter",
+      "category": "kids",
+      "text": "Io, one of Jupiter’s four large moons, is the most volcanically active world known in the Solar System. Its volcanoes erupt because Jupiter’s gravity repeatedly squeezes and stretches the moon."
+    },
+    {
+      "id": "jupiter-007",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "Europa has a bright, icy surface and strong evidence for a salty ocean beneath its ice. A 6-inch telescope shows Europa as a tiny point of light, not its hidden ocean."
+    },
+    {
+      "id": "jupiter-008",
+      "target": "Jupiter",
+      "category": "scale",
+      "text": "Ganymede is the largest moon in the Solar System. It is even wider than the planet Mercury, although Mercury is much more massive."
+    },
+    {
+      "id": "jupiter-009",
+      "target": "Jupiter",
+      "category": "science",
+      "text": "Callisto is covered in impact craters, making its ancient surface look heavily battered. It is one of the most cratered large worlds known."
+    },
+    {
+      "id": "jupiter-010",
+      "target": "Jupiter",
+      "category": "kids",
+      "text": "Jupiter does not have a solid surface that a spacecraft could land on like a rocky planet. Its atmosphere gradually becomes denser and hotter deeper inside."
+    },
+    {
+      "id": "saturn-001",
+      "target": "Saturn",
+      "category": "science",
+      "text": "Saturn’s rings are made mostly of countless pieces of water ice, mixed with some rocky material and dust. The pieces range from tiny grains to chunks much larger than a house."
+    },
+    {
+      "id": "saturn-002",
+      "target": "Saturn",
+      "category": "scale",
+      "text": "Saturn’s main rings span roughly 280,000 kilometres from one side to the other, yet their main sections are typically only about 10 metres thick. They are extraordinarily wide and thin."
+    },
+    {
+      "id": "saturn-003",
+      "target": "Saturn",
+      "category": "science",
+      "text": "The dark gap called the Cassini Division separates Saturn’s bright A and B rings. Under good conditions, a 6-inch telescope may show it as a narrow dark line when the rings are well presented."
+    },
+    {
+      "id": "saturn-004",
+      "target": "Saturn",
+      "category": "science",
+      "text": "Titan, Saturn’s largest moon, has a thick atmosphere made mostly of nitrogen. It has rivers, lakes and seas of liquid methane and ethane rather than liquid water on its surface."
+    },
+    {
+      "id": "saturn-005",
+      "target": "Saturn",
+      "category": "kids",
+      "text": "Tiny Enceladus, another moon of Saturn, shoots jets of water vapour and icy particles into space from cracks near its south pole. Some of this material helps supply Saturn’s faint E ring."
+    },
+    {
+      "id": "saturn-006",
+      "target": "Saturn",
+      "category": "scale",
+      "text": "Saturn is so low in average density that a giant ocean large enough to hold it would make it float in a simplified thought experiment. There is no real ocean in which Saturn could be placed."
+    },
+    {
+      "id": "saturn-007",
+      "target": "Saturn",
+      "category": "science",
+      "text": "A day on Saturn lasts about 10.7 Earth hours. Its rapid spin makes the planet visibly wider at the equator than from pole to pole."
+    },
+    {
+      "id": "saturn-008",
+      "target": "Saturn",
+      "category": "science",
+      "text": "Saturn’s axis is tilted by about 27 degrees, so it has seasons much as Earth does. The changing angle of sunlight makes the rings appear more open or more edge-on over the course of its orbit."
+    },
+    {
+      "id": "saturn-009",
+      "target": "Saturn",
+      "category": "mythology",
+      "text": "Saturn was the Roman god of agriculture and time, and the planet was named after him. The Romans associated him with the Greek god Cronus, though the two traditions were not identical."
+    },
+    {
+      "id": "saturn-010",
+      "target": "Saturn",
+      "category": "kids",
+      "text": "Saturn has many confirmed moons, and scientists continue to study and sometimes confirm additional small ones. Titan is so large and interesting that it is a world of its own, with weather and surface lakes."
+    },
+    {
+      "id": "mars-001",
+      "target": "Mars",
+      "category": "science",
+      "text": "Mars looks reddish because iron-rich minerals in its dust and rocks have oxidized, much like iron that rusts on Earth. The rusty dust can also be carried around the planet by the wind."
+    },
+    {
+      "id": "mars-002",
+      "target": "Mars",
+      "category": "scale",
+      "text": "Olympus Mons on Mars is the largest known volcano in the Solar System. It rises about 22 kilometres above the surrounding plains, roughly two and a half times the height of Mount Everest above sea level."
+    },
+    {
+      "id": "mars-003",
+      "target": "Mars",
+      "category": "science",
+      "text": "Mars has a very thin atmosphere, made mostly of carbon dioxide. Its surface air pressure is less than one percent of Earth's average sea-level pressure."
+    },
+    {
+      "id": "mars-004",
+      "target": "Mars",
+      "category": "science",
+      "text": "Mars has two small moons named Phobos and Deimos. Their irregular shapes make them look more like small asteroids than round moons."
+    },
+    {
+      "id": "mars-005",
+      "target": "Mars",
+      "category": "science",
+      "text": "The bright polar caps of Mars change with the seasons. They contain water ice, while a seasonal layer of frozen carbon dioxide grows and shrinks with the temperature."
+    },
+    {
+      "id": "mars-006",
+      "target": "Mars",
+      "category": "kids",
+      "text": "A day on Mars, called a sol, lasts about 24 hours and 37 minutes. An explorer could keep a fairly familiar daily schedule, although each Martian day is a little longer than ours."
+    },
+    {
+      "id": "mars-007",
+      "target": "Mars",
+      "category": "science",
+      "text": "Mars has enormous ancient channels and minerals that formed in water. These clues show that liquid water flowed across parts of the planet billions of years ago."
+    },
+    {
+      "id": "mars-008",
+      "target": "Mars",
+      "category": "science",
+      "text": "Mars has seasons because its spin axis is tilted, much like Earth's. Its seasons last longer because Mars takes about 687 Earth days to travel around the Sun."
+    },
+    {
+      "id": "mars-009",
+      "target": "Mars",
+      "category": "scale",
+      "text": "Mars is about half the diameter of Earth. Even when it comes relatively close to us, it remains a small disk in a 6-inch telescope, so fine surface details are easiest to see near a favourable opposition."
+    },
+    {
+      "id": "mars-010",
+      "target": "Mars",
+      "category": "mythology",
+      "text": "The ancient Romans named Mars after their god of war, likely because the planet’s reddish colour reminded observers of blood. Ancient Egyptians also associated the planet with its red appearance."
+    },
+    {
+      "id": "venus-001",
+      "target": "Venus",
+      "category": "science",
+      "text": "Venus goes through phases just like the Moon, changing from a thin crescent to a nearly full disk. Galileo’s observations of these phases helped show that Venus orbits the Sun rather than Earth."
+    },
+    {
+      "id": "venus-002",
+      "target": "Venus",
+      "category": "science",
+      "text": "Venus has a very thick atmosphere made mostly of carbon dioxide. The powerful greenhouse effect traps heat, making its surface hot enough to melt lead."
+    },
+    {
+      "id": "venus-003",
+      "target": "Venus",
+      "category": "scale",
+      "text": "The surface temperature on Venus is about 465 degrees Celsius on average. It is hotter than Mercury’s surface even though Venus is farther from the Sun."
+    },
+    {
+      "id": "venus-004",
+      "target": "Venus",
+      "category": "science",
+      "text": "Venus rotates very slowly and in the opposite direction to most planets. On Venus, the Sun would rise in the west and set in the east."
+    },
+    {
+      "id": "venus-005",
+      "target": "Venus",
+      "category": "scale",
+      "text": "A single rotation of Venus takes about 243 Earth days, while one orbit around the Sun takes about 225 Earth days. Its rotation is therefore longer than its year."
+    },
+    {
+      "id": "venus-006",
+      "target": "Venus",
+      "category": "kids",
+      "text": "Venus is often the brightest planet in our sky and is sometimes called the Morning Star or Evening Star. It is a planet, not a star, even when it looks like an especially brilliant point of light."
+    },
+    {
+      "id": "venus-007",
+      "target": "Venus",
+      "category": "science",
+      "text": "The clouds covering Venus contain droplets of sulfuric acid. They reflect a great deal of sunlight, helping make Venus so bright from Earth."
+    },
+    {
+      "id": "venus-008",
+      "target": "Venus",
+      "category": "science",
+      "text": "A telescope can show Venus’s changing shape, but it cannot normally show the planet’s solid surface through the thick clouds. Spacecraft have had to use radar to map much of that hidden terrain."
+    },
+    {
+      "id": "venus-009",
+      "target": "Venus",
+      "category": "scale",
+      "text": "Venus can come closer to Earth than any other planet at its nearest approach, but it spends much of the time farther away. The changing distance and phase both affect how large and bright it appears."
+    },
+    {
+      "id": "venus-010",
+      "target": "Venus",
+      "category": "mythology",
+      "text": "The Romans named Venus after their goddess of love and beauty, while the Greeks called the same planet Aphrodite. Its brilliant appearance helped make it an important object in many ancient sky traditions."
+    },
+    {
+      "id": "orion-001",
+      "target": "Orion",
+      "category": "science",
+      "text": "Orion is one of the easiest constellations to recognise because three bright stars form Orion’s Belt. Those stars are named Alnitak, Alnilam and Mintaka."
+    },
+    {
+      "id": "orion-002",
+      "target": "Orion",
+      "category": "science",
+      "text": "The Orion Nebula, or M42, is a vast cloud of gas and dust where new stars are forming. It lies about 1,500 light-years from Earth and is one of the best star-forming regions to explore with a small telescope."
+    },
+    {
+      "id": "orion-003",
+      "target": "Orion",
+      "category": "science",
+      "text": "At the heart of the Orion Nebula is a group of young stars called the Trapezium. A 6-inch telescope can show its brightest four stars as a small, tight group when the air is steady."
+    },
+    {
+      "id": "orion-004",
+      "target": "Orion",
+      "category": "science",
+      "text": "Betelgeuse, the reddish star marking Orion’s shoulder, is a red supergiant. It is much larger than the Sun, and its outer layers extend far into space."
+    },
+    {
+      "id": "orion-005",
+      "target": "Orion",
+      "category": "science",
+      "text": "Rigel, the bright blue-white star marking Orion’s foot, is a hot supergiant. Although it looks like one point of light to our eyes, it is a multiple-star system."
+    },
+    {
+      "id": "orion-006",
+      "target": "Orion",
+      "category": "scale",
+      "text": "The stars that make up Orion’s familiar pattern are at very different distances from Earth. They only look like a flat drawing because we see them projected onto the sky."
+    },
+    {
+      "id": "orion-007",
+      "target": "Orion",
+      "category": "kids",
+      "text": "The Orion Nebula can be glimpsed without a telescope from a dark location as a fuzzy patch in Orion’s sword. Through a 6-inch telescope, it becomes a much more interesting misty region surrounding young stars."
+    },
+    {
+      "id": "orion-008",
+      "target": "Orion",
+      "category": "science",
+      "text": "The Orion Nebula glows because ultraviolet light from hot young stars energises the surrounding gas. The gas then gives off its own light."
+    },
+    {
+      "id": "orion-009",
+      "target": "Orion",
+      "category": "mythology",
+      "text": "In Greek mythology, Orion was a mighty hunter placed among the stars. Different ancient versions tell different stories about how he came to be in the sky."
+    },
+    {
+      "id": "orion-010",
+      "target": "Orion",
+      "category": "scale",
+      "text": "The light we see from the Orion Nebula today began its journey about 1,500 years ago. It left the nebula long before the invention of the telescope."
+    },
+    {
+      "id": "pleiades-m45-001",
+      "target": "Pleiades (M45)",
+      "category": "science",
+      "text": "The Pleiades are an open star cluster: a family of stars that formed from the same large cloud of gas and dust. Their shared motion through space helps reveal that they belong together."
+    },
+    {
+      "id": "pleiades-m45-002",
+      "target": "Pleiades (M45)",
+      "category": "scale",
+      "text": "The Pleiades are about 445 light-years away. Their light has travelled for more than four centuries before reaching our eyes."
+    },
+    {
+      "id": "pleiades-m45-003",
+      "target": "Pleiades (M45)",
+      "category": "science",
+      "text": "The cluster contains more than a thousand known stars, although only a handful are bright enough to stand out easily to the unaided eye. A 6-inch telescope reveals many more of its members."
+    },
+    {
+      "id": "pleiades-m45-004",
+      "target": "Pleiades (M45)",
+      "category": "kids",
+      "text": "The Pleiades are often called the Seven Sisters, but people with sharp eyesight may see six or more stars without a telescope. The number people count can vary with eyesight and sky conditions."
+    },
+    {
+      "id": "pleiades-m45-005",
+      "target": "Pleiades (M45)",
+      "category": "science",
+      "text": "The brightest Pleiades stars look blue-white because they are hot, young stars. Blue-white stars have hotter surfaces than yellow or red stars like the Sun."
+    },
+    {
+      "id": "pleiades-m45-006",
+      "target": "Pleiades (M45)",
+      "category": "scale",
+      "text": "The Pleiades are roughly 100 million years old, which is young compared with the Sun’s age of about 4.6 billion years. Their stars are still in the early part of their lives."
+    },
+    {
+      "id": "pleiades-m45-007",
+      "target": "Pleiades (M45)",
+      "category": "science",
+      "text": "The faint blue haze sometimes photographed around the Pleiades is a reflection nebula. It is dust reflecting the light of the cluster’s stars, not a cloud of glowing gas."
+    },
+    {
+      "id": "pleiades-m45-008",
+      "target": "Pleiades (M45)",
+      "category": "science",
+      "text": "The Pleiades are moving together through the Milky Way, but the cluster will not remain a tight group forever. Over a long time, the gravity of the Galaxy and passing stars will gradually disperse it."
+    },
+    {
+      "id": "pleiades-m45-009",
+      "target": "Pleiades (M45)",
+      "category": "mythology",
+      "text": "In Greek mythology, the Pleiades were seven sisters, daughters of the titan Atlas and the sea-nymph Pleione. The star cluster’s traditional name comes from this story."
+    },
+    {
+      "id": "pleiades-m45-010",
+      "target": "Pleiades (M45)",
+      "category": "kids",
+      "text": "The Pleiades fit beautifully into a low-power eyepiece because the group covers a fairly wide patch of sky. A little magnification is often better than using the highest power your telescope can provide."
+    },
+    {
+      "id": "andromeda-galaxy-m31-001",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "scale",
+      "text": "The Andromeda Galaxy is about 2.5 million light-years from Earth. The light entering your telescope tonight began its journey long before modern humans built cities."
+    },
+    {
+      "id": "andromeda-galaxy-m31-002",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Andromeda is the nearest major galaxy to our Milky Way. It is a spiral galaxy, like our own, with a bright central region surrounded by a broad disk."
+    },
+    {
+      "id": "andromeda-galaxy-m31-003",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "kids",
+      "text": "From a dark location, Andromeda can be seen with the unaided eye as a faint, elongated patch of light. Through a 6-inch telescope, its brighter central region and extended glow are easier to appreciate."
+    },
+    {
+      "id": "andromeda-galaxy-m31-004",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Andromeda contains hundreds of billions of stars, and estimates of its total population can reach around a trillion. Even a large telescope cannot show all those stars individually from Earth."
+    },
+    {
+      "id": "andromeda-galaxy-m31-005",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Astronomer Edwin Hubble used variable stars in Andromeda in the 1920s to show that it lies far beyond the Milky Way. This helped establish that the universe contains many galaxies, not just our own."
+    },
+    {
+      "id": "andromeda-galaxy-m31-006",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "scale",
+      "text": "Andromeda appears very large on the sky: its full visible extent is several times wider than the apparent diameter of the full Moon. Much of that faint outer glow is difficult to see without a dark sky."
+    },
+    {
+      "id": "andromeda-galaxy-m31-007",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Andromeda has smaller companion galaxies, including the compact elliptical galaxy M32. Under suitable conditions, M32 can also be spotted as a small, faint glow near Andromeda."
+    },
+    {
+      "id": "andromeda-galaxy-m31-008",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Like the Milky Way, Andromeda is surrounded by a halo containing old stars, globular clusters and dark matter. Most of this halo is far too faint to see visually through a backyard telescope."
+    },
+    {
+      "id": "andromeda-galaxy-m31-009",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "science",
+      "text": "Andromeda and the Milky Way are both members of a small group of galaxies called the Local Group. Several dozen known galaxies are held together in this neighbourhood by gravity."
+    },
+    {
+      "id": "andromeda-galaxy-m31-010",
+      "target": "Andromeda Galaxy (M31)",
+      "category": "kids",
+      "text": "When you look at Andromeda, you are seeing an entire galaxy at once, not a single star or a cloud inside our own Galaxy. Its faint oval glow is the combined light of an enormous number of distant stars."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-001",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "Bode’s Galaxy, M81, is a spiral galaxy about 11.6 million light-years away in the constellation Ursa Major. Through a 6-inch telescope, its brighter central region is usually easier to see than its faint outer arms."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-002",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "The Cigar Galaxy, M82, is a neighbouring galaxy about 12 million light-years away. Its long, narrow shape gives it the nickname “Cigar.”"
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-003",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "M82 is a starburst galaxy, which means it is forming new stars unusually quickly. Its central region forms stars at a rate many times greater than the Milky Way’s overall rate."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-004",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "The gravity of M81 and other nearby galaxies has disturbed M82. These interactions helped squeeze gas in M82 and trigger its intense period of star formation."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-005",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "kids",
+      "text": "M81 and M82 can fit in the same low-power telescope view under the right conditions. Look for two faint smudges: one more rounded and one stretched into a thin streak."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-006",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "scale",
+      "text": "The light from M81 and M82 has travelled for roughly 12 million years to reach Earth. When that light began its journey, our human ancestors were very different from people today."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-007",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "M81 has a bright central bulge and sweeping spiral arms in photographs. In a 6-inch telescope, the core is the most reliable feature; the arms generally require very dark skies and careful observing, and may not be visible."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-008",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "M82’s active star formation drives powerful outflows of gas away from its central regions. These outflows are studied in detail using large telescopes and observations beyond visible light."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-009",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "science",
+      "text": "Bode’s Galaxy and the Cigar Galaxy were both discovered by astronomer Johann Elert Bode in 1774. They were later included in Charles Messier’s famous catalogue of deep-sky objects."
+    },
+    {
+      "id": "bodes-galaxy-and-cigar-galaxy-m81-m82-010",
+      "target": "Bode's Galaxy and Cigar Galaxy (M81/M82)",
+      "category": "scale",
+      "text": "Although M81 and M82 look close together in the eyepiece, each is an enormous galaxy containing billions of stars. Their apparent closeness is a view across millions of light-years, not a pair of nearby stars."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-001",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "science",
+      "text": "The Hercules Globular Cluster, M13, is a dense ball of stars about 25,000 light-years from Earth. It lies in the constellation Hercules and is one of the best-known globular clusters in the northern sky."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-002",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "scale",
+      "text": "M13 contains hundreds of thousands of stars packed into a region only about a hundred or so light-years across. That is a remarkable number of stars in a relatively small volume of space."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-003",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "science",
+      "text": "Globular clusters are ancient groups of stars held together by gravity. Many of the stars in M13 are much older than the Sun."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-004",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "kids",
+      "text": "In a 6-inch telescope, M13 can look like a round, fuzzy ball with a brighter centre. Under dark skies and with good focus, some of its outer stars can begin to look like tiny separate points."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-005",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "science",
+      "text": "The middle of M13 is crowded with stars, making individual stars harder to distinguish there. The cluster’s outer regions are less crowded and are easier to resolve with a small telescope."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-006",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "scale",
+      "text": "The light from M13 takes about 25,000 years to reach Earth. You are seeing the cluster as it was thousands of generations before the present day."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-007",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "science",
+      "text": "M13 orbits the centre of the Milky Way as part of the Galaxy’s extended halo. It does not sit among the young stars of the Milky Way’s thin disk."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-008",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "science",
+      "text": "Edmond Halley discovered M13 in 1714, decades before Charles Messier created his catalogue of fuzzy-looking sky objects. Messier later included it as number 13 in his list."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-009",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "kids",
+      "text": "M13 is not a single giant star. It is a whole swarm of stars whose combined light makes a fuzzy patch until a telescope has enough aperture and magnification to separate some of them."
+    },
+    {
+      "id": "hercules-globular-cluster-m13-010",
+      "target": "Hercules Globular Cluster (M13)",
+      "category": "scale",
+      "text": "The stars in M13 are so tightly packed near its centre that the night sky from a planet there would contain far more bright stars than our sky does. That is a thought experiment; no planet suitable for life is known there."
+    },
+    {
+      "id": "ring-nebula-m57-001",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The Ring Nebula, M57, is the glowing material expelled by a dying star. It is called a planetary nebula, although it has nothing to do with planets."
+    },
+    {
+      "id": "ring-nebula-m57-002",
+      "target": "Ring Nebula (M57)",
+      "category": "scale",
+      "text": "The Ring Nebula is about 2,000 light-years away in the constellation Lyra. Its light began travelling toward Earth around the time of ancient human civilisations."
+    },
+    {
+      "id": "ring-nebula-m57-003",
+      "target": "Ring Nebula (M57)",
+      "category": "kids",
+      "text": "Through a 6-inch telescope, the Ring Nebula can look like a tiny grey smoke ring or a small oval with a darker-looking middle. Its famous shape is much subtler to the eye than in long-exposure photographs."
+    },
+    {
+      "id": "ring-nebula-m57-004",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The star at the centre of M57 shed its outer layers into space near the end of its life. The exposed hot core now shines intensely and makes the surrounding gas glow."
+    },
+    {
+      "id": "ring-nebula-m57-005",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The central star of the Ring Nebula is a very hot stellar remnant, but it is faint and difficult to see visually. A 6-inch telescope should not be expected to reveal it."
+    },
+    {
+      "id": "ring-nebula-m57-006",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The ring shape is partly a matter of perspective: the nebula is a three-dimensional shell of gas, and we see it looking toward its denser outer regions. It is more complicated than a simple flat smoke ring."
+    },
+    {
+      "id": "ring-nebula-m57-007",
+      "target": "Ring Nebula (M57)",
+      "category": "scale",
+      "text": "The Ring Nebula is roughly a light-year across. That is thousands of times wider than the distance between Earth and the Sun."
+    },
+    {
+      "id": "ring-nebula-m57-008",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The gas in the Ring Nebula glows after being energised by ultraviolet light from the hot central remnant. Different gases emit different colours in photographs, though those colours are not usually obvious through a small visual telescope."
+    },
+    {
+      "id": "ring-nebula-m57-009",
+      "target": "Ring Nebula (M57)",
+      "category": "science",
+      "text": "The French astronomer Antoine Darquier de Pellepoix discovered the Ring Nebula in 1779. Charles Messier independently observed it the same year and listed it as M57."
+    },
+    {
+      "id": "ring-nebula-m57-010",
+      "target": "Ring Nebula (M57)",
+      "category": "kids",
+      "text": "M57 is found between the bright stars Beta and Gamma Lyrae. Using those stars as signposts makes it easier to locate the tiny nebula in a telescope."
+    },
+    {
+      "id": "dumbbell-nebula-m27-001",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "The Dumbbell Nebula, M27, is a planetary nebula formed when an aging star cast off its outer layers. The glowing gas is the star’s material spreading into space."
+    },
+    {
+      "id": "dumbbell-nebula-m27-002",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "scale",
+      "text": "M27 is about 1,200 light-years from Earth in the constellation Vulpecula. Its light has been travelling through space for roughly twelve centuries."
+    },
+    {
+      "id": "dumbbell-nebula-m27-003",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "kids",
+      "text": "The Dumbbell Nebula gets its name from its two brighter lobes, which can make it look like a tiny dumbbell through a telescope. A 6-inch scope can show this shape under reasonably dark skies."
+    },
+    {
+      "id": "dumbbell-nebula-m27-004",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "At the centre of M27 is the hot remnant of the star that created the nebula. This remnant is a white dwarf, an extremely dense object about the size of Earth."
+    },
+    {
+      "id": "dumbbell-nebula-m27-005",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "A planetary nebula is not a planet-forming cloud. Early telescopes made some of these objects look like small planetary disks, so astronomers kept the historical name."
+    },
+    {
+      "id": "dumbbell-nebula-m27-006",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "The Dumbbell Nebula was the first planetary nebula discovered. Charles Messier recorded it in 1764 while making his catalogue of objects that could be mistaken for comets."
+    },
+    {
+      "id": "dumbbell-nebula-m27-007",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "The Sun is not massive enough to explode as a supernova. In several billion years, it is expected to shed its outer layers and leave behind a white dwarf, although the resulting nebula will not necessarily look like M27."
+    },
+    {
+      "id": "dumbbell-nebula-m27-008",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "scale",
+      "text": "M27 spans several light-years across. Even though it looks small in an eyepiece, the glowing cloud is vastly larger than our entire Solar System."
+    },
+    {
+      "id": "dumbbell-nebula-m27-009",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "science",
+      "text": "The Dumbbell Nebula’s gas expands outward after being thrown off by its central star. Astronomers can study this expanding material to learn how stars return matter to space."
+    },
+    {
+      "id": "dumbbell-nebula-m27-010",
+      "target": "Dumbbell Nebula (M27)",
+      "category": "kids",
+      "text": "M27 is one of the brighter planetary nebulae for backyard observers. It is often a rewarding target even when galaxies are washed out by some light pollution, although a darker sky still helps."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-001",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "The Double Cluster consists of two open star clusters, NGC 869 and NGC 884, in the constellation Perseus. They sit close together in the sky and make a striking pair through binoculars or a telescope."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-002",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "scale",
+      "text": "The two clusters are roughly 7,500 light-years from Earth. Their light has crossed thousands of years of space before reaching your eyepiece."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-003",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "Both clusters are young by astronomical standards, about 12 million years old. The Sun is roughly 4.6 billion years old, so it is hundreds of times older."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-004",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "kids",
+      "text": "The Double Cluster is a wonderful low-power target because both groups of stars can fit into the same wide telescope view. Higher magnification can make it harder to appreciate the pair together."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-005",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "Many of the brightest stars in the Double Cluster are hot blue-white stars. These massive stars shine brightly but use their fuel much faster than stars like the Sun."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-006",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "An open cluster is a group of stars born from the same molecular cloud. Over time, gravitational nudges from other stars and clouds can pull an open cluster apart."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-007",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "The two clusters are separate groups, not one single cluster with a gap in the middle. They appear close together because they lie in nearly the same direction in the sky."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-008",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "scale",
+      "text": "The Double Cluster can be seen as a faint patch with the unaided eye under a dark sky. A telescope resolves that patch into many individual stars, transforming it into a glittering field."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-009",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "science",
+      "text": "The clusters are often identified by their catalogue numbers, NGC 869 and NGC 884. NGC stands for the New General Catalogue, a list of nebulae, galaxies and star clusters."
+    },
+    {
+      "id": "double-cluster-ngc-869-884-010",
+      "target": "Double Cluster (NGC 869/884)",
+      "category": "kids",
+      "text": "The Double Cluster lies between the constellations Perseus and Cassiopeia, in a rich part of the Milky Way. Sweeping slowly through that region can reveal many more faint stars around it."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-001",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "Albireo in the constellation Cygnus is famous for its contrasting colours: one star looks golden and the other blue. Their separation is wide enough that a small telescope can split them easily."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-002",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "Mizar and Alcor are a naked-eye pair in the handle of the Big Dipper. A telescope reveals that Mizar itself is also a close pair of stars."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-003",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "Epsilon Lyrae is nicknamed the Double Double because each of its two widely spaced stars is itself a close pair. A 6-inch telescope can split all four stars on a steady night with sufficiently high magnification."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-004",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "kids",
+      "text": "A double star can look like one point of light until a telescope separates it into two. The surprise is that the “single” star was actually two stars lined up close together in our view."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-005",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "Not every pair of stars that looks close together is physically connected. Some are true binary systems held together by gravity, while others only appear close because they lie in nearly the same direction."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-006",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "The colours of stars are related to their surface temperatures. Blue-looking stars are generally hotter than yellow stars, and red-looking stars are cooler."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-007",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "scale",
+      "text": "Epsilon Lyrae’s close pairs are separated by only a few arcseconds in the sky. An arcsecond is one-sixtieth of an arcminute, and one arcminute is one-sixtieth of a degree."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-008",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "When two stars in a true binary system orbit each other, careful observations of their motion can help astronomers estimate their masses. This is one of the most important ways to measure the masses of stars."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-009",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "kids",
+      "text": "The two stars in Albireo look different colours, but both are far too distant for a telescope to show them as little balls. Even at high magnification, stars remain point-like in ordinary backyard telescopes."
+    },
+    {
+      "id": "double-stars-albireo-mizar-alcor-epsilon-lyrae-010",
+      "target": "Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)",
+      "category": "science",
+      "text": "The ability to split a double star depends on the stars’ angular separation, their relative brightness and the steadiness of Earth’s atmosphere. More magnification helps only when the telescope and the air can support it."
+    },
+    {
+      "id": "general-001",
+      "target": "General",
+      "category": "science",
+      "text": "A light-year is a unit of distance, not time. It is the distance light travels in one year: about 9.46 trillion kilometres."
+    },
+    {
+      "id": "general-002",
+      "target": "General",
+      "category": "scale",
+      "text": "Sunlight takes about 8 minutes and 20 seconds to reach Earth. When you look at the Sun, you see it as it was a little more than eight minutes ago."
+    },
+    {
+      "id": "general-003",
+      "target": "General",
+      "category": "science",
+      "text": "The stars appear to move across the night because Earth rotates. They seem to rise in the east and set in the west, just as the Sun does during the day."
+    },
+    {
+      "id": "general-004",
+      "target": "General",
+      "category": "science",
+      "text": "Earth’s seasons are caused mainly by the tilt of its axis, not by changes in its distance from the Sun. Each hemisphere has summer when it is tilted more directly toward the Sun."
+    },
+    {
+      "id": "general-005",
+      "target": "General",
+      "category": "science",
+      "text": "The Milky Way is our home galaxy. From a dark location, its cloudy band is the combined light of countless distant stars in the disk of our galaxy."
+    },
+    {
+      "id": "general-006",
+      "target": "General",
+      "category": "science",
+      "text": "The Sun is a star, just like the points of light seen at night. It looks much larger and brighter because it is vastly closer to Earth than any other star."
+    },
+    {
+      "id": "general-007",
+      "target": "General",
+      "category": "scale",
+      "text": "The nearest star system beyond the Sun is Alpha Centauri, a little over four light-years away. Its light takes more than four years to reach Earth."
+    },
+    {
+      "id": "general-008",
+      "target": "General",
+      "category": "science",
+      "text": "Stars have different colours because their surfaces have different temperatures. Blue and white stars are hotter than yellow stars, while red stars are cooler."
+    },
+    {
+      "id": "general-009",
+      "target": "General",
+      "category": "kids",
+      "text": "Stars twinkle because their light is bent and disturbed by moving layers of air in Earth’s atmosphere. Planets usually twinkle less because they appear as tiny disks rather than perfect points."
+    },
+    {
+      "id": "general-010",
+      "target": "General",
+      "category": "science",
+      "text": "Astronomers divide the sky into 88 officially recognised constellations. A constellation is an area of the sky, not just the lines people imagine joining its brightest stars."
+    },
+    {
+      "id": "general-011",
+      "target": "General",
+      "category": "mythology",
+      "text": "Many cultures have their own stories about patterns in the stars. The same group of stars can represent different heroes, animals or objects in different traditions."
+    },
+    {
+      "id": "general-012",
+      "target": "General",
+      "category": "science",
+      "text": "Polaris, the North Star, appears close to the point in the sky that Earth’s north axis aims toward. That makes it useful for finding approximate north, although it is not exactly at the celestial pole."
+    },
+    {
+      "id": "general-013",
+      "target": "General",
+      "category": "kids",
+      "text": "The North Star is not the brightest star in the sky. It is useful because its position changes very little during the night while many other stars appear to circle around it."
+    },
+    {
+      "id": "general-014",
+      "target": "General",
+      "category": "science",
+      "text": "A telescope’s aperture is the diameter of its main lens or mirror. A larger aperture gathers more light and can reveal fainter objects, as well as show finer detail when the atmosphere allows it."
+    },
+    {
+      "id": "general-015",
+      "target": "General",
+      "category": "scale",
+      "text": "A 150-millimetre telescope mirror has roughly 450 times the light-gathering area of a dark-adapted 7-millimetre human pupil. That extra light is why a 6-inch telescope can reveal faint clusters and nebulae."
+    },
+    {
+      "id": "general-016",
+      "target": "General",
+      "category": "science",
+      "text": "Magnification is calculated by dividing a telescope’s focal length by the eyepiece’s focal length. For example, a 1,200-millimetre telescope used with a 10-millimetre eyepiece gives 120 times magnification."
+    },
+    {
+      "id": "general-017",
+      "target": "General",
+      "category": "kids",
+      "text": "More magnification does not always make a better view. Very high power makes an image dimmer and shakier, and the atmosphere may blur the detail you hoped to see."
+    },
+    {
+      "id": "general-018",
+      "target": "General",
+      "category": "science",
+      "text": "Astronomers use the word “seeing” for how steady the atmosphere is. Good seeing makes planets and close double stars look sharper, while poor seeing makes them shimmer and blur."
+    },
+    {
+      "id": "general-019",
+      "target": "General",
+      "category": "science",
+      "text": "Transparency describes how clear the sky is for looking through it. Haze, smoke, moisture and thin clouds reduce transparency and make faint galaxies and nebulae harder to see."
+    },
+    {
+      "id": "general-020",
+      "target": "General",
+      "category": "kids",
+      "text": "Your eyes need time to adapt to darkness. After about 20 to 30 minutes away from bright lights, you can usually see fainter stars and deep-sky objects more easily."
+    },
+    {
+      "id": "general-021",
+      "target": "General",
+      "category": "science",
+      "text": "Red light is less disruptive to night vision than bright white or blue-white light. Stargazers often use a dim red flashlight to read a chart without losing as much dark adaptation."
+    },
+    {
+      "id": "general-022",
+      "target": "General",
+      "category": "science",
+      "text": "A Dobsonian telescope is a type of reflecting telescope on a simple mount that moves up and down and side to side. Its design makes a large mirror relatively affordable and easy to point by hand."
+    },
+    {
+      "id": "general-023",
+      "target": "General",
+      "category": "scale",
+      "text": "The Moon looks about half a degree wide in our sky, roughly the width of a small fingernail held at arm’s length. Its apparent size changes slightly as its distance from Earth changes."
+    },
+    {
+      "id": "general-024",
+      "target": "General",
+      "category": "science",
+      "text": "A meteor is the streak of light made when a small piece of space debris heats the air as it enters Earth’s atmosphere. If a piece survives the journey and reaches the ground, it is called a meteorite."
+    },
+    {
+      "id": "general-025",
+      "target": "General",
+      "category": "science",
+      "text": "Many meteor showers happen when Earth passes through trails of dust left behind by comets. The grains burn up in our atmosphere, making brief streaks of light that appear to come from one part of the sky."
+    }
+  ]
+}

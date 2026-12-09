@@ -24,6 +24,7 @@ import {
 import { formatClockInZone, formatTimeInZone } from './time-zone.js';
 import { setUpObjectView } from './object-view.js';
 import { setUpPointingView } from './pointing-view.js';
+import { setUpFacts } from './facts-ui.js';
 
 const TICK_MS = 30_000;
 const NO_ZONE_TEXT = 'time unknown: set the observing time zone in Settings';
@@ -172,6 +173,7 @@ export function setUpObserving() {
     fmt,
     errorText,
     hasLocation: () => getLocation().location !== null,
+    timeZone: () => getLocation().timeZone,
     observer: () => observer,
     snapshot: () => snapshot,
     snapshotError: () => snapshotError,
@@ -194,6 +196,7 @@ export function setUpObserving() {
     goBack: (fallback) => goBack(fallback),
   };
 
+  context.facts = setUpFacts(context);
   const objectView = setUpObjectView(context);
   const pointingView = setUpPointingView(context);
 
@@ -419,6 +422,7 @@ export function setUpObserving() {
     renderTime();
     renderList();
     renderReference();
+    context.facts.renderHome();
     if (route.name === 'object') objectView.render(route.param);
     if (route.name === 'pointing') pointingView.render();
   }
@@ -468,6 +472,10 @@ export function setUpObserving() {
       }
       render();
     },
+    /** The result of loadFacts, for “Tell the Kids”. */
+    setFacts(result) {
+      context.facts.setData(result);
+    },
     /** True for an id the object view can show: a body or a loaded catalog object. */
     knownObjectId(id) {
       return context.objectInfo(id) !== null;
@@ -482,6 +490,7 @@ export function setUpObserving() {
       if (observerChanged) {
         rebuildObserver();
         references.clear('location-changed');
+        context.facts.locationChanged();
       }
       render();
     },

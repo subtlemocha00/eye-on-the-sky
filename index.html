@@ -189,6 +189,14 @@
           </div>
         </section>
 
+        <section class="card stack" id="kids-card" aria-labelledby="kids-title">
+          <h2 id="kids-title">Tell the Kids</h2>
+          <p class="hint" id="kids-intro">A short fact to read aloud about the highest thing in your sky.</p>
+          <div class="kids-fact" id="kids-fact" aria-live="polite"></div>
+          <p class="hint" id="kids-status" role="status">Loading facts…</p>
+          <button type="button" class="button button-primary" id="kids-button" hidden>Show a fact</button>
+        </section>
+
         <section class="card" id="reference-card" aria-labelledby="reference-title" hidden>
           <h2 id="reference-title">Telescope pointing</h2>
           <p class="card-text" id="reference-summary"></p>
@@ -436,6 +444,14 @@
             <div class="facts-prose"><dt>Light pollution</dt><dd id="object-visibility"></dd></div>
             <div class="facts-prose"><dt id="object-moon-label">Moonlight</dt><dd id="object-moon"></dd></div>
           </dl>
+        </section>
+
+        <section class="card stack" id="object-kids-card" aria-labelledby="object-kids-title" hidden>
+          <h2 id="object-kids-title">Tell the Kids</h2>
+          <p class="hint" id="object-kids-intro"></p>
+          <div class="kids-fact" id="object-kids-fact" aria-live="polite"></div>
+          <p class="hint" id="object-kids-status" role="status">Loading facts…</p>
+          <button type="button" class="button button-primary" id="object-kids-button" hidden>Show a fact</button>
         </section>
 
         <section class="card stack" id="object-pointing" aria-labelledby="object-pointing-title">

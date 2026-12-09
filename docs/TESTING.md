@@ -168,6 +168,9 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `moon-interference.test.mjs` | P5: separation values, symmetry, RA wraparound, stability near 0° and 180°, the strict 60% and 30° boundaries, altitude conditions, no warning for the Moon, and the stable deprioritising. |
 | `catalog-sky.test.mjs` | P5: catalog entries in the snapshot, Moon interference on real positions, deprioritising, the Bortle filter on real entries, Alignment Targets, and catalog-star references with rebasing. |
 | `stellarium-fixed.test.mjs` | P5: 18 catalog positions against independent Stellarium values in `stellarium-fixed-reference.json`, with each axis within 0.5°. |
+| `facts.test.mjs` | P6: the versioned facts file, 165 records, unique permanent ids in the approved scheme, exact target and category counts, the content hash against the P5 source, strict non-coercing validation, duplicate ids, the old plain-array shape rejected, loading failures, and the service-worker precache list. |
+| `fact-selection.test.mjs` | P6: subjects, the exact → constellation → General chain for every body and catalog object, unknown targets and empty pools, the Sun on every path, the dashboard's highest-object rule on a real sky, no repeats and per-pool exhaustion with a seeded random source, and the display text. |
+| `fact-history.test.mjs` | P6: the `eots.seenfacts.v1` record, session scoping through `sessionStorage`, reload in the same session, corrupt and tampered records, unavailable storage, and no writes to other keys. |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -445,3 +448,85 @@ These run in Chrome 158 against a real static server, with the Open-Meteo stand-
 - With a bright Moon, check that nearby deep-sky objects show the badge.
 - Airplane-mode relaunch shows the catalog.
 
+
+## 12. P6 tests: facts and “Tell the Kids”
+
+### P6 unit tests (Node)
+
+The files are listed in §8. Randomness comes from a seeded generator (mulberry32), so every sequence is repeatable. Key points:
+
+- **The facts file** (`facts.test.mjs`).
+  - It is `{ "version": 1, "facts": [...] }` with exactly 165 records, each with exactly `id`, `target`, `category`, and `text`.
+  - Ids are unique and follow the approved scheme (target slug plus a three-digit sequence in file order).
+  - Exact counts per target (15 targets) and per category, and no Sun target.
+  - Integrity: without the ids and serialised as the P5 file was, the content hashes to the P5 file's SHA-256.
+  - Validation keeps every bundled fact, returns frozen copies, and never changes its input.
+  - Each kind of malformed record is rejected with its reason and never coerced. Dropped records are warned about by index, id, and reason, never their text.
+  - Every copy of a duplicated id is dropped, the same way every time. The old plain-array shape, a wrong version, and a missing list are rejected as a whole.
+  - `loadFacts` asks only for `./facts.json`. Network failure, a missing file, HTTP errors, invalid JSON, a wrong schema, and a timeout all resolve with a reason.
+  - `sw.js` uses `eots-shell-v7` and precaches `facts.json` and every module in `js/`.
+- **Selection** (`fact-selection.test.mjs`).
+  - All 8 bodies and 43 catalog objects resolve against an independently written table: 16 exact, 3 constellation (Rigel, Betelgeuse, M42 to Orion), and 32 General.
+  - The exact target wins over the constellation. Unknown targets, missing pools, and empty pools fall through the chain. With no pool at all the result is an explicit “no facts”, never an empty fact.
+  - The Sun is rejected as an entry, as an exact label, and as a constellation label, in any case or spacing. A Sun fact in the data is dropped. The dashboard skips a Sun entry even when it is highest.
+  - Dashboard rule on a real sky (Greenwich, 2026-12-22 21:00Z): the chosen entry equals the independently computed highest object above the horizon (the Perseus guide star). Its fact comes from General, and the same snapshot always gives the same subject.
+  - Ties go to list order. The Bortle filter can hide the highest object. Nothing up gives no subject and a General fact.
+  - No repeats: for four seeds and every pool, three full rounds each show every fact exactly once, and no fact is ever shown twice in a row. The 25-fact General pool gives 25 consecutive distinct facts.
+  - Exhausting Jupiter resets only Jupiter; the Saturn and General histories are unchanged.
+  - “Another one” uses the same chain and history; Rigel and Betelgeuse share the Orion history.
+  - A one-fact pool repeats only after it is used up.
+  - Stale, duplicated, or foreign history ids are ignored. The same seed gives the same sequence.
+  - `randomIndex` handles 0, values just below 1, 1, NaN, and negatives.
+  - The source and subject lines, including “the Moon”.
+- **History** (`fact-history.test.mjs`).
+  - Nothing is read or written until the first fact.
+  - The record's shape. A reload in the same session keeps the history; a new session ignores and then replaces the old record.
+  - Corrupt, wrong-version, and session-less records are ignored without throwing. Invalid pools are skipped individually, and a stored `__proto__` key stays an ordinary key.
+  - With storage unavailable or failing, the history lasts for the page. Without `sessionStorage`, each page load is its own session, and a malformed stored session id is replaced.
+  - Only `eots.seenfacts.v1` (and the session id in `sessionStorage`) is written.
+  - With the real Saturn pool, no repeat across a reload.
+- **Harness update.** `weather.test.mjs` lists the modules allowed to call `fetch`. `facts.js` was added with the same checks as `catalog.js`: a relative `./facts.json` URL and no `http(s):` address. The P6 modules were added to the list of files that must not load weather.
+
+### P6 browser checks (Chrome, static server)
+
+These run in Chrome 159 against a real static server. Open-Meteo is answered by the stand-in, and the clock is fixed at Greenwich, 22 December 2026, 9 PM London time.
+
+- **Online (47 checks).**
+  - The v7 cache holds `facts.json` and the four new modules. The cached `facts.json` is byte-for-byte the repository file. Facts are requested once, from `./facts.json`.
+  - Dashboard:
+    - The card shows **Show a fact**. A tap names the subject (“Highest in your sky at 9:00 PM: Perseus.”) and shows an approved General fact with its category and source line.
+    - The route, slider, view, and reference are unchanged.
+    - 25 taps show all 25 General facts without a repeat. The 26th starts the pool again, not with the fact just shown.
+  - Session: the history is stored with the `sessionStorage` session id. A reload keeps it; a new session starts fresh.
+  - At a planned time (+3 h), the named subject is one of the objects up then.
+  - Keyboard and accessibility:
+    - Enter and Space each give another fact. Focus stays on the button, with a visible ring.
+    - The button is in the Tab order and named “Another one”. The fact area is a polite live region.
+  - Details:
+    - Jupiter, the Moon, M42, Vega, Mercury, M81, Orion, M45, M13, and Albireo each show an approved fact from the expected pool, with the expected source line.
+    - Jupiter's 10 facts appear without a repeat, then only Jupiter's pool starts again.
+    - Scrubbing keeps the fact. Pointing, “use as my reference”, and About it remain. Opening another object clears the fact.
+  - The Sun: `#object/sun` shows home, and no subject or source line names the Sun. Approved texts may mention it in comparisons; 18 do.
+  - Layout at 390 × 844 and 768 × 1024 with a fact shown, on home (groups open) and on details: no overflow, clipping, overlap, or covered controls, and 48 px targets. Both themes use only palette colours.
+  - Without a location, the dashboard explains and gives a General fact.
+  - Network audit and zero console errors.
+- **Failures (21 checks).** `facts.json` is answered by the test, with the service worker bypassed.
+  - HTTP 404, a network failure, invalid JSON, the old plain-array shape, and an empty list each show a visible, recoverable message, with no button and no blank fact. The sky list, groups, details, and pointing keep working, with no exceptions.
+  - Malformed and duplicated records are dropped with warnings giving index, id, and reason, never the text; the valid fact is used.
+  - With no pool in the chain, the card says there is no fact to show. Corrupt saved history is replaced.
+- **Offline (9 checks).** With the server stopped and DNS blocked, `facts.json` comes from the service worker. Dashboard facts, details facts (with the Orion fallback), and “Another one” work, as do layouts and themes, with zero errors.
+- **Upgrade (7 checks).** A P5 build (v6) with night mode, a Bortle class, and an unknown setting upgrades to v7. The v6 cache is deleted and every P6 file is cached. Settings and location are kept, and night mode is applied. Tell the Kids works at once, with zero errors.
+- **P0–P5 regressions (523 checks, all passing).** The earlier harnesses are re-run as P6 copies with these changes:
+  - service-worker cache v7, and the P6 files added to their shell lists;
+  - in the P1–P4 harnesses, page text reads Chrome 159's “GMT+0” as “GMT”.
+
+  Chrome 159 formats Europe/London's winter short zone name as “GMT+0”, where Chrome 158 (used for P5) formatted it as “GMT”. Run with Chrome 159, the unchanged P5 harness fails the same P4 time-label checks on the unchanged P5 build. The app's formatting code is unchanged. Only a whole “GMT+0” token is mapped, so offsets such as “GMT+11” are still checked.
+
+  Before facts are first requested, P6 writes nothing to `localStorage` or `sessionStorage`. The P3 check that `sessionStorage` holds only the test clock therefore still passes.
+
+### P6 manual checks on the phone
+
+- After the deployed update, check that the app is on the new version (v7), and that Tell the Kids appears on home and in details.
+- Tap through several facts on an object and on the dashboard, and check that none repeats until the pool is used up.
+- Read facts aloud in the red theme in the dark.
+- Use airplane mode after one online load, and check that facts still appear.

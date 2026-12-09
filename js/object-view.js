@@ -313,6 +313,7 @@ export function setUpObjectView(ctx) {
       el.copyStatus.textContent = '';
       el.rebaseStatus.textContent = '';
       copyText = null;
+      ctx.facts.resetObject();
     },
     /** Renders the object with this stable id (a body or catalog id). */
     render(id) {
@@ -325,6 +326,7 @@ export function setUpObjectView(ctx) {
       if (!ctx.hasLocation() || entry === null) {
         const noLocation = !ctx.hasLocation();
         showSections(false);
+        ctx.facts.renderObject(null);
         el.type.hidden = true;
         el.summary.textContent = '';
         el.missing.hidden = false;
@@ -361,6 +363,7 @@ export function setUpObjectView(ctx) {
       el.best.textContent = bestText(entry.best, fmt);
       el.eventsNote.textContent = eventsNote(entry);
       renderAbout(entry, when);
+      ctx.facts.renderObject(entry);
 
       renderPointing(entry);
       renderRebase(entry);

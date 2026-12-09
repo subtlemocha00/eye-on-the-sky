@@ -1346,6 +1346,34 @@ h1 {
   padding-top: 0;
 }
 
+/* Tell the Kids: a fact in large, comfortable type for reading aloud. The fact area stays in
+   the page while empty (zero height) so screen readers announce each new fact. */
+
+.kids-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stack > .kids-fact:empty {
+  margin-top: 0;
+}
+
+.kids-subject {
+  font-weight: 650;
+}
+
+.kids-fact > .kids-category {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+.kids-text {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
 .attribution {
   color: var(--text-muted);
   font-size: 0.875rem;

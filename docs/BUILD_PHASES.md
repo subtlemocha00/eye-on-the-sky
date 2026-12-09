@@ -155,16 +155,16 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] The fact file contains the complete user-approved dataset, not the old seven-target/approximately-50-fact draft.
-- [ ] Every fact has a unique stable ID, a valid target, a valid category, and non-empty text.
-- [ ] Every eligible object resolves a fact through exact target → constellation → General fallback.
-- [ ] Unknown targets and empty pools never display a blank result.
-- [ ] At least 20 consecutive selections from each sufficiently large pool produce no repeats before exhaustion.
-- [ ] Exhaustion resets only the exhausted target pool.
-- [ ] Malformed facts are dropped with a warning and do not crash the app.
-- [ ] Sun cannot receive a fact.
-- [ ] Approved fact wording is unchanged.
-- [ ] Zero console errors.
+- [x] The fact file contains the complete user-approved dataset, not the old seven-target/approximately-50-fact draft.
+- [x] Every fact has a unique stable ID, a valid target, a valid category, and non-empty text.
+- [x] Every eligible object resolves a fact through exact target → constellation → General fallback.
+- [x] Unknown targets and empty pools never display a blank result.
+- [x] At least 20 consecutive selections from each sufficiently large pool produce no repeats before exhaustion.
+- [x] Exhaustion resets only the exhausted target pool.
+- [x] Malformed facts are dropped with a warning and do not crash the app.
+- [x] Sun cannot receive a fact.
+- [x] Approved fact wording is unchanged.
+- [x] Zero console errors.
 
 ## P7 — Polish, offline hardening, and field testing
 

@@ -50,6 +50,8 @@ The dashboard is the starting point and should remain visually quiet. It should 
 
 Do not place every technical statistic on the dashboard. A user should not need to understand magnitude, right ascension, declination, or culmination to begin using the app.
 
+As built in P6, a **Tell the Kids** card follows the sky list (§4.12). It is shown with or without a saved location.
+
 ### 4.2 Location and Settings
 
 - The saved observing location is the default. Do not ask for GPS permission or reacquire location on every load.
@@ -112,6 +114,8 @@ As built in P5:
   - **Light pollution**: what the Bortle filter says. This is one of: off; choose a class; should be visible by eye or in a 6-inch telescope, as an estimate; probably too faint, with both limits; or **visibility unassessed** when there is no single reliable magnitude.
   - **Moonlight**: the Moon's illumination as a percentage, and whether it may wash this object out, with the separation. For the Moon itself the label is **Moon phase** and it shows only the percentage.
 - An object with no reliable magnitude shows “No single reliable magnitude, so its visibility isn’t assessed” for its brightness.
+
+As built in P6, a **Tell the Kids** card follows **About it** for every object the details view can show (§4.12).
 
 ### 4.5 Pointing references and instructions
 
@@ -317,6 +321,19 @@ As built (P5):
 - Track seen fact IDs per target for the current session; do not repeat until that target's pool is exhausted, then reset that target's pool.
 - Malformed fact entries are dropped with a `console.warn`; malformed data must not crash the app.
 - The fact display should use large, comfortable type and a clear “Another one” action.
+
+As built (P6; data rules in `DATA_SCHEMAS.md` §2 and §5.4):
+
+- **Object details.** The **Tell the Kids** card says “A short fact about ‹name› to read aloud.” and offers **Show a fact**. A tap shows:
+  - the fact's category, in plain words: Science, Myths and legends, Size and distance, or Just for kids;
+  - the approved fact text, exactly as written, in large type;
+  - a line saying where it came from: “A fact about Jupiter.”, “There’s no fact about Rigel yet, so here’s one about Orion, the constellation it’s in.”, or “There’s no fact about Vega yet, so here’s a general space fact.”
+
+  The button then reads **Another one** and gives the next fact from the same chain. A fact stays shown while the time is scrubbed or the view refreshes, and is cleared when another object is opened. Fact ids are never shown.
+- **Dashboard.** The home **Tell the Kids** card works the same way. Each tap picks its subject at that moment: the highest object above the horizon at the selected time, excluding the Sun and anything the light-pollution filter hides. It names the subject first, for example “Highest in your sky at 9:00 PM: Perseus.”, or “…at 12:00 AM, the planned time: Jupiter.” With nothing up it says so, and without a location it asks for one; either way the fact is a General one, labelled “A general space fact.” Showing a fact never changes the route, the selected time, the sky list, or the pointing reference. A new location clears the dashboard fact.
+- **States.** While the facts load, the card says “Loading facts…” and has no button. If they cannot be loaded, the card explains why and to reload with a connection; the rest of the app keeps working. An empty fact set says there are no facts. If no pool in the chain has a fact, the card says there is no fact to show; it is never blank.
+- **Accessibility.** The fact area is a polite live region, so each new fact is read out. The button keeps keyboard focus, shows the focus ring, and is at least 48 × 48. Both themes use only palette colours.
+- The Sun has no details route, never becomes the dashboard subject, and is rejected by every selection path.
 
 ### 4.13 Wake lock
 

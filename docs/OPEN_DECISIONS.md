@@ -4,15 +4,7 @@ Keep this file current. Do not silently invent values for an unresolved product 
 
 ## Required before the affected phase
 
-### 1. Approved facts source file — source is already in the repository
-
-The owner confirms that `facts.json` already exists in the project root and is currently uncommitted. Treat that file as the authoritative, approved fact source. It is intentionally not duplicated in this documentation package.
-
-Before P6, Claude must inspect the actual `facts.json`, report its exact fact count, unique target labels, category counts, duplicate IDs, and schema compatibility. Preserve every approved fact's wording, target, and category. Do not regenerate, rephrase, reduce, expand, or overwrite the dataset. If its actual structure differs from `DATA_SCHEMAS.md`, stop and report the differences for approval before changing either the file or schema. Never fall back to the original handoff's seven-target/approximately-50-fact draft.
-
-P5 observation for P6 (read-only inspection, file unchanged): `facts.json` is currently a bare JSON array of 165 facts, not the versioned root object that `DATA_SCHEMAS.md` §2 describes. P5 only checks that each catalog `factTarget` is one of its existing target labels. The structural difference is left for the P6 report and approval.
-
-Item 2 (numeric weather verdict thresholds) was confirmed by the owner for P4 and is now listed under Confirmed decisions.
+No items are currently open. Item 1 (the facts source file) was resolved by the owner for P6, and item 2 (the numeric weather verdict thresholds) for P4; both are listed under Confirmed decisions.
 
 ## Confirmed decisions
 
@@ -20,6 +12,7 @@ Item 2 (numeric weather verdict thresholds) was confirmed by the owner for P4 an
 
 - Larger approved facts database replaces the handoff's original approximately-50-fact/seven-target assumption.
 - `facts.json` uses a versioned root object, unique IDs, exact target labels from the approved dataset, category, and text.
+- Facts source migration (confirmed by the owner for P6, Option A). The approved `facts.json`, committed to the repository since `ee233b7`, was a plain array of 165 `{ target, category, text }` records with no ids. The owner approved a one-time migration: wrap it as `{ "version": 1, "facts": [...] }` and give each record a permanent id, the target's slug plus a three-digit sequence number within that target in file order (for example `moon-001`, `pleiades-m45-001`, `general-001`). Every `target`, `category`, and `text` value and the record order are preserved exactly; nothing is added, removed, rewritten, or reclassified, and there are still 165 facts. Ids are stored in the file, not generated at runtime. Details and the integrity check: `DATA_SCHEMAS.md` §2.
 - Include the proposed deep-sky-object catalog in V1.
 - Support two user-selected reference modes: independently established True North (absolute AZ/ALT) or a recommended celestial object that the user physically centers and confirms (relative delta-AZ/delta-ALT).
 - Support object-to-object hopping by letting the user make a reached target the next reference. The app never detects or tracks the telescope.

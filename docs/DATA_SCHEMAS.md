@@ -9,7 +9,7 @@
 
 ## 2. `facts.json`
 
-The larger fact database already present as `facts.json` in the project root is authoritative for V1. The original handoff's approximately-50-fact / seven-target list is obsolete and must not be reintroduced. The file is currently uncommitted; inspect it in place and preserve it. It is not included in the separate documentation package.
+The larger fact database in `facts.json` at the project root is authoritative for V1. The original handoff's approximately-50-fact / seven-target list is obsolete and must not be reintroduced. The file is committed to the repository (since commit `ee233b7`). It is not included in the separate documentation package.
 
 Use this versioned structure:
 
@@ -55,6 +55,41 @@ The exact target labels and fact count must be read from the supplied approved d
 - Once a pool is exhausted, reset only that pool and continue.
 - The requirement is session-scoped. Use a session identifier or `sessionStorage` in combination with the persisted namespaced state so IDs from a previous observing session do not suppress facts indefinitely.
 - “Another one” must follow the same selection and no-repeat logic.
+
+### As built (P6)
+
+**Migration.** Until P6 the approved file was a plain array of 165 `{ target, category, text }` records with no ids. The owner approved a one-time migration (Option A, `OPEN_DECISIONS.md`):
+
+- The array was wrapped as `{ "version": 1, "facts": [...] }`.
+- Each record received a permanent `id`: the target's slug, a hyphen, and a three-digit sequence number within that target, in file order. The slug is the target in lower case, with apostrophes removed, every other run of non-alphanumeric characters replaced by one hyphen, and no leading or trailing hyphen. Examples: `moon-001`, `pleiades-m45-001`, `bodes-galaxy-and-cigar-galaxy-m81-m82-001`, `general-025`.
+- Every `target`, `category`, and `text` value and the record order are unchanged. Serialised in the original format without the ids, the content hashes to the P5 file's SHA-256 (`9e26bc0d4ee0f6a91b28de1327970e9abcdb638e934265507c4866a15d2f8d45`); `tests/facts.test.mjs` checks this.
+- Ids are stored in the file, never generated at runtime. A new fact gets the next unused number for its target; an id is never reused or renumbered.
+
+**Contents.** 165 facts in 15 targets: Moon, Jupiter, Saturn, Mars, Venus, Orion, `Pleiades (M45)`, `Andromeda Galaxy (M31)`, `Bode's Galaxy and Cigar Galaxy (M81/M82)`, `Hercules Globular Cluster (M13)`, `Ring Nebula (M57)`, `Dumbbell Nebula (M27)`, `Double Cluster (NGC 869/884)`, and `Double Stars (Albireo, Mizar/Alcor, Epsilon Lyrae)` have 10 each; `General` has 25. Categories: science 99, scale 32, kids 27, mythology 7. There is no Sun target.
+
+**Validation** (`js/facts.js`, pure and non-mutating; each valid fact becomes a frozen copy):
+
+- Top level: a plain object with `version` exactly `1` and a `facts` array. Anything else (including the old plain array) fails as a whole and shows a recoverable message; the rest of the app keeps working.
+- `id`: lower-case letters, digits, and single hyphens, at most 80 characters.
+- `target`: a non-blank string of at most 100 characters with no leading or trailing spaces. A target whose comparison key is `sun` is rejected: the Sun never receives a fact.
+- `category`: exactly one of `science`, `mythology`, `scale`, `kids`.
+- `text`: a non-blank string of at most 600 characters with no leading or trailing spaces.
+- Values are never coerced. An invalid record is dropped and reported with `console.warn` by index, id, and reason, never its text. When an `id` appears more than once, every copy is dropped. Other fields are ignored.
+- Facts load in the background from `./facts.json`, and from the offline cache after the first visit. Network, HTTP, JSON, schema, and 10-second timeout failures resolve with a reason and never throw.
+
+**Matching.** Targets are matched by a comparison key: Unicode NFC, trimmed, runs of spaces collapsed to one, lower case. The key is used only for matching; labels are shown exactly as written. Labels that differ only in case or spacing share one pool, labelled by the first one in the file.
+
+**Subjects and the fallback chain** (`js/fact-selection.js`):
+
+- Exact target: for the Moon and planets, the body's name; for a catalog object, its `factTarget`, otherwise its `name`.
+- Constellation: the catalog object's `constellation`. The Moon and planets have none.
+- Then `General`. A pool that is missing or empty is skipped. If no pool in the chain has a fact, the display says there is no fact to show; it is never blank.
+- No catalog mapping was changed in P6. With the approved data, 16 objects resolve to their exact target, 3 to their constellation (Rigel, Betelgeuse, and the Orion Nebula, to Orion), and the other 32 to `General`.
+- The Sun is rejected as a subject and as a label at every level, so no request can produce a Sun fact. Approved fact texts may still mention the Sun in comparisons.
+
+**Dashboard subject.** The highest entry in the sky snapshot at the selected instant that is above the horizon (altitude > 0), is not the Sun, and is not hidden by the light-pollution filter. Ties go to the earlier list order, then the id. With no such entry (or no location), the fact comes from `General` directly. The subject is chosen by this fixed rule; only the fact within the pool is random.
+
+**No repeats.** Within a pool, a fact is chosen uniformly at random from those not yet shown. When every fact in the pool has been shown, only that pool's history starts again, and the fact shown last is not chosen first (unless it is the only one). A one-fact pool therefore repeats only after it is used up. History ids that are not in the pool are ignored. The random source is injected, so tests use a seeded generator. The history is stored per pool under `eots.seenfacts.v1` (§5.4).
 
 ## 3. `catalog.json`
 
@@ -253,7 +288,7 @@ Time-zone rules (owner decision; see `OPEN_DECISIONS.md`):
 - The P0 record shape (`{"nightMode": true}`) is already valid under this schema; no migration is needed.
 - `js/theme-boot.js` reads `nightMode` before first paint using the same rule (a plain object with `nightMode === true`); an automated test keeps the two readers consistent.
 | `eots.weather.v1` | Last-good Open-Meteo response, fetch timestamp, and response time-zone metadata. |
-| `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. |
+| `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. See §5.4. |
 
 ### 5.3 Weather record (`eots.weather.v1`)
 
@@ -291,6 +326,25 @@ Rules:
 - The record is used only when `request` matches the saved location's latitude, longitude, and known elevation exactly. A forecast for another place is never shown.
 - The response's `timezone` is weather metadata only. It is never copied into `eots.location.v1`; it is used for weather times only when no observing zone is set, and labelled as the forecast service's zone.
 - Saved data is always labelled with its download time and age. It is never called current or live.
+
+### 5.4 Seen facts (`eots.seenfacts.v1`)
+
+Written by `js/fact-history.js`, which writes only this key.
+
+```json
+{ "version": 1, "session": "0b6f1c9e-3d1a-4c55-9a43-8d1e2f7a6b10", "pools": { "jupiter": ["jupiter-007", "jupiter-003"], "general": ["general-012"] } }
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `version` | integer | `1`. Any other value is not used. |
+| `session` | string | The observing session the history belongs to. |
+| `pools` | object | One entry per pool, keyed by the target comparison key (§2): the ids shown in the current round, oldest first. |
+
+- **Session scope.** The session id is kept in `sessionStorage` under `eots.session.v1`, which the browser clears when the app or tab is closed. A record whose `session` differs from the current one is ignored, and the next fact replaces it, so facts seen on an earlier night never hold back facts tonight. A reload keeps the session.
+- Nothing is read or written, and no session id is created, until the first fact is asked for. The record is then read once; after that, the copy in memory is authoritative for the page, and each fact shown writes the whole record.
+- A missing, corrupt, or wrong-version record gives an empty history; it is never repaired on read. Individual pools that are not arrays of valid ids are skipped.
+- Without `sessionStorage`, each page load is its own session. Without `localStorage`, or when a write fails, the history lasts for the page only. Nothing throws, and nothing else is affected.
 
 ### Storage safety
 
