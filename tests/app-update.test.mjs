@@ -77,10 +77,11 @@ function loadWorker({ existing = {}, failFile = null, engineStatus = 200 } = {})
 
 const shellFiles = () => [...SW_SOURCE.matchAll(/^\s*'(\.\/[^']*)',$/gm)].map((match) => match[1]);
 
-test('the cache is a new version, eots-shell-v8, and holds every app file and bundled data', async () => {
-  assert.match(SW_SOURCE, /const SHELL_CACHE = 'eots-shell-v8';/);
+test('the cache is a new version, eots-shell-v9 (v8 in P7), and holds every app file and bundled data', async () => {
+  assert.match(SW_SOURCE, /const SHELL_CACHE = 'eots-shell-v9';/);
   const listed = new Set(shellFiles());
-  for (const file of ['./', './index.html', './css/app.css', './catalog.json', './facts.json', './manifest.webmanifest']) {
+  // P8 added the Sky Map's star and constellation data.
+  for (const file of ['./', './index.html', './css/app.css', './catalog.json', './facts.json', './sky-stars.json', './sky-constellations.json', './manifest.webmanifest']) {
     assert.ok(listed.has(file), file);
   }
   for (const file of await readdir(new URL('js/', root))) {
@@ -96,13 +97,13 @@ test('install caches every file and the pinned engine before it takes over', asy
   const worker = loadWorker();
   await worker.run('install');
   const files = shellFiles();
-  assert.deepEqual(worker.steps[0], ['addAll', 'eots-shell-v8', files.length]);
+  assert.deepEqual(worker.steps[0], ['addAll', 'eots-shell-v9', files.length]);
   assert.deepEqual(worker.steps[1].slice(0, 2), ['fetch', ENGINE]);
   assert.match(worker.steps[1][2], /^sha384-/);
   assert.equal(worker.steps[1][3], 'cors');
-  assert.deepEqual(worker.steps[2], ['put', 'eots-shell-v8', ENGINE]);
+  assert.deepEqual(worker.steps[2], ['put', 'eots-shell-v9', ENGINE]);
   assert.deepEqual(worker.steps.at(-1), ['skipWaiting'], 'skipWaiting only after everything is cached');
-  const cached = worker.store.get('eots-shell-v8');
+  const cached = worker.store.get('eots-shell-v9');
   for (const file of files) {
     assert.deepEqual(cached.get(new URL(file, ORIGIN).href), { cache: 'reload' }, file);
   }
@@ -123,12 +124,13 @@ test('activation deletes only obsolete eots- caches, then claims the open pages'
       'eots-shell-v6': [`${ORIGIN}index.html`],
       'eots-shell-v7': [`${ORIGIN}index.html`],
       'eots-shell-v8': [`${ORIGIN}index.html`],
+      'eots-shell-v9': [`${ORIGIN}index.html`],
       'someone-elses-cache': [`${ORIGIN}other`],
     },
   });
   await worker.run('activate');
-  assert.deepEqual(worker.steps, [['delete', 'eots-shell-v6'], ['delete', 'eots-shell-v7'], ['claim']]);
-  assert.deepEqual([...worker.store.keys()].sort(), ['eots-shell-v8', 'someone-elses-cache']);
+  assert.deepEqual(worker.steps, [['delete', 'eots-shell-v6'], ['delete', 'eots-shell-v7'], ['delete', 'eots-shell-v8'], ['claim']]);
+  assert.deepEqual([...worker.store.keys()].sort(), ['eots-shell-v9', 'someone-elses-cache']);
 });
 
 test('the service worker never touches saved location, settings, weather, or fact history', () => {
@@ -138,7 +140,7 @@ test('the service worker never touches saved location, settings, weather, or fac
 });
 
 test('the page’s APP_VERSION equals the worker’s SHELL_CACHE', () => {
-  assert.equal(APP_VERSION, 'eots-shell-v8');
+  assert.equal(APP_VERSION, 'eots-shell-v9');
   assert.match(SW_SOURCE, new RegExp(`const SHELL_CACHE = '${APP_VERSION}';`));
 });
 
@@ -150,7 +152,7 @@ test('the worker answers a version question on the given port, and ignores anyth
   worker.listeners.message({ data: { type: 'something-else' }, ports: [port] });
   worker.listeners.message({ data: null, ports: [port] });
   worker.listeners.message({ data: { type: VERSION_MESSAGE }, ports: [] });
-  assert.deepEqual(replies, [{ type: VERSION_MESSAGE, version: 'eots-shell-v8' }]);
+  assert.deepEqual(replies, [{ type: VERSION_MESSAGE, version: 'eots-shell-v9' }]);
 });
 
 // ------------------------------------------------------------------ the page: noticing a new version
@@ -356,7 +358,8 @@ test('banner: shown once for a new version, announced, and Reload reloads exactl
   const { doc, banner, reload, later, announce } = fakeBannerDocument();
   let reloads = 0;
   const { watcher } = setUpUpdatePrompt({ container, doc, reload: () => { reloads += 1; } });
-  container.takeOver(worker('eots-shell-v9'));
+  // A version that differs from this build's (P7 used 'eots-shell-v9', which P8 now is).
+  container.takeOver(worker(`${APP_VERSION}-next`));
   await watcher.settled();
   container.dispatchEvent(new Event('controllerchange'));
   await watcher.settled();

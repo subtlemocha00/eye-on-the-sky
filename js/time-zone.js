@@ -83,6 +83,21 @@ export function formatTimeInZone(date, timeZone, locale) {
   return displayZoneNames(text);
 }
 
+/** Date and time in the given zone, e.g. "Tue, Dec 22, 2026, 9:00 PM GMT" (Sky Map label). */
+export function formatDateTimeInZone(date, timeZone, locale) {
+  const text = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  }).format(date);
+  return displayZoneNames(text);
+}
+
 /** Clock time only, explicitly in the given zone, e.g. "9:04 PM". */
 export function formatClockInZone(date, timeZone, locale) {
   return new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);

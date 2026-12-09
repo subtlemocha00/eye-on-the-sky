@@ -24,6 +24,7 @@ import {
   searchWindowEnd,
 } from './astro-events.js';
 import { isCatalogObject } from './catalog.js';
+import { isSkyMapStar } from './sky-map-data.js';
 
 /** The one slot used, sequentially, for every fixed object. */
 export const STAR_SLOT = 'Star1';
@@ -161,6 +162,25 @@ export function fixedObjectsSky(objects, context) {
   const results = [];
   for (const object of objects) {
     results.push(fixedObjectSky(object, context));
+  }
+  return results;
+}
+
+/**
+ * Sky Map background stars (validated records from sky-map-data.js) at one exact instant, with
+ * the same slot rule as every other fixed object: each star is put in the slot and its
+ * position calculated before the next star is defined. Strictly sequential and synchronous.
+ * Each result is labelled with the star's Hipparcos number, never the slot.
+ * @returns {{ hip: number, azimuth: number, altitude: number }[]} in the order given.
+ */
+export function skyMapStarPositions(stars, date, observer) {
+  requireInstant(date);
+  requireObserver(observer);
+  const results = [];
+  for (const star of stars) {
+    if (!isSkyMapStar(star)) throw new TypeError('Not a validated sky map star');
+    const { azimuth, altitude } = withObjectInSlot(star, (engine) => slotPosition(engine, date, observer));
+    results.push({ hip: star.hip, azimuth, altitude });
   }
   return results;
 }

@@ -1,0 +1,1016 @@
+{
+ "description": "Independent Stellarium reference positions for P8 Sky Map stars: named P5 catalog stars and HYG background stars, identified in Stellarium by Hipparcos number. Generated from Stellarium script output (output.txt of eots-p8.ssc); do not edit values by hand. The P2 and P5 reference files are separate and unchanged.",
+ "toleranceDegrees": 0.5,
+ "toleranceReason": "Same 0.5° gate as P2/P5. The Sky Map is a picture in which 1° spans about 4.9 of 1000 chart units; 0.5° is far below what a naked eye can resolve on the chart, while it still catches any wrong star, hour/day error, swapped coordinate, or sign error (each of which moves a star by degrees). Expected real differences are far smaller: Astronomy Engine uses J2000 positions without proper motion (largest effect among these stars about 0.03° by 2026) and its own refraction model.",
+ "stellarium": {
+  "version": "26.3 (v26.3.0), Qt 6.9.3, Windows 11",
+  "script": "setObserverLocation(lon, lat, elevation, 0, name, \"Earth\"); setDate(instant, \"utc\"); setTimeRate(0); getObjectInfo(\"HIP n\" or proper name).azimuth / .altitude / .name",
+  "atmosphere": "on (refraction applied): pressure 1013 mbar, temperature 15 °C, as reported by StelSkyDrawer",
+  "values": "apparent azimuth (from North) and altitude including refraction; Stellarium uses its own Hipparcos-based star catalog, including proper motion"
+ },
+ "astronomyEngine": {
+  "version": "2.1.19 (https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js)",
+  "calculation": "skyMapStarPositions(): for each star in turn, DefineStar('Star1', sky-stars.json J2000 RA/Dec, distance or 1000 ly) then Equator('Star1', date, observer, true, true) and Horizon(date, observer, ra, dec, 'normal')"
+ },
+ "comparisons": [
+  {
+   "fixture": "N1",
+   "hip": 24608,
+   "stellariumName": "Capella",
+   "stellariumResolvedAs": "HIP 24608",
+   "linkedCatalogId": "capella",
+   "magnitude": 0.08,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 90.91324852563451,
+    "altitude": 67.62412595119274
+   },
+   "astronomyEngine": {
+    "azimuth": 90.90637885494895,
+    "altitude": 67.62616545548684
+   },
+   "absoluteDifference": {
+    "azimuth": 0.00687,
+    "altitude": 0.00204
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 27989,
+   "stellariumName": "Betelgeuse",
+   "stellariumResolvedAs": "HIP 27989",
+   "linkedCatalogId": "betelgeuse",
+   "magnitude": 0.45,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 126.02999657748485,
+    "altitude": 33.70400827274982
+   },
+   "astronomyEngine": {
+    "azimuth": 126.03028671386711,
+    "altitude": 33.70439837035837
+   },
+   "absoluteDifference": {
+    "azimuth": 0.00029,
+    "altitude": 0.00039
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 21421,
+   "stellariumName": "Aldebaran",
+   "stellariumResolvedAs": "HIP 21421",
+   "linkedCatalogId": "aldebaran",
+   "magnitude": 0.87,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 143.928183735971,
+    "altitude": 50.617120051026966
+   },
+   "astronomyEngine": {
+    "azimuth": 143.92804965079452,
+    "altitude": 50.618807508036824
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000134,
+    "altitude": 0.001687
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 37826,
+   "stellariumName": "Pollux",
+   "stellariumResolvedAs": "HIP 37826",
+   "linkedCatalogId": "pollux",
+   "magnitude": 1.16,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 85.92271798731133,
+    "altitude": 33.53331145076959
+   },
+   "astronomyEngine": {
+    "azimuth": 85.91829631568112,
+    "altitude": 33.53047088627084
+   },
+   "absoluteDifference": {
+    "azimuth": 0.004422,
+    "altitude": 0.002841
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 102098,
+   "stellariumName": "Deneb",
+   "stellariumResolvedAs": "HIP 102098",
+   "linkedCatalogId": "deneb",
+   "magnitude": 1.25,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 305.54749649920905,
+    "altitude": 30.84537597242286
+   },
+   "astronomyEngine": {
+    "azimuth": 305.5475315924046,
+    "altitude": 30.84570684402275
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000035,
+    "altitude": 0.000331
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 36850,
+   "stellariumName": "Castor",
+   "stellariumResolvedAs": "HIP 36850",
+   "linkedCatalogId": "castor",
+   "magnitude": 1.58,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 84.49344415961592,
+    "altitude": 37.88090997230246
+   },
+   "astronomyEngine": {
+    "azimuth": 84.4907747781149,
+    "altitude": 37.880706681863195
+   },
+   "absoluteDifference": {
+    "azimuth": 0.002669,
+    "altitude": 0.000203
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 11767,
+   "stellariumName": "Polaris",
+   "stellariumResolvedAs": "HIP 11767",
+   "linkedCatalogId": "polaris",
+   "magnitude": 1.97,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 0.013658580057156602,
+    "altitude": 52.10954135169176
+   },
+   "astronomyEngine": {
+    "azimuth": 0.0129794529051783,
+    "altitude": 52.1095222297122
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000679,
+    "altitude": 0.000019
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 25336,
+   "stellariumName": "HIP 25336",
+   "stellariumResolvedAs": "HIP 25336",
+   "linkedCatalogId": null,
+   "magnitude": 1.64,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 134.6385585058558,
+    "altitude": 36.35658865319843
+   },
+   "astronomyEngine": {
+    "azimuth": 134.63845804777213,
+    "altitude": 36.35697114931098
+   },
+   "absoluteDifference": {
+    "azimuth": 0.0001,
+    "altitude": 0.000382
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 14576,
+   "stellariumName": "HIP 14576",
+   "stellariumResolvedAs": "HIP 14576",
+   "linkedCatalogId": null,
+   "magnitude": 2.09,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 175.57599330460806,
+    "altitude": 79.56185115749182
+   },
+   "astronomyEngine": {
+    "azimuth": 175.57619012902896,
+    "altitude": 79.56190887463785
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000197,
+    "altitude": 0.000058
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 6686,
+   "stellariumName": "HIP 6686",
+   "stellariumResolvedAs": "HIP 6686",
+   "linkedCatalogId": null,
+   "magnitude": 2.66,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 312.7520448280329,
+    "altitude": 73.7824286505556
+   },
+   "astronomyEngine": {
+    "azimuth": 312.7498272463038,
+    "altitude": 73.77991706862295
+   },
+   "absoluteDifference": {
+    "azimuth": 0.002218,
+    "altitude": 0.002512
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 75097,
+   "stellariumName": "HIP 75097",
+   "stellariumResolvedAs": "HIP 75097",
+   "linkedCatalogId": null,
+   "magnitude": 3,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 358.6001870278784,
+    "altitude": 33.26393696225189
+   },
+   "astronomyEngine": {
+    "azimuth": 358.5999986468784,
+    "altitude": 33.264124809907024
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000188,
+    "altitude": 0.000188
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 8886,
+   "stellariumName": "HIP 8886",
+   "stellariumResolvedAs": "HIP 8886",
+   "linkedCatalogId": null,
+   "magnitude": 3.35,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 330.16096884369256,
+    "altitude": 74.68206055425264
+   },
+   "astronomyEngine": {
+    "azimuth": 330.16061598743653,
+    "altitude": 74.68177109479898
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000353,
+    "altitude": 0.000289
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 20889,
+   "stellariumName": "HIP 20889",
+   "stellariumResolvedAs": "HIP 20889",
+   "linkedCatalogId": null,
+   "magnitude": 3.53,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 144.87454314258267,
+    "altitude": 53.750099278034284
+   },
+   "astronomyEngine": {
+    "azimuth": 144.87568396379416,
+    "altitude": 53.750838405621074
+   },
+   "absoluteDifference": {
+    "azimuth": 0.001141,
+    "altitude": 0.000739
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 68756,
+   "stellariumName": "HIP 68756",
+   "stellariumResolvedAs": "HIP 68756",
+   "linkedCatalogId": null,
+   "magnitude": 3.67,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 7.280061715086823,
+    "altitude": 26.352252279694184
+   },
+   "astronomyEngine": {
+    "azimuth": 7.279566274544245,
+    "altitude": 26.352488401811264
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000495,
+    "altitude": 0.000236
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 56211,
+   "stellariumName": "HIP 56211",
+   "stellariumResolvedAs": "HIP 56211",
+   "linkedCatalogId": null,
+   "magnitude": 3.82,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 20.807793938160508,
+    "altitude": 36.78849029559487
+   },
+   "astronomyEngine": {
+    "azimuth": 20.80732606336449,
+    "altitude": 36.78864511987513
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000468,
+    "altitude": 0.000155
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 36962,
+   "stellariumName": "HIP 36962",
+   "stellariumResolvedAs": "HIP 36962",
+   "linkedCatalogId": null,
+   "magnitude": 4.06,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 88.66049356586792,
+    "altitude": 34.18886479293734
+   },
+   "astronomyEngine": {
+    "azimuth": 88.65962612256675,
+    "altitude": 34.18959795015305
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000867,
+    "altitude": 0.000733
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 11484,
+   "stellariumName": "HIP 11484",
+   "stellariumResolvedAs": "HIP 11484",
+   "linkedCatalogId": null,
+   "magnitude": 4.3,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 193.0128669127319,
+    "altitude": 46.48234633012016
+   },
+   "astronomyEngine": {
+    "azimuth": 193.01327154025643,
+    "altitude": 46.48255986198598
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000405,
+    "altitude": 0.000214
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 3881,
+   "stellariumName": "HIP 3881",
+   "stellariumResolvedAs": "HIP 3881",
+   "linkedCatalogId": null,
+   "magnitude": 4.53,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 259.1716628420175,
+    "altitude": 64.93864201152479
+   },
+   "astronomyEngine": {
+    "azimuth": 259.1722575818903,
+    "altitude": 64.93865610944086
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000595,
+    "altitude": 0.000014
+   }
+  },
+  {
+   "fixture": "N1",
+   "hip": 10826,
+   "stellariumName": "HIP 10826",
+   "stellariumResolvedAs": "HIP 10826",
+   "linkedCatalogId": null,
+   "magnitude": 6.47,
+   "instant": "2026-12-22T21:00:00Z",
+   "stellariumInstant": "2026-12-22T21:00:00Z",
+   "observer": {
+    "latitude": 51.4779,
+    "longitude": -0.0015,
+    "elevationMeters": 46
+   },
+   "stellarium": {
+    "azimuth": 193.72582206852323,
+    "altitude": 34.85332006327203
+   },
+   "astronomyEngine": {
+    "azimuth": 193.7262385760366,
+    "altitude": 34.855421279539826
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000417,
+    "altitude": 0.002101
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 32349,
+   "stellariumName": "Sirius",
+   "stellariumResolvedAs": "HIP 32349",
+   "linkedCatalogId": "sirius",
+   "magnitude": -1.44,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 90.14234202819736,
+    "altitude": 30.96677829064592
+   },
+   "astronomyEngine": {
+    "azimuth": 90.13630221302517,
+    "altitude": 30.95884754342358
+   },
+   "absoluteDifference": {
+    "azimuth": 0.00604,
+    "altitude": 0.007931
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 30438,
+   "stellariumName": "Canopus",
+   "stellariumResolvedAs": "HIP 30438",
+   "linkedCatalogId": "canopus",
+   "magnitude": -0.62,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 133.15232094159188,
+    "altitude": 45.145116114469175
+   },
+   "astronomyEngine": {
+    "azimuth": 133.15255573003523,
+    "altitude": 45.14552713102576
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000235,
+    "altitude": 0.000411
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 24436,
+   "stellariumName": "Rigel",
+   "stellariumResolvedAs": "HIP 24436",
+   "linkedCatalogId": "rigel",
+   "magnitude": 0.18,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 65.31374384722417,
+    "altitude": 44.423504597184326
+   },
+   "astronomyEngine": {
+    "azimuth": 65.31369945063541,
+    "altitude": 44.42374703437219
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000044,
+    "altitude": 0.000242
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 27989,
+   "stellariumName": "Betelgeuse",
+   "stellariumResolvedAs": "HIP 27989",
+   "linkedCatalogId": "betelgeuse",
+   "magnitude": 0.45,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 59.5866813929705,
+    "altitude": 26.416434195705104
+   },
+   "astronomyEngine": {
+    "azimuth": 59.58655968553685,
+    "altitude": 26.417116844737173
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000122,
+    "altitude": 0.000683
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 21421,
+   "stellariumName": "Aldebaran",
+   "stellariumResolvedAs": "HIP 21421",
+   "linkedCatalogId": "aldebaran",
+   "magnitude": 0.87,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 35.78104109360666,
+    "altitude": 31.402149457057696
+   },
+   "astronomyEngine": {
+    "azimuth": 35.779685305216766,
+    "altitude": 31.40154220475702
+   },
+   "absoluteDifference": {
+    "azimuth": 0.001356,
+    "altitude": 0.000607
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 113368,
+   "stellariumName": "Fomalhaut",
+   "stellariumResolvedAs": "HIP 113368",
+   "linkedCatalogId": "fomalhaut",
+   "magnitude": 1.17,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 260.3803581277594,
+    "altitude": 45.02383705374664
+   },
+   "astronomyEngine": {
+    "azimuth": 260.38076404263074,
+    "altitude": 45.021194514965195
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000406,
+    "altitude": 0.002643
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 7588,
+   "stellariumName": "HIP 7588",
+   "stellariumResolvedAs": "HIP 7588",
+   "linkedCatalogId": null,
+   "magnitude": 0.45,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 197.2360296274708,
+    "altitude": 65.0671111923459
+   },
+   "astronomyEngine": {
+    "azimuth": 197.2379662606656,
+    "altitude": 65.06711402018959
+   },
+   "absoluteDifference": {
+    "azimuth": 0.001937,
+    "altitude": 0.000003
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 27366,
+   "stellariumName": "HIP 27366",
+   "stellariumResolvedAs": "HIP 27366",
+   "linkedCatalogId": null,
+   "magnitude": 2.07,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 73.66261927809131,
+    "altitude": 38.89085684802727
+   },
+   "astronomyEngine": {
+    "azimuth": 73.66256792023985,
+    "altitude": 38.89116169842316
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000051,
+    "altitude": 0.000305
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 1067,
+   "stellariumName": "HIP 1067",
+   "stellariumResolvedAs": "HIP 1067",
+   "linkedCatalogId": null,
+   "magnitude": 2.83,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 320.6528673705097,
+    "altitude": 30.956914850455757
+   },
+   "astronomyEngine": {
+    "azimuth": 320.65289814427047,
+    "altitude": 30.9571859924525
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000031,
+    "altitude": 0.000271
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 113136,
+   "stellariumName": "HIP 113136",
+   "stellariumResolvedAs": "HIP 113136",
+   "linkedCatalogId": null,
+   "magnitude": 3.27,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 276.6779484959569,
+    "altitude": 38.4005676933083
+   },
+   "astronomyEngine": {
+    "azimuth": 276.6783490119701,
+    "altitude": 38.40095490991092
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000401,
+    "altitude": 0.000387
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 17378,
+   "stellariumName": "HIP 17378",
+   "stellariumResolvedAs": "HIP 17378",
+   "linkedCatalogId": null,
+   "magnitude": 3.52,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 38.77151137230777,
+    "altitude": 60.63782377346015
+   },
+   "astronomyEngine": {
+    "azimuth": 38.77862568516008,
+    "altitude": 60.64229346083992
+   },
+   "absoluteDifference": {
+    "azimuth": 0.007114,
+    "altitude": 0.00447
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 9007,
+   "stellariumName": "HIP 9007",
+   "stellariumResolvedAs": "HIP 9007",
+   "linkedCatalogId": null,
+   "magnitude": 3.69,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 197.12857122750836,
+    "altitude": 71.28794474865674
+   },
+   "astronomyEngine": {
+    "azimuth": 197.14222903672905,
+    "altitude": 71.283739728932
+   },
+   "absoluteDifference": {
+    "azimuth": 0.013658,
+    "altitude": 0.004205
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 114421,
+   "stellariumName": "HIP 114421",
+   "stellariumResolvedAs": "HIP 114421",
+   "linkedCatalogId": null,
+   "magnitude": 3.88,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 238.18306613745258,
+    "altitude": 50.48534824746734
+   },
+   "astronomyEngine": {
+    "azimuth": 238.183374179124,
+    "altitude": 50.48439212819511
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000308,
+    "altitude": 0.000956
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 112716,
+   "stellariumName": "HIP 112716",
+   "stellariumResolvedAs": "HIP 112716",
+   "linkedCatalogId": null,
+   "magnitude": 4.05,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 278.2505310123239,
+    "altitude": 36.18965033381885
+   },
+   "astronomyEngine": {
+    "azimuth": 278.25089407695737,
+    "altitude": 36.189851278369844
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000363,
+    "altitude": 0.000201
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 1599,
+   "stellariumName": "HIP 1599",
+   "stellariumResolvedAs": "HIP 1599",
+   "linkedCatalogId": null,
+   "magnitude": 4.23,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 202.69117084531038,
+    "altitude": 53.38205141075806
+   },
+   "astronomyEngine": {
+    "azimuth": 202.69704152765766,
+    "altitude": 53.36509159426725
+   },
+   "absoluteDifference": {
+    "azimuth": 0.005871,
+    "altitude": 0.01696
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 42568,
+   "stellariumName": "HIP 42568",
+   "stellariumResolvedAs": "HIP 42568",
+   "linkedCatalogId": null,
+   "magnitude": 4.31,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 145.47267213887557,
+    "altitude": 27.736792063518628
+   },
+   "astronomyEngine": {
+    "azimuth": 145.47271789017327,
+    "altitude": 27.737216490429
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000046,
+    "altitude": 0.000424
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 22845,
+   "stellariumName": "HIP 22845",
+   "stellariumResolvedAs": "HIP 22845",
+   "linkedCatalogId": null,
+   "magnitude": 4.64,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 44.51656882081378,
+    "altitude": 34.19366000503107
+   },
+   "astronomyEngine": {
+    "azimuth": 44.515546145521846,
+    "altitude": 34.19340434885999
+   },
+   "absoluteDifference": {
+    "azimuth": 0.001023,
+    "altitude": 0.000256
+   }
+  },
+  {
+   "fixture": "S2",
+   "hip": 33165,
+   "stellariumName": "HIP 33165",
+   "stellariumResolvedAs": "HIP 33165",
+   "linkedCatalogId": null,
+   "magnitude": 6.65,
+   "instant": "2026-12-05T11:30:00Z",
+   "stellariumInstant": "2026-12-05T11:30:00Z",
+   "observer": {
+    "latitude": -33.8597,
+    "longitude": 151.2049,
+    "elevationMeters": 43
+   },
+   "stellarium": {
+    "azimuth": 98.79053507917762,
+    "altitude": 32.48521053604592
+   },
+   "astronomyEngine": {
+    "azimuth": 98.7905494019442,
+    "altitude": 32.48557614743377
+   },
+   "absoluteDifference": {
+    "azimuth": 0.000014,
+    "altitude": 0.000366
+   }
+  }
+ ]
+}

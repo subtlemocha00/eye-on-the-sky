@@ -21,7 +21,7 @@
 // Nothing here reloads the page: the person chooses when.
 
 /** Must equal SHELL_CACHE in sw.js; tests/app-update.test.mjs checks that they match. */
-export const APP_VERSION = 'eots-shell-v8';
+export const APP_VERSION = 'eots-shell-v9';
 
 /** The message sw.js answers with { type: VERSION_MESSAGE, version }. */
 export const VERSION_MESSAGE = 'eots-version';

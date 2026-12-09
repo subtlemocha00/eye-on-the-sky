@@ -129,6 +129,7 @@
               <p class="hint" id="time-zone-note" hidden></p>
             </div>
           </div>
+          <a class="button button-secondary sky-map-link" id="sky-map-link" href="#skymap">See it as a sky map</a>
           <p class="notice" id="sky-error" role="alert" hidden></p>
           <div class="sky-results" id="sky-results">
             <h3 class="sky-heading" id="sky-up-title">Above the horizon</h3>
@@ -576,6 +577,67 @@
       </div>
     </section>
 
+    <!-- Sky map -->
+    <section class="view" id="view-skymap" aria-labelledby="skymap-title" hidden>
+      <header class="view-header">
+        <a class="button button-ghost back-link" href="#" data-back="*">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          Back
+        </a>
+        <h1 id="skymap-title" tabindex="-1">Sky map</h1>
+        <p class="tagline">A chart of the sky above your horizon, worked out for your observing location and the chosen time. Hold it up with North at the top: East is on the left, as when you look up.</p>
+      </header>
+
+      <div class="content">
+        <div class="card notice-card" id="skymap-missing" hidden>
+          <p class="card-text">Set your observing location first, so the app can work out your sky.</p>
+          <a class="button button-primary" href="#settings">Set your location</a>
+        </div>
+
+        <div class="card time-slot" id="skymap-time-slot"></div>
+
+        <section class="card stack" id="skymap-chart-card" aria-labelledby="skymap-chart-title">
+          <h2 id="skymap-chart-title">Above the horizon</h2>
+          <p class="hint" id="skymap-when"></p>
+          <p class="status" id="skymap-status" role="status"></p>
+          <div class="sky-map-chart" id="skymap-chart"></div>
+          <p class="hint">The centre is straight overhead and the edge is the horizon. This is a calculated chart, not a photo: shapes are stretched more towards the edge, and the app can’t see trees, buildings, or clouds.</p>
+        </section>
+
+        <section class="card stack" id="skymap-legend-card" aria-labelledby="skymap-legend-title">
+          <h2 id="skymap-legend-title">Key</h2>
+          <ul class="sky-map-legend" id="skymap-legend"></ul>
+          <p class="hint" id="skymap-bortle"></p>
+        </section>
+
+        <section class="card stack" id="skymap-summary-card" aria-labelledby="skymap-summary-title">
+          <h2 id="skymap-summary-title">On this chart</h2>
+          <ul class="sky-map-summary" id="skymap-summary"></ul>
+          <p class="card-text" id="skymap-constellations"></p>
+        </section>
+
+        <section class="card stack" id="skymap-export-card" aria-labelledby="skymap-export-title">
+          <h2 id="skymap-export-title">Save the chart</h2>
+          <p class="hint">Saves this chart for the time shown, with its key and credits. Your coordinates are not included.</p>
+          <div class="button-row">
+            <button type="button" class="button button-secondary" id="skymap-save-png">Save as PNG</button>
+            <button type="button" class="button button-secondary" id="skymap-save-svg">Save as SVG</button>
+          </div>
+          <p class="status" id="skymap-export-status" role="status"></p>
+        </section>
+
+        <section class="card stack" aria-labelledby="skymap-credits-title">
+          <h2 id="skymap-credits-title">Where the data comes from</h2>
+          <p class="hint">Star positions come from the HYG Database v4.4 by astronexus, and the constellation figures from Stellarium’s “modern” sky culture by Stellarium’s team. Both are shared under the CC BY-SA 4.0 licence, and the app uses a selection of each. The Moon and planets are calculated by Astronomy Engine.</p>
+          <ul class="attribution sky-map-credits">
+            <li><a href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noopener">HYG Database</a></li>
+            <li><a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern" target="_blank" rel="noopener">Stellarium sky culture</a></li>
+            <li><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0 licence</a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
     <!-- Help -->
     <section class="view" id="view-help" aria-labelledby="help-title" hidden>
       <header class="view-header">
@@ -747,6 +809,10 @@
           <details class="term">
             <summary>Using it offline</summary>
             <p>After the app has opened once with a connection, it works without one: sky positions, pointing directions, darkness times, the object lists, facts, and your saved location and settings. Only the weather needs a connection. Without one, you see the saved forecast and how old it is, or a note that none is available.</p>
+          </details>
+          <details class="term">
+            <summary>Sky map</summary>
+            <p>A chart of the sky above your horizon for the time chosen with the slider, worked out from star positions and the Moon and planets’ calculated places. The centre is straight overhead and the circle’s edge is the horizon; the distance from the centre shows how far something is below overhead. North is at the top and, as when you look up, East is on the left. Shapes and gaps are stretched more towards the edge. Bigger dots are brighter stars, but dot sizes are only a guide. With the light-pollution filter on, stars probably too faint for your sky are faded: an estimate, not a promise. It is not a photo, and the app can’t see trees, buildings, or clouds. <strong>Save as PNG</strong> or <strong>SVG</strong> makes a picture on your phone, without your coordinates.</p>
           </details>
           <details class="term">
             <summary>Updates</summary>

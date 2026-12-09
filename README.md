@@ -14,8 +14,7 @@ Eye on the Sky helps a family decide when to observe, find worthwhile objects, u
 - **Learn together:** show curated astronomy facts and short object notes, with a child-friendly “Tell the Kids” interaction.
 - **Keep working offline:** astronomical calculations, the bundled catalog, facts, and the app shell work offline after the first successful load. Weather is the only core feature that needs a network connection.
 - **Stay awake at the telescope:** an optional **Keep the screen on** setting stops the screen locking while the app is open, where the browser supports it.
-
-**Planned, not yet available:** a generated **Sky Map** chart of the sky for your location and chosen time, with picture export, is approved as a future phase (P8). It is not part of the current app.
+- **See it as a sky map:** a chart of the whole sky above your horizon, worked out on the phone for your location and the chosen time. It shows about 550 stars, 53 constellation stick figures, the Moon, the planets, and the catalog's deep-sky objects. It works offline and can be saved as a PNG or SVG picture.
 
 ## Design principles
 
@@ -32,6 +31,7 @@ Eye on the Sky helps a family decide when to observe, find worthwhile objects, u
 - It does **not** establish True North or detect what the telescope is pointing at. The user either establishes True North independently or physically centers a recommended celestial object and confirms it as the current reference.
 - The Sun is used only for twilight and darkness calculations. It is never shown as an observing target, never receives pointing instructions, and is never eligible for a fact.
 - Weather is forecast guidance, not a guarantee of local sky conditions. Weather failure must never prevent the astronomy features from working.
+- The Sky Map is a calculated chart, not a photograph. It does not know about trees, buildings, or hills, and it does not turn as you turn the phone.
 
 ## Technology
 
@@ -40,6 +40,7 @@ Eye on the Sky helps a family decide when to observe, find worthwhile objects, u
 - Astronomy Engine for solar-system positions, object coordinates, rise/set, culmination, and twilight calculations.
 - Open-Meteo Forecast API for weather.
 - Browser geolocation for an explicit one-shot location refresh, with saved and manual location options.
+- Native SVG for the Sky Map, drawn by the app's own code; a canvas turns it into a PNG on the device.
 - `localStorage` for versioned settings, saved location, cached weather, and fact history.
 - Service worker and web app manifest for installability and offline caching.
 - GitHub as the source repository; Vercel serves the static app over HTTPS and deploys the production branch automatically.
@@ -68,6 +69,21 @@ The app offers two ways to describe telescope movement.
 **Celestial-object reference:** physically center a recommended bright object, such as a visible planet or star, and confirm it in the app. For another target, the app calculates the difference in the Dobsonian's two axes. For example: **“From Vega, rotate the base 24° toward East. Raise the tube 8°.”** Once the target is found and centered, use **“I'm on this object — use as my reference”** to make it the starting point for the next hop.
 
 The object-reference method does not require a physical North marker. Both methods assume the telescope base is reasonably level. The app does not know whether the telescope is actually centered on an object; you must confirm that yourself. Active alignment is temporary and must be re-established after a full app reload or observing-location change. A fist at arm's length spans approximately 10° and a hand span approximately 20°; these are rough aiming aids, not precision measurements.
+
+### Sky map
+
+Tap **See it as a sky map** below the sky list.
+
+- **Reading the chart.** The chart is drawn as if you lie on your back and look up, holding the phone overhead with North at the top. East is on the left and West on the right, as on a planisphere.
+  - The centre is the point straight overhead, and the outer circle is the horizon.
+  - The dashed circles are 30° and 60° up.
+  - Shapes are stretched more towards the edge.
+- **Time.** The chart follows the same time panel as the rest of the app, so moving the slider moves the stars.
+- **Light pollution.** With the light-pollution filter on, stars that are probably too faint for your Bortle class are faded. The faded stars are an estimate. The Moon and planets are always drawn.
+- **Text list.** A list below the chart gives each object's direction in words.
+- **Saving.** **Save as PNG** or **Save as SVG** makes the picture on the phone and gives it to the browser to save. Your coordinates are not included in the picture.
+
+The star positions come from the HYG Database v4.4 (astronexus), and the stick figures from Stellarium's “modern” sky culture (Stellarium's team). Both are CC BY-SA 4.0, and the app and every saved picture credit them. Details: [`docs/SKY_MAP_DATA_SOURCES.md`](docs/SKY_MAP_DATA_SOURCES.md).
 
 ### Install on a phone
 
@@ -114,7 +130,7 @@ No secrets or API keys are required for the planned V1 integrations. Do not add 
 - The saved location and settings are stored locally in the browser.
 - GPS is requested only when the user presses the location-refresh control; the app must not continuously track location.
 - Weather requests send the saved latitude and longitude (and the elevation, when it is known) to Open-Meteo. The last good response is cached on the device (`eots.weather.v1`) with its fetch time, so stale data can be clearly labelled.
-- Astronomy calculations, facts, and the object catalog are processed locally.
+- Astronomy calculations, facts, the object catalog, and the Sky Map (including saved pictures) are processed locally. Nothing is uploaded.
 - Do not add analytics, tracking pixels, advertising, or runtime AI services.
 
 ## Documentation
@@ -125,6 +141,7 @@ No secrets or API keys are required for the planned V1 integrations. Do not add 
 - [`docs/ALIGNMENT_AND_POINTING.md`](docs/ALIGNMENT_AND_POINTING.md) — setup, True North and object-reference modes, and telescope movement instructions.
 - [`docs/DATA_SCHEMAS.md`](docs/DATA_SCHEMAS.md) — facts, catalog, and local persistence contracts.
 - [`docs/CATALOG_SOURCES.md`](docs/CATALOG_SOURCES.md) — the source of every value in the bundled object catalog.
+- [`docs/SKY_MAP_DATA_SOURCES.md`](docs/SKY_MAP_DATA_SOURCES.md) — the sources, licences, and selection of the Sky Map's star and constellation data.
 - [`docs/BUILD_PHASES.md`](docs/BUILD_PHASES.md) — phased implementation plan and acceptance gates.
 - [`docs/TESTING.md`](docs/TESTING.md) — automated, astronomical, responsive, and real-device testing.
 - [`docs/OPEN_DECISIONS.md`](docs/OPEN_DECISIONS.md) — decisions that must be made before the affected phase.

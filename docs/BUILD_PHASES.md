@@ -189,36 +189,38 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 - [x] Zero console errors and all automated tests pass.
 - [x] No placeholders, TODOs, unused files, or temporary debug artifacts remain.
 
-## P8 — Night Sky Chart (planned — not started)
+## P8 — Night Sky Chart
 
-The owner has approved this feature direction as a future enhancement after P7. It is not part of P7: no P8 code, data, screen, route, control, or test exists yet, and every item below is unchecked. The implementation choices listed in `OPEN_DECISIONS.md` (projection, star and constellation-line data and their licences, Canvas vs SVG, export formats, label rules) are still open.
+The owner approved this feature as the phase after P7; it is built as specified in `PROJECT_SPEC.md` §9. The implementation decisions are recorded in `OPEN_DECISIONS.md` (Confirmed decisions), the calculations in `ASTRONOMY_CONTRACT.md` §17, the data files in `DATA_SCHEMAS.md` §7, and the data's sources and licences in `SKY_MAP_DATA_SOURCES.md`.
 
-**Preliminary scope**
+**Scope**
 
-- A dedicated **Sky Map** view that generates a mathematically accurate two-dimensional chart of the sky for the saved observing location and the selected instant. It is a generated chart, not an AI-generated or artistically approximated image, and not a photograph or eyepiece view.
-- Calculated locally with the pinned Astronomy Engine and the existing P2/P3 observer and position interfaces; uses the P5 catalog for named stars, constellation guide stars, and deep-sky objects.
-- A separate bundled background-star dataset (planning target roughly 300–500 stars) and bundled constellation line definitions, each with a researched, recorded source and licence.
-- Shows the horizon, cardinal directions, zenith, stars, constellation lines, visible planets, the Moon, and selected catalog deep-sky objects with a restrained symbol and label system.
-- Follows the existing time selection: the chart uses the same observer and exact selected instant as the rest of the app and updates when that instant changes. It does not mix in current-time alignment candidates or a stored pointing reference.
-- Uses the Bortle setting only as an approximate display aid, never as a promise of what will be seen.
-- Works offline after the first successful load; no chart service, API key, backend, external image request, or runtime AI.
-- Local export of the generated chart as a picture (PNG and/or SVG, to be confirmed); nothing is uploaded.
-- A lightweight custom chart in its own view, not on the dashboard, and not an embedded planetarium engine. No new rendering dependency is pre-approved.
-- No compass, gyroscope, device orientation, camera, or AR; no claim to know local trees, buildings, or other horizon obstructions; the Sun is never an observing target and receives no pointing instructions or facts.
+- **A dedicated Sky Map view** (`#skymap`). It is reached from one secondary button in the home sky card and is never on the dashboard itself. It shows a generated chart of the sky above the saved location at the selected instant:
+  - the horizon, zenith, and N/E/S/W;
+  - 555 background stars and the P5 named stars;
+  - 53 constellation stick figures with names;
+  - the Moon, the planets, and P5 deep-sky objects;
+  - the date and time in the observing zone.
+- **Information beside the chart.** A key, a Bortle note, an accessible text list with plain directions, and credits.
+- **Projection.** Zenith-centred azimuthal equidistant, North up and East on the left. It is documented and explained.
+- **Time and observer.** The chart uses the app's one time selection and observer, through the P2/P3/P5 interfaces. Background stars use the P5 single-slot rule. It is redrawn at most once per frame.
+- **Data.** New bundled files `sky-stars.json` (HYG v4.4) and `sky-constellations.json` (Stellarium “modern”), both CC BY-SA 4.0. They are validated, made by `tools/build-sky-map-data.mjs`, and precached (cache `eots-shell-v9`).
+- **Saving pictures.** SVG and PNG, made on the device, with zone-based file names and attribution, and without coordinates.
 
-**Acceptance gate (outline, to be finalised when P8 is planned)**
+**Acceptance gate**
 
-- [ ] The projection and its azimuth/altitude mapping are documented, and cardinal directions, horizon, and zenith are placed correctly.
-- [ ] Projection distortion is explained in plain language.
-- [ ] Chart positions match the existing calculation interfaces for the same observer and exact selected instant.
-- [ ] The chart updates with the time scrubber and never mixes in current-time candidates or a stored pointing reference.
-- [ ] Background-star and constellation-line data have a recorded source and licence, and are validated before use.
-- [ ] The chart and its data work offline after one successful online load.
-- [ ] Bortle-based display is presented as approximate.
-- [ ] Export produces a valid picture locally, with nothing uploaded.
-- [ ] No Sun target, no device-orientation/compass/AR behavior, and no runtime AI calls.
-- [ ] Both themes and both required viewports have no clipping, overlap, or unreachable controls.
-- [ ] Zero console errors and all automated tests pass.
+- [x] The projection and its azimuth/altitude mapping are documented, and cardinal directions, horizon, and zenith are placed correctly.
+- [x] Projection distortion is explained in plain language.
+- [x] Chart positions match the existing calculation interfaces for the same observer and exact selected instant.
+- [x] The chart updates with the time scrubber and never mixes in current-time candidates or a stored pointing reference.
+- [x] Background-star and constellation-line data have a recorded source and licence, and are validated before use.
+- [x] The chart and its data work offline after one successful online load.
+- [x] Bortle-based display is presented as approximate.
+- [x] Export produces a valid picture locally, with nothing uploaded.
+- [x] No Sun target, no device-orientation/compass/AR behavior, and no runtime AI calls.
+- [x] Both themes and both required viewports have no clipping, overlap, or unreachable controls.
+- [x] Zero console errors and all automated tests pass.
+- [ ] Actual target phone: the Sky Map, scrubbing, and both saves are checked on the phone (the user's manual gate).
 
 ## Definition of done for every phase
 

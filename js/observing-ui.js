@@ -1,5 +1,6 @@
 // The observing views: the time scrubber, the sky list, the pointing-reference status on
-// the home screen, and the object and pointing views (object-view.js, pointing-view.js).
+// the home screen, and the object, pointing, and sky map views (object-view.js,
+// pointing-view.js, sky-map-ui.js).
 // Every calculation comes from the pure modules; this file only renders and wires events.
 
 import { AstronomyError, createObserver } from './astro-core.js';
@@ -25,6 +26,7 @@ import { formatClockInZone, formatTimeInZone } from './time-zone.js';
 import { setUpObjectView } from './object-view.js';
 import { setUpPointingView } from './pointing-view.js';
 import { setUpFacts } from './facts-ui.js';
+import { setUpSkyMap } from './sky-map-ui.js';
 
 const TICK_MS = 30_000;
 const NO_ZONE_TEXT = 'time unknown: set the observing time zone in Settings';
@@ -61,6 +63,7 @@ export function setUpObserving() {
     timePanel: byId('time-panel'),
     homeTimeSlot: byId('home-time-slot'),
     objectTimeSlot: byId('object-time-slot'),
+    skyMapTimeSlot: byId('skymap-time-slot'),
     timeMode: byId('time-mode'),
     timeValue: byId('time-value'),
     timeRelative: byId('time-relative'),
@@ -107,6 +110,8 @@ export function setUpObserving() {
   let observerError = null;
   let snapshot = null;
   let snapshotError = null;
+  // The exact instant the snapshot was calculated for; the sky map uses the same Date.
+  let snapshotInstant = null;
   let frame = 0;
   let started = false;
   // The bundled catalog: loading until app.js hands over the result of loadCatalog.
@@ -145,15 +150,18 @@ export function setUpObserving() {
   function compute() {
     snapshot = null;
     snapshotError = observerError;
+    snapshotInstant = null;
     if (observer === null) return;
+    const selected = selectedInstant(selection);
     try {
       snapshot = skySnapshot({
         observer,
-        selected: selectedInstant(selection),
+        selected,
         rangeStart: rangeStart(selection),
         rangeEnd: rangeEnd(selection),
         catalog,
       });
+      snapshotInstant = selected;
     } catch (error) {
       snapshotError = error;
     }
@@ -177,7 +185,9 @@ export function setUpObserving() {
     observer: () => observer,
     snapshot: () => snapshot,
     snapshotError: () => snapshotError,
+    snapshotInstant: () => (snapshotInstant === null ? null : new Date(snapshotInstant.getTime())),
     catalog: () => catalog,
+    catalogStatus: () => catalogState.status,
     bortleFilter: () => bortleFilter,
     /** Name and reference target for a stable id, or null for an unknown id. */
     objectInfo(id) {
@@ -194,11 +204,14 @@ export function setUpObserving() {
       render();
     },
     goBack: (fallback) => goBack(fallback),
+    /** Asks for a redraw on the next frame (the sky map's data has arrived). */
+    requestRender: () => scheduleRender(),
   };
 
   context.facts = setUpFacts(context);
   const objectView = setUpObjectView(context);
   const pointingView = setUpPointingView(context);
+  const skyMapView = setUpSkyMap(context);
 
   // ---- Time panel
 
@@ -425,6 +438,7 @@ export function setUpObserving() {
     context.facts.renderHome();
     if (route.name === 'object') objectView.render(route.param);
     if (route.name === 'pointing') pointingView.render();
+    if (route.name === 'skymap') skyMapView.render();
   }
 
   // Slider input can arrive faster than the screen redraws. Each frame renders the latest
@@ -497,10 +511,12 @@ export function setUpObserving() {
     /** Called by the router whenever the view changes. */
     routeChanged(next) {
       route = next;
-      const slot = route.name === 'object' ? el.objectTimeSlot : el.homeTimeSlot;
+      const slots = { object: el.objectTimeSlot, skymap: el.skyMapTimeSlot };
+      const slot = slots[route.name] ?? el.homeTimeSlot;
       if (el.timePanel.parentElement !== slot) slot.append(el.timePanel);
       if (route.name === 'object') objectView.reset();
       if (route.name === 'pointing') pointingView.reset();
+      if (route.name === 'skymap') skyMapView.reset();
       render();
     },
   };

@@ -383,6 +383,62 @@ Without a catalog the snapshot is exactly the P3 one.
 - `referenceCandidates(observer, now, catalog)` (`js/pointing-view.js`) is evaluated at the **actual current instant**, never a planned time, because a reference can only be confirmed now. The eligibility, the low marker, the ranking, and the limit of 8 are given in `DATA_SCHEMAS.md` §4.
 - `captureObjectReference(target, observer, now)` accepts an observable-body name or a validated catalog object. Anything else throws `TypeError`; this includes the Sun, a plain object that only looks like a catalog entry, and a star's name given as a string. The function returns `{ mode: 'object', id, kind, body, azimuth, altitude, capturedAtMs }`, captured at `now` with `bodyPosition` or `fixedObjectPosition`. It rejects a target at or below the horizon.
 
-## 17. Future: P8 Night Sky Chart (planned — not started)
+## 17. Implementation (P8): the Sky Map
 
-The owner-approved P8 Sky Map (`PROJECT_SPEC.md` §9) is not implemented and defines no code interface here. When it is built, it must take every position from the existing exact-instant interfaces in this contract (`createObserver`, `bodyPosition`, and the P5 `fixedObjectPosition` in §16, for the same observer and the exact selected instant), keep the navigational azimuth convention of §4, never treat the Sun as a target, and use a documented projection that states how azimuth and altitude map to the two-dimensional chart. The projection, the background-star data, and the constellation lines are open decisions (`OPEN_DECISIONS.md`).
+| Module | Responsibility |
+|---|---|
+| `js/sky-projection.js` | The projection, the direction-letter positions, and dot sizes. Pure. |
+| `js/sky-map-data.js` | Validates and loads `sky-stars.json` and `sky-constellations.json` (`DATA_SCHEMAS.md` §7). |
+| `js/fixed-objects.js` | `skyMapStarPositions(stars, date, observer)`, added in P8. |
+| `js/sky-map.js` | The chart model, label placement, and SVG. Pure: no DOM, storage, network, or astronomy. |
+| `js/sky-map-export.js` | Saving SVG and PNG, with the browser parts passed in. |
+| `js/sky-map-ui.js` | The view. It has no time of its own. |
+
+### Positions
+
+Every position comes from the existing exact-instant interfaces, for the saved observer and the one selected instant (§15):
+
+- **Moon, planets, named stars, and deep-sky objects** are the entries of the P3/P5 sky snapshot (`skySnapshot`), already computed for the sky list. They come from `bodyPosition` and `fixedObjectSky`.
+- **Background stars.** `skyMapStarPositions(stars, date, observer)` uses the single slot `Star1` with the same sequential rule as §9 and §16:
+  1. For each validated star in turn, `DefineStar('Star1', raHours, decDeg, distanceLightYears ?? 1000)`.
+  2. Then `Equator('Star1', date, observer, true, true)` and `Horizon(date, observer, ra, dec, 'normal')`.
+  3. Then the next star is defined.
+
+  It returns `{ hip, azimuth, altitude }` per star, never the slot name. It accepts only records validated by `sky-map-data.js`.
+- **Positions are J2000, and proper motion is not applied.** The largest effect among the 555 stars is 0.027° by 2026 (α Centauri).
+- **Named stars are drawn once.** A background star linked to a P5 named star (`catalogId`) is drawn once, at the snapshot's position for that catalog entry.
+- **Caching.** The view caches the background-star positions for one observer and instant only. Any change recalculates them.
+
+### Projection
+
+The chart is zenith-centred azimuthal equidistant, with geometry `{ cx: 500, cy: 500, R: 440 }` in a 1000-unit square.
+
+For navigational azimuth `az` (§4, clockwise from true North) and altitude `alt` in [0°, 90°]:
+
+```
+r = R · (90° − alt) / 90°
+x = cx − r · sin(az)
+y = cy − r · cos(az)        (SVG y grows downward)
+```
+
+- **Orientation.** North is at the top, South at the bottom, **East on the left**, and West on the right. The chart is the sky as seen looking up; this is the owner's decision for P8.
+- **Altitudes.** The zenith is the centre and the horizon is the circle of radius R. The rule is applied in the model:
+  - An object at altitude ≤ 0° is not drawn.
+  - A non-finite value is never drawn.
+  - `projectHorizontal` returns `null` for altitude < 0 or > 90.
+- **Constellation segments.** A segment is drawn only when both of its stars have altitude > 0°.
+- **Distortion.** Distances from the zenith are true; east–west distances stretch towards the horizon. The view and pictures say so.
+
+### Sun
+
+`OBSERVABLE_BODIES` excludes the Sun, so it never reaches the chart. Neither data file contains it: HYG's “Sol” has no Hipparcos number and is skipped.
+
+### Tests
+
+- **Projection.** The projection matches an independent vector oracle on a 5° grid.
+- **Slot rule.** Recorded engine calls for 30 stars show the strict define → `Equator` → `Horizon` sequence.
+- **Stellarium.** 37 star positions match Stellarium 26.3 within 0.5° on each axis (`tests/stellarium-skymap-reference.json`):
+  - 13 named and 24 background stars;
+  - at Greenwich and Sydney;
+  - the largest difference is 0.017°.
+- **Unchanged.** The P2 and P5 reference files are unchanged.

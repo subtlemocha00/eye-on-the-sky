@@ -52,6 +52,8 @@ Do not place every technical statistic on the dashboard. A user should not need 
 
 As built in P6, a **Tell the Kids** card follows the sky list (§4.12). It is shown with or without a saved location.
 
+As built in P8, the sky card ends with one secondary button, **See it as a sky map**, which opens the Sky Map view (§9). The chart itself is never on the dashboard.
+
 ### 4.2 Location and Settings
 
 - The saved observing location is the default. Do not ask for GPS permission or reacquire location on every load.
@@ -371,7 +373,7 @@ As built (P6; data rules in `DATA_SCHEMAS.md` §2 and §5.4):
 - Version caches; on an app update use `skipWaiting()`, `clients.claim()`, and delete obsolete caches.
 - Present an in-app “Update available — reload” prompt. Do not treat pull-to-refresh as the update mechanism.
 
-**As built (P7).** The cache is `eots-shell-v8`. The worker installs by caching every shell file and the pinned engine (a failed download fails the install, so the current version keeps running), then calls `skipWaiting()`; on activation it deletes every other `eots-` cache and calls `clients.claim()`. It touches only Cache Storage, never local storage. The page's `APP_VERSION` (`js/app-update.js`) must equal the worker's cache name; a test enforces it. The page asks the controlling worker for its version at start-up and whenever the controller changes, and shows the **Update available** banner (with **Reload** and **Later**) only when a worker that is already controlling the page reports a different version, which means the new version is installed and cached. The first install, a page with no worker, and an unchanged version never show it. The banner appears once per new version; **Later** hides it until a newer version arrives, and the new version is used the next time the app opens. The app reloads only when **Reload** is pressed, once. When the user returns to the app it asks the browser to check for a new worker at most once an hour, and not while offline; there is no polling, version endpoint, or server.
+**As built (P7; cache name updated in P8).** The cache is `eots-shell-v9` (it was `eots-shell-v8` in P7). P8 added the two Sky Map data files and five Sky Map modules to the precached files; the lifecycle below is unchanged. The worker installs by caching every shell file and the pinned engine (a failed download fails the install, so the current version keeps running), then calls `skipWaiting()`; on activation it deletes every other `eots-` cache and calls `clients.claim()`. It touches only Cache Storage, never local storage. The page's `APP_VERSION` (`js/app-update.js`) must equal the worker's cache name; a test enforces it. The page asks the controlling worker for its version at start-up and whenever the controller changes, and shows the **Update available** banner (with **Reload** and **Later**) only when a worker that is already controlling the page reports a different version, which means the new version is installed and cached. The first install, a page with no worker, and an unchanged version never show it. The banner appears once per new version; **Later** hides it until a newer version arrives, and the new version is used the next time the app opens. The app reloads only when **Reload** is pressed, once. When the user returns to the app it asks the browser to check for a new worker at most once an hour, and not while offline; there is no polling, version endpoint, or server.
 - After the first successful load, airplane-mode use must support accurate sky positions, pointing instructions, darkness/twilight, facts, catalog details, and saved settings. Weather alone may be stale or unavailable, with visible status.
 
 ## 7. Data and persistence
@@ -386,18 +388,96 @@ See `DATA_SCHEMAS.md` for the JSON and storage contracts. All storage reads and 
 - Runtime AI, chat, generative summaries, or inference APIs.
 - User accounts, sync service, backend, or home-network service.
 - Paid astronomy/weather APIs or features requiring an API key.
-- A full planetarium engine or a detailed interactive planetarium; the app is a practical observing companion. The lightweight generated **Sky Map** chart described in §9 is an owner-approved future enhancement (P8), not part of V1 through P7.
+- A full planetarium engine or a detailed interactive planetarium; the app is a practical observing companion. The lightweight generated **Sky Map** chart described in §9 was added in P8 as a chart, not as an interactive planetarium.
 
-## 9. Planned enhancement: P8 Night Sky Chart (approved direction, not started)
+## 9. Sky Map (P8 Night Sky Chart)
 
-The owner has approved a future **Sky Map** view as P8, after P7. Nothing of it is implemented. The feature direction below is decided; the implementation choices listed in `OPEN_DECISIONS.md` are not.
+The **Sky Map** view (`#skymap`) generates a chart of the sky above the observing location for the selected instant. It is a mathematical projection of the calculated sky: not a photograph, not a photorealistic eyepiece view, and not an AI-generated or artistically approximated image.
 
-- A dedicated view, not on the dashboard, that generates a mathematically accurate two-dimensional chart of the sky for the saved observing location and the selected instant. It is a mathematical projection of the calculated sky: not a photograph, not a photorealistic eyepiece view, and not an AI-generated or artistically approximated image.
-- Calculated locally with the pinned Astronomy Engine and the existing observer and position interfaces, using the same observer and exact selected instant as the rest of the app, and updating when that instant changes. It does not mix the selected-time chart with current-time alignment candidates or a stored pointing reference.
-- Shows the horizon, cardinal directions, zenith, stars, constellation lines, visible planets, the Moon, and selected catalog deep-sky objects, with a restrained symbol and label system. Named stars, constellation guide stars, and deep-sky objects come from the P5 catalog; a separate bundled background-star dataset (planning target roughly 300–500 stars) and bundled constellation line definitions are added only with a researched and recorded source and licence.
-- The projection and its azimuth/altitude mapping are documented, and projection distortion is explained to the user.
-- The Bortle setting is used only as an approximate display aid, never as a guarantee of what the eye or telescope will show.
-- Works offline after the first successful load: no chart service, API key, backend, external image request, or runtime AI.
-- The chart can be exported as a picture (PNG and/or SVG, to be confirmed), generated locally; the location and chart are never uploaded.
-- A lightweight custom implementation is preferred over embedding a planetarium engine; no new rendering dependency is pre-approved.
-- No compass, gyroscope, device orientation, camera, or AR to orient the chart; no claim to know local trees, buildings, or other horizon obstructions; the Sun is never an observing target and receives no pointing instructions or facts.
+### What it shows
+
+- **Directions and guides.**
+  - The horizon circle.
+  - The zenith.
+  - Dashed 30° and 60° altitude circles.
+  - N, E, S, and W.
+- **Stars.**
+  - The 555 background stars of `sky-stars.json`.
+  - The P5 named stars. Each is drawn once, at its catalog position.
+- **Constellations.** The 53 constellation stick figures of `sky-constellations.json`, with their Latin names.
+- **Solar system.** The Moon and every planet above the horizon.
+- **Deep-sky objects.** The P5 deep-sky objects, as dashed circles labelled “M42”, “NGC 869”, and so on.
+- **The Sun.** Never drawn, labelled, or listed.
+- **Outside the chart.** Below the chart are:
+  - a date and time label in the observing zone;
+  - a key;
+  - a Bortle note;
+  - a text list of the Moon, planets, named stars, and deep-sky objects, with plain directions (for example “Jupiter: 30° up, toward the south-west”) and Moon wash-out notes;
+  - the names of the figures drawn;
+  - saving;
+  - credits.
+
+### Projection
+
+The chart is zenith-centred azimuthal equidistant. Distance from the centre is proportional to zenith distance: `r = R·(90° − alt)/90°`.
+
+North is at the top. **East is on the left** and West on the right. This is the owner's choice: the chart reads as when you look up, like a planisphere held overhead.
+
+The mapping is `x = cx − r·sin(az)`, `y = cy − r·cos(az)`, with the navigational azimuth (`ASTRONOMY_CONTRACT.md` §17). The view and every picture say that shapes stretch towards the edge.
+
+### Time and observer
+
+The chart uses the app's one time selection (the P3 time panel moves into the view) and the saved observer.
+
+- Moon, planet, and catalog positions come from the same sky snapshot as the sky list.
+- Background stars are calculated for the exact same instant.
+- Moving the slider redraws the chart at most once per frame.
+- A location change recalculates the chart. A zone-only change alters only the labels and file names.
+- No Alignment Target or stored pointing reference is shown.
+
+### Symbols and Bortle
+
+- **Dot sizes.** A dot's size follows magnitude: 7 units at magnitude −1.5 down to 1.2 units at 5.5, clamped outside that range. The sizes are illustrative.
+- **Labels.** Labels never overlap. They are placed in this order: directions, Moon and planets, named stars (brightest first), deep-sky objects, then constellation names. A label that would collide is left out of the chart but stays in the text list.
+- **Bortle filter.** With the filter on, the P5 helpers decide (`bortleVisibility`):
+  - Background stars fainter than the naked-eye limit are drawn faded at 30% opacity. They are never removed.
+  - Named stars and deep-sky objects that the sky list hides are not drawn either, and the note says how many.
+  - The Moon and planets are never hidden.
+  - The key and note call it an estimate.
+
+### Saving a picture
+
+**Save as SVG** saves the chart's own self-contained SVG, 1000 × 1480. **Save as PNG** draws that SVG onto a canvas on the device, giving 1600 × 2368, and checks that the result really is a PNG before offering it.
+
+- **Contents.** Each picture contains:
+  - the title;
+  - the date, time, and zone;
+  - the chart;
+  - the key;
+  - the note;
+  - the three attribution lines.
+
+  It never contains the coordinates.
+- **File name.** `eye-on-the-sky-sky-map_YYYY-MM-DD_HHmm`, in the observing zone.
+- **Without a zone.** Saving is disabled until a zone is set.
+- **Messages.** Success and every failure get an honest status message:
+  - the browser can't save files;
+  - the PNG can't be made;
+  - the SVG can't be saved.
+
+### Data, offline, and errors
+
+Both data files are precached and validated strictly (`DATA_SCHEMAS.md` §7). Their provenance and licences are in `docs/SKY_MAP_DATA_SOURCES.md`.
+
+- **Missing star data.** There is no chart, and a plain message is shown.
+- **Missing figures.** The stars are drawn without lines, and a note says so.
+- **Missing catalog.** The chart is drawn without named objects, and a note says so.
+
+The view makes no forecast request and writes nothing to storage.
+
+### Not included
+
+- No compass, gyroscope, device orientation, camera, or AR.
+- No claim to know trees, buildings, or other obstructions.
+- No new dependency.
+- No network use beyond the app's own files.

@@ -172,7 +172,11 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `fact-selection.test.mjs` | P6: subjects, the exact → constellation → General chain for every body and catalog object, unknown targets and empty pools, the Sun on every path, the dashboard's highest-object rule on a real sky, no repeats and per-pool exhaustion with a seeded random source, and the display text. |
 | `fact-history.test.mjs` | P6: the `eots.seenfacts.v1` record, session scoping through `sessionStorage`, reload in the same session, corrupt and tampered records, unavailable storage, and no writes to other keys. |
 | `wake-lock.test.mjs` | P7: Keep the screen on, with a fake Wake Lock API and document. Unsupported API, off by default, enable and request, duplicate prevention, disable and release, release when hidden, reacquire when visible, a lock released by the system, request and release failures, no unhandled rejections, the status text for every state, corrupt or unavailable storage, and other settings preserved. |
-| `app-update.test.mjs` | P7: the real `sw.js` run with recording stand-ins (v8 and its file list, install order ending in `skipWaiting`, a failed install, activation deleting only obsolete `eots-` caches then claiming, no storage access, the version reply). `APP_VERSION` equals the cache name. The update watcher with real `MessageChannel` replies: first install, no update, one prompt per new version, a new worker already controlling at start-up, older worker, silent or failing workers, stale answers, and the hourly check limit. The banner: hidden at first, shown once, Reload runs once, Later. |
+| `app-update.test.mjs` | P7: the real `sw.js` run with recording stand-ins (v9 since P8, and its file list, install order ending in `skipWaiting`, a failed install, activation deleting only obsolete `eots-` caches then claiming, no storage access, the version reply). `APP_VERSION` equals the cache name. The update watcher with real `MessageChannel` replies: first install, no update, one prompt per new version, a new worker already controlling at start-up, older worker, silent or failing workers, stale answers, and the hourly check limit. The banner: hidden at first, shown once, Reload runs once, Later. |
+| `sky-projection.test.mjs` | P8: the projection against an independent vector oracle on a 5° grid, the zenith, horizon, and N/E/S/W (East on the left), equidistance, azimuth wrap, null for below-horizon and non-finite values, and dot sizes. |
+| `sky-map-data.test.mjs` | P8: both data files' versions, sources, commits, and CC BY-SA 4.0 licences against `tools/build-sky-map-data.mjs` and `SKY_MAP_DATA_SOURCES.md`; no `western_SnT` and no artwork; the count, real numbers, order, the selection rule, and no Sun; each P5 star linked once within 5″; strict validation and duplicates; and loader failures (network, HTTP, invalid JSON, invalid data, timeout, figures missing). |
+| `sky-map.test.mjs` | P8: background stars equal to direct engine calls; 30 stars in strict slot order; the 1000 ly fallback; 37 positions against Stellarium (`stellarium-skymap-reference.json`); named stars once at P5 positions; the Moon and planets equal to `bodyPosition`; the exact instant and a 0.5 s change; north and south; a zone-only versus a location change; partial figures; no Sun at any hour; Bortle classes 1–9 at the boundary; P5 rules for named and deep-sky objects; non-overlapping labels; well-formed, finite, self-contained SVG; the export's contents and no coordinates; file names in the zone; and the time label. |
+| `sky-map-export.test.mjs` | P8: the PNG signature check; the SVG file; saving SVG and PNG with a recording stand-in (1600 × 2368 canvas, URLs released); and every failure path (unsupported, SVG blob, decode, no context, no blob, wrong type, wrong bytes, read failure, canvas error), each with an honest message and nothing offered. |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -603,13 +607,100 @@ These run in Chrome 159 against a real static server, with the Open-Meteo stand-
 - In airplane mode after one online load: app shell, sky calculations, catalog, facts, saved location and settings, and Help work; weather shows its saved age or unavailable.
 - Check key screens outdoors at the telescope for readability, reachable controls, and no clipping.
 
-## 14. Future: P8 Night Sky Chart test outline (planned — no tests exist yet)
+## 14. P8 tests: the Sky Map
 
-P8 is planned and not started; none of these tests exists or has run. When P8 is built, its tests should cover at least:
+### P8 unit tests (Node)
 
-- **Projection and directions.** The documented projection maps azimuth and altitude correctly: the zenith at the centre (or wherever the projection puts it), the horizon at its edge, North, East, South, and West where the navigational convention (`ASTRONOMY_CONTRACT.md` §4) places them, and known positions round-tripping within a stated tolerance.
-- **Exact instant and time scrubber.** Chart positions equal the existing calculation results for the same observer and exact selected instant, and the chart follows the scrubber, with no current-time alignment candidates or stored pointing reference mixed in.
-- **Offline assets.** The chart, its star data, and its constellation lines load from the service worker after one online load, and malformed bundled data is rejected safely.
-- **Visibility display.** Below-horizon objects are handled as documented, and Bortle-based display is presented as approximate.
-- **Export.** Exported pictures are valid files of the chosen formats and sizes, generated locally with no network request.
-- **No Sun target.** The Sun is never drawn as a target, labelled for pointing, or given a fact.
+The files are listed in §8. The suite runs 525 tests, all passing. 102 of them are new in P8:
+
+| File | Tests |
+|---|---|
+| `sky-projection.test.mjs` | 8 |
+| `sky-map-data.test.mjs` | 17 |
+| `sky-map.test.mjs` | 63, including the 37 Stellarium comparisons |
+| `sky-map-export.test.mjs` | 14 |
+
+- **Projection oracle.** The oracle shares no formula with `projectHorizontal`. It builds the East-North-Up unit vector, takes the zenith distance from `acos(up)`, and takes the chart direction from the normalised horizontal part, with the chart's +x as West and +y as South.
+- **Stellarium reference** (`stellarium-skymap-reference.json`). It was generated from Stellarium 26.3's own output by the script `eots-p8.ssc`, kept beside the P5 script in Stellarium's scripts folder, and converted by a program.
+  - **Settings.** The same as P2 and P5: `setObserverLocation`, `setDate(…, "utc")`, time rate 0, refraction on at 1013 mbar and 15 °C.
+  - **Identity.** Each star is looked up in Stellarium by name or `HIP n`, and Stellarium's reply confirms the same Hipparcos number.
+  - **Coverage.** 13 named and 24 background stars, magnitudes −1.44 to 6.65, all directions, at Greenwich (2026-12-22 21:00Z) and Sydney (2026-12-05 11:30Z).
+  - **Tolerance: 0.5° on each axis.** That is the P2/P5 gate, and less than 2.5 of 1000 chart units. Any wrong star, day, hour, or sign error moves a star by degrees. The largest measured difference is 0.017°; proper motion accounts for at most 0.03°.
+  - **P2 and P5 references.** Their values and tolerances are unchanged.
+- **Harness changes** (documented, each limited to P8 facts):
+  - `app-update.test.mjs`: v8 → v9 in the cache-name and file-list checks.
+    - The required files gain the two sky data files.
+    - The activation test now expects v6, v7, and v8 deleted.
+    - The banner test is no longer tied to one version number: it uses `${APP_VERSION}-next`.
+  - `facts.test.mjs`: `eots-shell-v9`.
+  - `weather.test.mjs`: the fetch allowlist adds `js/sky-map-data.js`.
+    - The test also checks that its only addresses are the two relative data files, with no `https`.
+    - The five Sky Map modules are added to the modules that must never load weather.
+
+### P8 browser checks (Chrome, static server)
+
+These run in Chrome 159 against a real static server and the real service worker, with the Open-Meteo stand-in and a fixed clock. Downloads are captured with `Browser.setDownloadBehavior` (`allowAndName`), and the names the app chose are read from Chrome's download events. 78 checks pass.
+
+- **Online (48).**
+  - **First install.** `eots-shell-v9` holds every listed file, including all seven P8 files, and nothing from `tools/`.
+  - **Route.** The home button opens `#skymap`, with its title and focus on its heading, and the one time panel moves into the view.
+  - **Correct chart.** The chart matches positions calculated independently in the page: every star dot, the Moon, and every planet.
+    - Checked at 21:00Z, at +60 min, and after a burst of 12 slider moves. The burst is drawn once, for the last instant only.
+    - Also checked after a time is chosen on Home, after **Now**, and after browser back and forward.
+  - **Label and accessibility.** The date and time label is in the observing zone. The chart is an accessible image with a title and description and takes no focus. The text list and figure names are present. N/E/S/W appear, with East on the left. The legend and the Bortle-off note are shown. The credits link to HYG, Stellarium, and CC BY-SA.
+  - **Performance.** A scrub frame (slider input → frame → paint), measured over 30 steps in the same run on Home and on the Sky Map.
+    - **Gates.** The Sky Map median must be at most 1.5× Home's, at 1× and 4× CPU, and under 100 ms unthrottled.
+    - **Final runs.** Sky Map medians of 29–53 ms unthrottled and 161–165 ms at 4×. Ratios to Home were 1.07–1.43.
+    - **Per stage at 4×.** The P3/P5 snapshot takes 118 ms. The Sky Map's own work is about 60 ms: stars 27 ms, model and SVG 5 ms, DOM 27 ms.
+    - **Why the gate is relative.** An earlier absolute gate (400 ms at 4×) failed once at 421 ms under machine load. Home, as in P7, measured 267 ms at 4× in the same conditions.
+  - **PNG.** The status names the file. A real PNG is saved as `…_2026-12-22_2100.png`, with the IHDR chunk, 1600 × 2368, and 638 colours (not blank).
+  - **SVG.** DOMParser reads it without error at 1000 × 1480. It holds the title, time and zone, key, note, and the three attribution lines, and has no external content, coordinates, or Sun.
+  - **No side effects.** Over two separate windows of Sky Map use, the Sky Map makes no forecast request and writes nothing to storage.
+  - **Location change.** A new location typed in Settings gives the chart for the new observer.
+  - **Zone-only change.** It gives identical dots, a new label, and a `_2026-12-23_0800` file name.
+  - **Keyboard.** A tab order of 6 to 14 stops, none inside the chart, each with a visible ring.
+  - **Themes.** In dark and in red night mode (switched with the real toggle), every chart and key colour is a theme colour. The night picture differs from the dark one. Layout and palette pass at 390 × 844 and 768 × 1024.
+  - **Bortle 9.** Fainter stars are faded, not removed. The Moon and planets are all drawn, and the key says “an estimate”.
+  - **Network audit.** Only the app, the pinned engine, and the forecast stand-in. Zero console errors.
+- **Offline (10).**
+  - With the server stopped and DNS blocked, every response, including both data files, comes from the service worker.
+  - The same chart is drawn, in night colours.
+  - PNG and SVG save.
+  - Layouts and palettes pass, with zero errors.
+- **Failures (14), each simulated on its own:**
+  - **Star data missing or damaged:** a plain message, no chart, saving disabled.
+  - **Lines missing (404):** stars drawn, no lines, a note.
+  - **Catalog missing:** stars and planets drawn, a note.
+  - **PNG cannot be made:** an honest message suggesting SVG, nothing downloaded, and SVG still works.
+  - **No `download` support:** both buttons disabled, a screenshot suggested.
+  - **No zone:** saving disabled with the reason.
+  - **No location:** a prompt, with no chart, key, list, saving, or time panel.
+  - Layout and palette pass; no unexpected errors.
+- **Upgrade from the real P7 build (6).** `git archive` of `53df7e1` (v8) is served with saved data, then replaced by P8.
+  - v9 activates, v8 is deleted, and every file is cached.
+  - Location, settings, the weather record, and fact history are byte-for-byte unchanged.
+  - There is no false prompt.
+  - The Sky Map works at once, with night mode and the saved Bortle class.
+- **P7 checks (92) and P0–P6 regressions (595), all passing.**
+  - The earlier harnesses run as P8 copies. Only the cache name changes (v9), and the P2 copy's exact shell count gains the seven P8 files. Every change is counted exactly by the script that makes the copies; no check was removed or relaxed.
+  - The P7 update lifecycle now runs v9 → v10 → v11 → a broken v12 → a fixed v13.
+
+**Chrome behaviour seen while testing.**
+
+- With `Browser.setDownloadBehavior` set to `allow`, a second download with the same name overwrites the first. The harness therefore uses `allowAndName`.
+- Chrome's component updater can drop its own `.crx` file into the download folder. That is not a page request.
+
+### P8 manual checks on the phone (Android)
+
+The owner completes these; they are not claimed as passed by the automated runs.
+
+1. After the update deploys, install or open the new version. The P7 update experience works, and the Sky Map action is present.
+2. Open the Sky Map at the saved observing location. The N/E/S/W orientation makes sense.
+3. The current and selected times are labelled in the observing time zone.
+4. Scrub the time slider. Stars, constellations, the Moon, planets, and deep-sky objects move consistently without visible lag.
+5. Check constellation lines, object markers, names, the legend, and the Bortle display in both themes.
+6. In red night mode outdoors, dim the phone. The chart stays readable, with no bright or white flashes.
+7. Save both SVG and PNG. Open or share the files from Android. Both images are valid and legible and include the date and time and the attribution.
+8. Load the app once online, then turn on airplane mode and reopen the Sky Map. The chart and all bundled data work offline.
+9. Change the observing location: the chart updates to the new sky. Change only the time zone: positions do not change for the same instant.
+10. At the telescope, compare a few obvious star, constellation, and planet directions with the real sky. This is a practical orientation check, not a replacement for the independent numerical astronomy fixtures.

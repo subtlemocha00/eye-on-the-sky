@@ -1,4 +1,4 @@
-// Hash-based views (#settings, #help, #pointing, #object/<id>). Hash changes never reach
+// Hash-based views (#settings, #help, #pointing, #skymap, #object/<id>). Hash changes never reach
 // the network or the service worker, so every view works offline, and the Android back
 // button moves between views naturally.
 
@@ -7,6 +7,7 @@ const VIEWS = {
   settings: { id: 'view-settings', title: 'Settings — Eye on the Sky' },
   help: { id: 'view-help', title: 'What does this mean? — Eye on the Sky' },
   pointing: { id: 'view-pointing', title: 'Telescope pointing — Eye on the Sky' },
+  skymap: { id: 'view-skymap', title: 'Sky map — Eye on the Sky' },
   object: { id: 'view-object', title: 'Sky object — Eye on the Sky', param: true },
 };
 

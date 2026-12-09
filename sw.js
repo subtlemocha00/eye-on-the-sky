@@ -13,7 +13,7 @@
 // Only Cache Storage is touched: localStorage and sessionStorage are never cleared.
 
 const CACHE_PREFIX = 'eots-';
-const SHELL_CACHE = 'eots-shell-v8';
+const SHELL_CACHE = 'eots-shell-v9';
 const CURRENT_CACHES = [SHELL_CACHE];
 
 // Pinned exactly; keep in step with the <script> tag in index.html.
@@ -28,6 +28,8 @@ const SHELL_FILES = [
   './css/app.css',
   './catalog.json',
   './facts.json',
+  './sky-constellations.json',
+  './sky-stars.json',
   './js/theme-boot.js',
   './js/app.js',
   './js/app-update.js',
@@ -53,6 +55,11 @@ const SHELL_FILES = [
   './js/router.js',
   './js/settings.js',
   './js/sky.js',
+  './js/sky-map.js',
+  './js/sky-map-data.js',
+  './js/sky-map-export.js',
+  './js/sky-map-ui.js',
+  './js/sky-projection.js',
   './js/storage.js',
   './js/theme.js',
   './js/time-selection.js',

@@ -319,13 +319,18 @@ test('only js/weather.js talks to the weather service, and the scrubber and view
   assert.deepEqual(Object.keys(sources).filter((file) => /open-meteo/i.test(code(file))), ['weather.js']);
   // P5: the bundled catalog is also fetched, but only from its own relative URL.
   // P6: the bundled facts are fetched the same way, only from their own relative URL.
-  assert.deepEqual(Object.keys(sources).filter((file) => /fetch\(/.test(code(file))), ['catalog.js', 'facts.js', 'weather.js']);
+  // P8: the bundled Sky Map star and constellation files are fetched the same way.
+  assert.deepEqual(Object.keys(sources).filter((file) => /fetch\(/.test(code(file))), ['catalog.js', 'facts.js', 'sky-map-data.js', 'weather.js']);
   assert.match(sources['catalog.js'], /export const CATALOG_URL = '\.\/catalog\.json';/);
   assert.doesNotMatch(code('catalog.js'), /https?:/, 'the catalog is never fetched from another site');
   assert.match(sources['facts.js'], /export const FACTS_URL = '\.\/facts\.json';/);
   assert.doesNotMatch(code('facts.js'), /https?:/, 'the facts are never fetched from another site');
+  assert.match(sources['sky-map-data.js'], /export const SKY_STARS_URL = '\.\/sky-stars\.json';/);
+  assert.match(sources['sky-map-data.js'], /export const SKY_CONSTELLATIONS_URL = '\.\/sky-constellations\.json';/);
+  assert.doesNotMatch(code('sky-map-data.js'), /https?:/, 'the sky map data is never fetched from another site');
   for (const file of ['observing-ui.js', 'object-view.js', 'pointing-view.js', 'sky.js', 'time-selection.js', 'pointing.js', 'pointing-reference.js', 'router.js',
-    'catalog.js', 'fixed-objects.js', 'bortle.js', 'moon-interference.js', 'facts.js', 'fact-selection.js', 'fact-history.js', 'facts-ui.js']) {
+    'catalog.js', 'fixed-objects.js', 'bortle.js', 'moon-interference.js', 'facts.js', 'fact-selection.js', 'fact-history.js', 'facts-ui.js',
+    'sky-map.js', 'sky-map-data.js', 'sky-map-export.js', 'sky-map-ui.js', 'sky-projection.js']) {
     assert.doesNotMatch(sources[file], /weather|outlook|tonight-ui/, file);
   }
   for (const file of ['astro-core.js', 'astro-events.js', 'twilight.js']) {

@@ -356,7 +356,7 @@ Written by `js/fact-history.js`, which writes only this key.
 - Each key is read, validated, and written independently: a corrupt location never discards valid settings, and vice versa. Saving a location writes only `eots.location.v1`; saving a setting writes only `eots.settings.v1`.
 - When a write fails, the change still applies for the current session and the interface says plainly that it could not be saved on this device.
 - Never persist the actual GPS permission state as if it were a location source; store only the location and its acquisition source.
-- An app update changes only Cache Storage. The service worker never reads, migrates, or clears any key above, so location, settings, the weather record, and seen facts carry over unchanged (verified for the P6 `eots-shell-v7` → P7 `eots-shell-v8` upgrade).
+- An app update changes only Cache Storage. The service worker never reads, migrates, or clears any key above, so location, settings, the weather record, and seen facts carry over unchanged (verified for the P6 `eots-shell-v7` → P7 `eots-shell-v8` upgrade, and the P7 `eots-shell-v8` → P8 `eots-shell-v9` upgrade). The Sky Map (P8) reads the location and settings and writes no key.
 
 ## 6. Initial safe defaults
 
@@ -368,3 +368,71 @@ These defaults are proposed to ensure first-load behavior is predictable; they c
 - Wake lock: off until explicitly enabled.
 - Unknown elevation: 0 metres.
 - No saved location: show setup instructions and allow manual entry; do not invent coordinates.
+
+## 7. Sky Map data (P8)
+
+There are two bundled, read-only files, served from the app root and precached by the service worker. They are made by `tools/build-sky-map-data.mjs` from pinned sources; provenance, licences, and the selection rule are in `docs/SKY_MAP_DATA_SOURCES.md`.
+
+The app never writes them, and nothing about the Sky Map is stored. They are separate from `catalog.json`, which is unchanged: the new stars are not catalog objects and never appear in the sky list.
+
+### `sky-stars.json`
+
+```json
+{
+  "version": 1,
+  "source": "HYG Stellar Database v4.4, astronexus (codeberg.org/astronexus/hyg), commit 53e3df…; subset and conversion by Eye on the Sky",
+  "license": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+  "stars": [
+    {"hip": 32349, "raHours": 6.752481, "decDeg": -16.71612, "mag": -1.44, "distanceLightYears": 8.6, "catalogId": "sirius"},
+    {"hip": 89341, "raHours": 18.229392, "decDeg": -21.05883, "mag": 3.84, "distanceLightYears": null}
+  ]
+}
+```
+
+The file holds 555 stars, sorted by magnitude and then Hipparcos number.
+
+| Field | Rule |
+|---|---|
+| `hip` | Integer 1–120416, the Hipparcos number. Unique. |
+| `raHours` | Number in [0, 24), J2000. |
+| `decDeg` | Number in [−90, 90], J2000. |
+| `mag` | Number in [−2, 20], apparent visual magnitude. |
+| `distanceLightYears` | Required. Either `null` (unknown; 1000 ly is used for the calculation only) or a number ≥ 1. |
+| `catalogId` | Optional. The `id` of the P5 `type: "star"` catalog entry for the same star. Unique. |
+
+### `sky-constellations.json`
+
+```json
+{
+  "version": 1,
+  "source": "Stellarium sky culture “modern”, Stellarium's team (github.com/Stellarium/stellarium), commit aadc38f…; subset by Eye on the Sky",
+  "license": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+  "constellations": [
+    {"abbr": "And", "name": "Andromeda", "lines": [[677, 3092, 5447], [9640, 5447, 4436, 3881]]}
+  ]
+}
+```
+
+The file holds 53 figures and 546 segments.
+
+| Field | Rule |
+|---|---|
+| `abbr` | The IAU three-letter abbreviation (`/^[A-Z][A-Za-z]{2}$/`). Unique. |
+| `name` | The Latin name, non-blank, at most 40 characters. |
+| `lines` | A non-empty list of polylines. Each is at least two Hipparcos numbers; consecutive numbers are joined. Every number must be a star in `sky-stars.json`. |
+
+### Validation (`js/sky-map-data.js`)
+
+Validation is strict, non-coercing, and non-mutating, as for the catalog.
+
+- **Unknown fields.** A field outside the tables above invalidates the record.
+- **No coercion.** A string `"1.5"` is not a number. A missing `distanceLightYears` is invalid, not `null`.
+- **Frozen copies.** Valid records become frozen copies. Only those copies are accepted by `skyMapStarPositions`.
+- **Invalid records** are dropped and reported with `console.warn`.
+- **Duplicates.** When a `hip`, `catalogId`, or `abbr` appears more than once, every copy is dropped.
+- **Incomplete figures.** A figure with any endpoint missing from the validated stars is dropped whole, so no half-drawn pattern appears.
+
+**File-level failures.** These are a wrong `version`, a missing `source` or `license`, a missing list, invalid JSON, an HTTP error, a network failure, or a 10-second timeout.
+
+- For the star file, any of these means no chart is drawn. The view says why, and the rest of the app is unaffected.
+- For the figures file, the stars are still drawn, without lines, and a note says so.

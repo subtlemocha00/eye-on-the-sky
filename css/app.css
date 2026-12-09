@@ -1414,6 +1414,58 @@ h1 {
   color: var(--text);
 }
 
+/* Sky map: the chart fills the card's width and keeps its square shape. */
+
+.sky-map-link {
+  margin-bottom: 20px;
+}
+
+.sky-map-chart:empty {
+  display: none;
+}
+
+.sky-map-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sky-map-legend,
+.sky-map-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sky-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.legend-symbol {
+  flex: none;
+  width: 28px;
+  height: 24px;
+}
+
+.sky-map-summary li {
+  padding-left: 14px;
+  border-left: 2px solid var(--border);
+}
+
+.sky-map-credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* Update available: shown at the top of every view, in the page flow, so it covers nothing. */
 
 .update-banner {
