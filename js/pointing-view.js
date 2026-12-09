@@ -133,7 +133,17 @@ export function setUpPointingView(ctx) {
     }
     for (const [index, candidate] of positions.entries()) {
       const row = el.candidates.children[index];
-      row.querySelector('.choice-detail').textContent = `${candidate.label} · ${directionCue(candidate)} · ${formatRawPosition(candidate)}`;
+      // The raw position stays on one line, so “AZ” is never separated from its value, and the
+      // separator before it stays with the cue's last word, so a line never starts with “·”.
+      const cue = directionCue(candidate);
+      const cut = cue.lastIndexOf(' ') + 1;
+      const lastWord = document.createElement('span');
+      lastWord.className = 'nowrap';
+      lastWord.textContent = `${cue.slice(cut)} ·`;
+      const raw = document.createElement('span');
+      raw.className = 'nowrap';
+      raw.textContent = formatRawPosition(candidate);
+      row.querySelector('.choice-detail').replaceChildren(`${candidate.label} · ${cue.slice(0, cut)}`, lastWord, ' ', raw);
       const low = row.querySelector('.choice-warning');
       low.hidden = !candidate.marginal;
       low.textContent = candidate.marginal ? 'Low in the sky: haze, trees, or buildings may hide it' : '';

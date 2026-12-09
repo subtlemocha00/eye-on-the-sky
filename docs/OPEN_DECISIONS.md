@@ -4,7 +4,16 @@ Keep this file current. Do not silently invent values for an unresolved product 
 
 ## Required before the affected phase
 
-No items are currently open. Item 1 (the facts source file) was resolved by the owner for P6, and item 2 (the numeric weather verdict thresholds) for P4; both are listed under Confirmed decisions.
+Item 1 (the facts source file) was resolved by the owner for P6, and item 2 (the numeric weather verdict thresholds) for P4; both are listed under Confirmed decisions. Nothing blocks P7.
+
+**Before P8 (Night Sky Chart).** The feature direction is owner-approved (Confirmed decisions; `PROJECT_SPEC.md` §9). These implementation choices are still open and must be researched, decided, and recorded during P8 planning; none of them is decided yet:
+
+1. **Projection.** Which sky projection to use (for example stereographic or azimuthal equidistant centred on the zenith), its orientation, how azimuth and altitude map to the chart, and how its distortion is explained to the user.
+2. **Background-star dataset.** The source, its licence and attribution requirements, the magnitude limit, and the exact count (planning target roughly 300–500 stars). No catalogue may be bundled without a recorded source and a licence that allows it.
+3. **Constellation lines.** The source of the line definitions, its licence, and how lines map to catalog and background stars.
+4. **Rendering.** Canvas, SVG, or both.
+5. **Export.** The picture formats (PNG and/or SVG) and the file name.
+6. **Labels and display rules.** Which objects are labelled, magnitude-to-symbol rules, and how the Bortle setting affects what is drawn, presented as approximate.
 
 ## Confirmed decisions
 
@@ -22,6 +31,11 @@ No items are currently open. Item 1 (the facts source file) was resolved by the 
 - Use fixed reference coordinates for development tests; do not embed the user's home coordinates in source code.
 - Observing-location time zone (decided before P1): use the phone/browser's IANA time zone as a provisional fallback, label it explicitly as the device time zone, and let the user manually specify the observing location's IANA time zone. Never silently imply that the device time zone is verified for the observing location. A manual zone persists with the location, is reset to the device fallback when the coordinates are replaced, and is never overwritten by any later automatic resolver; a later approved resolver may replace only the provisional device value. No zone is inferred from coordinates or fetched from a network service. Details: `DATA_SCHEMAS.md` §5.1.
 - No runtime AI, no backend, no local server dependency, no framework, and no build step.
+- P7 choices (as built; details in `PROJECT_SPEC.md` §4.13 and §6). Owner review is welcome on any of these:
+  - The P2 development diagnostic was removed entirely rather than kept behind a flag.
+  - The update prompt is a banner in the page with **Reload** and **Later**; **Later** hides it until a newer version arrives. When the user returns to the app it checks for a new version at most once an hour.
+  - Browsers that name a zero-offset zone “GMT+0” have it shown as “GMT”; this is display text only.
+- P8 Night Sky Chart: the owner approved the feature direction, a dedicated, locally generated, offline Sky Map with local picture export, as a future phase after P7 (`PROJECT_SPEC.md` §9, `BUILD_PHASES.md` P8). The implementation choices are still open; see “Before P8” above.
 - P5 catalog and alignment choices (as built; details in `DATA_SCHEMAS.md` §3–§4 and `docs/CATALOG_SOURCES.md`):
   - **Catalog contents.**
     - Constellations are represented by one real guide star (`anchorStar`).

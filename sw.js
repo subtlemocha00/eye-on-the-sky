@@ -1,10 +1,19 @@
 // Eye on the Sky service worker. Served from the site root so it controls the whole app.
 //
 // Caches are versioned: change SHELL_CACHE whenever a cached file changes, so the
-// new worker installs a fresh copy and removes the old cache when it activates.
+// new worker installs a fresh copy and removes the old cache when it activates. Change
+// APP_VERSION in js/app-update.js to the same value (a test checks that they match).
+//
+// Update lifecycle: a new version caches every file below and the pinned engine first; only
+// then does it call skipWaiting(). On activation it deletes the obsolete eots- caches and
+// calls clients.claim(). An open page asks the worker in charge for its version (the message
+// handler at the end) and, when it differs from the page's own, offers “Update available —
+// reload” (js/app-update.js); the page is never reloaded automatically. If any file fails to
+// download, the install fails and the current version stays in charge.
+// Only Cache Storage is touched: localStorage and sessionStorage are never cleared.
 
 const CACHE_PREFIX = 'eots-';
-const SHELL_CACHE = 'eots-shell-v7';
+const SHELL_CACHE = 'eots-shell-v8';
 const CURRENT_CACHES = [SHELL_CACHE];
 
 // Pinned exactly; keep in step with the <script> tag in index.html.
@@ -21,8 +30,8 @@ const SHELL_FILES = [
   './facts.json',
   './js/theme-boot.js',
   './js/app.js',
+  './js/app-update.js',
   './js/astro-core.js',
-  './js/astro-diagnostics.js',
   './js/astro-events.js',
   './js/bortle.js',
   './js/bortle-ui.js',
@@ -50,6 +59,9 @@ const SHELL_FILES = [
   './js/time-zone.js',
   './js/tonight-ui.js',
   './js/twilight.js',
+  './js/update-ui.js',
+  './js/wake-lock.js',
+  './js/wake-lock-ui.js',
   './js/weather.js',
   './js/weather-cache.js',
   './js/weather-controller.js',
@@ -156,5 +168,13 @@ self.addEventListener('fetch', (event) => {
 
   if (SHELL_URLS.has(request.url)) {
     event.respondWith(cacheFirst(request));
+  }
+});
+
+// A page asks which version this worker is, to tell whether it is running older code.
+self.addEventListener('message', (event) => {
+  const port = event.ports && event.ports[0];
+  if (port && event.data !== null && typeof event.data === 'object' && event.data.type === 'eots-version') {
+    port.postMessage({ type: 'eots-version', version: SHELL_CACHE });
   }
 });

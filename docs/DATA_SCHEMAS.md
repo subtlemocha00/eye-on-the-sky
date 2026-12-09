@@ -224,6 +224,8 @@ Use namespaced, versioned keys:
 |---|---|
 | `eots.location.v1` | Latitude, longitude, elevation, acquisition source (`gps` or `manual`), timestamp, and the observing time-zone identifier with its provenance. See §5.1. |
 | `eots.settings.v1` | Night-mode state, Bortle filter enabled state, Bortle class, and wake-lock enabled state. See §5.2. |
+| `eots.weather.v1` | Last-good Open-Meteo response, fetch timestamp, and response time-zone metadata. See §5.3. |
+| `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. See §5.4. |
 
 ### 5.1 Location record (`eots.location.v1`)
 
@@ -278,17 +280,15 @@ Time-zone rules (owner decision; see `OPEN_DECISIONS.md`):
 | Field | Type | Default | Rule |
 |---|---|---|---|
 | `nightMode` | boolean | `false` | Deep-red palette when `true`. |
-| `bortleEnabled` | boolean | `false` | Stored for P5; no control yet. |
-| `bortleClass` | integer or null | absent | When present, an integer `1`–`9` (or `null`). No class is invented. Stored for P5. |
-| `wakeLockEnabled` | boolean | `false` | Stored for P7; no control yet. |
+| `bortleEnabled` | boolean | `false` | Set by the Bortle filter switch in Settings (P5). |
+| `bortleClass` | integer or null | absent | When present, an integer `1`–`9` (or `null`). No class is invented. Set by the Bortle class control in Settings (P5). |
+| `wakeLockEnabled` | boolean | `false` | Set by **Keep the screen on** in Settings (P7). It records the user's choice only; whether a lock is actually held is never stored. |
 
 - Each known field is validated on its own; an invalid value falls back to its default without affecting the others.
 - A write re-reads the record and changes only the requested field. Valid known fields and properties this version does not recognize are preserved; invalid known fields are dropped (their defaults already apply).
 - Only deliberate changes are written. Fields that were never chosen are not filled in with defaults.
 - The P0 record shape (`{"nightMode": true}`) is already valid under this schema; no migration is needed.
 - `js/theme-boot.js` reads `nightMode` before first paint using the same rule (a plain object with `nightMode === true`); an automated test keeps the two readers consistent.
-| `eots.weather.v1` | Last-good Open-Meteo response, fetch timestamp, and response time-zone metadata. |
-| `eots.seenfacts.v1` | Session-scoped seen fact IDs grouped by target. See §5.4. |
 
 ### 5.3 Weather record (`eots.weather.v1`)
 
@@ -356,6 +356,7 @@ Written by `js/fact-history.js`, which writes only this key.
 - Each key is read, validated, and written independently: a corrupt location never discards valid settings, and vice versa. Saving a location writes only `eots.location.v1`; saving a setting writes only `eots.settings.v1`.
 - When a write fails, the change still applies for the current session and the interface says plainly that it could not be saved on this device.
 - Never persist the actual GPS permission state as if it were a location source; store only the location and its acquisition source.
+- An app update changes only Cache Storage. The service worker never reads, migrates, or clears any key above, so location, settings, the weather record, and seen facts carry over unchanged (verified for the P6 `eots-shell-v7` → P7 `eots-shell-v8` upgrade).
 
 ## 6. Initial safe defaults
 

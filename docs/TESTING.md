@@ -146,12 +146,12 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 
 | File | Covers |
 |---|---|
-| `storage.test.mjs`, `settings.test.mjs`, `location.test.mjs`, `time-zone.test.mjs`, `theme-boot.test.mjs` | P1: guarded storage, settings and location records, validation, time-zone rules, and DST display formatting. |
+| `storage.test.mjs`, `settings.test.mjs`, `location.test.mjs`, `time-zone.test.mjs`, `theme-boot.test.mjs` | P1: guarded storage, settings and location records, validation, time-zone rules, and DST display formatting. P7 added the “GMT+0” → “GMT” display mapping to `time-zone.test.mjs`. |
 | `astro-core.test.mjs` | Observer construction and rejection, the documented `Equator`/`Horizon` arguments, the azimuth convention, normalization, illumination, and Sun exclusion. |
 | `astro-events.test.mjs` | Rise/set found and not-found cases, culmination by hour angle, the 10-minute sampling fallback, and no culmination time when a body stays below the horizon. |
 | `twilight.test.mjs` | The −6°, −12° and −18° thresholds, dusk/dawn direction and order, high-latitude missing crossings, the Southern Hemisphere, and the Sun used only in `js/twilight.js`. |
 | `astro-time.test.mjs` | Exact-instant invariance, including across machine time zones, and display in the observing zone across the Toronto, London and Sydney DST changes and a local/UTC date boundary. |
-| `astro-diagnostics.test.mjs` | The diagnostic shows only with `?astroDebug=1` on a localhost origin. |
+| `astro-diagnostics.test.mjs` | Since P7: the P2 development diagnostic stays removed. The file is absent; no module imports it; no shipped file mentions it or its `astroDebug` flag; the service worker does not precache it; and no `console.log`, `debug`, `info`, `trace`, `table`, or `dir` call remains in `js/`. (In P2–P6 it tested the diagnostic's localhost-only gate.) |
 | `stellarium.test.mjs` | Moon, Jupiter and Saturn against independent Stellarium values in `stellarium-reference.json`, with azimuth and altitude each asserted within 0.5°. |
 | `pointing.test.mjs` | P3: ΔAZ/ΔALT arithmetic, wraparound, the 180° tie, True North wording in every quadrant and at the boundaries, object-reference wording, display rounding, and the copied text. |
 | `pointing-reference.test.mjs` | P3: confirmation-time capture, the fixed mechanical reference while scrubbing, rebasing, below-horizon rejection, the Sun, no storage writes, and reference candidates. |
@@ -171,6 +171,8 @@ The astronomy tests run the real engine, not a stub. `tests/astronomy-engine.mjs
 | `facts.test.mjs` | P6: the versioned facts file, 165 records, unique permanent ids in the approved scheme, exact target and category counts, the content hash against the P5 source, strict non-coercing validation, duplicate ids, the old plain-array shape rejected, loading failures, and the service-worker precache list. |
 | `fact-selection.test.mjs` | P6: subjects, the exact → constellation → General chain for every body and catalog object, unknown targets and empty pools, the Sun on every path, the dashboard's highest-object rule on a real sky, no repeats and per-pool exhaustion with a seeded random source, and the display text. |
 | `fact-history.test.mjs` | P6: the `eots.seenfacts.v1` record, session scoping through `sessionStorage`, reload in the same session, corrupt and tampered records, unavailable storage, and no writes to other keys. |
+| `wake-lock.test.mjs` | P7: Keep the screen on, with a fake Wake Lock API and document. Unsupported API, off by default, enable and request, duplicate prevention, disable and release, release when hidden, reacquire when visible, a lock released by the system, request and release failures, no unhandled rejections, the status text for every state, corrupt or unavailable storage, and other settings preserved. |
+| `app-update.test.mjs` | P7: the real `sw.js` run with recording stand-ins (v8 and its file list, install order ending in `skipWaiting`, a failed install, activation deleting only obsolete `eots-` caches then claiming, no storage access, the version reply). `APP_VERSION` equals the cache name. The update watcher with real `MessageChannel` replies: first install, no update, one prompt per new version, a new worker already controlling at start-up, older worker, silent or failing workers, stale answers, and the hourly check limit. The banner: hidden at first, shown once, Reload runs once, Later. |
 
 The azimuth oracle is spherical geometry, independent of the code under test:
 
@@ -530,3 +532,84 @@ These run in Chrome 159 against a real static server. Open-Meteo is answered by 
 - Tap through several facts on an object and on the dashboard, and check that none repeats until the pool is used up.
 - Read facts aloud in the red theme in the dark.
 - Use airplane mode after one online load, and check that facts still appear.
+
+## 13. P7 tests: Wake Lock, updates, offline hardening, and polish
+
+### P7 unit tests (Node)
+
+The files are listed in §8.
+
+- **Keep the screen on** (`wake-lock.test.mjs`, 22 tests). A fake Wake Lock API records every request and release, and a fake document controls visibility.
+  - An unsupported API (missing, or without `request`) reports “unsupported” and requests nothing.
+  - Off by default: nothing is requested at start-up unless `wakeLockEnabled` is saved as `true`.
+  - Turning it on requests exactly one `screen` lock. Repeated taps while a request is pending never start a second request or hold two locks.
+  - Turning it off releases the held lock, and a lock that arrives after the switch was turned off is released at once.
+  - Hidden releases the lock; visible requests one new lock only when the switch is on. A lock that arrives while hidden is released.
+  - A lock released by the system, or one that arrives already released, is reported as released and is not re-requested until the user returns.
+  - A refused request and a failing release are reported with a plain status, and no unhandled rejection occurs.
+  - The status text for every state. Corrupt or unavailable storage: the switch works for the session, and the status says the choice could not be saved. Turning it on and off keeps every other setting and unknown fields.
+- **Updates** (`app-update.test.mjs`, 21 tests).
+  - The real `sw.js` runs against recording stand-ins for `caches`, `fetch`, and the worker scope. It checks the v8 cache name and file list (every module in `js/`, both data files, no diagnostic), the install order (shell files with `cache: 'reload'`, then the pinned engine with its integrity hash, then `skipWaiting`), a failed download failing the install without `skipWaiting`, activation deleting only obsolete `eots-` caches before `clients.claim`, no storage access in the worker's code, and the version reply on a `MessageChannel` port (other messages ignored).
+  - `APP_VERSION` in `js/app-update.js` equals the worker's cache name.
+  - The watcher, with workers that answer through a real `MessageChannel`. Covered: no service worker support; the first install (no controller, then one) shows nothing; the same version shows nothing; a different version shows the prompt once, and again only for a later version; a new worker already in control when the page starts is detected; a worker older than the page is still reported; silent, throwing, and `null` workers show nothing; an answer from a worker that is no longer in control is ignored; and `check()` asks the browser at most once an hour and never while offline.
+  - The banner: hidden at first; shown once however often it is asked; **Reload** reloads exactly once and disables both buttons; **Later** hides it and announces when the update applies, and a newer version shows it again.
+- **Removal guard** (`astro-diagnostics.test.mjs`, rewritten). P7 removed the P2 development diagnostic, so its gate tests no longer had anything to test. The file now checks that the diagnostic stays removed and that no debug logging remains in `js/`.
+- **Harness updates.** `facts.test.mjs` checks for `eots-shell-v8` instead of `v7`. `time-zone.test.mjs` adds the “GMT+0” display mapping and its unchanged cases (“GMT+1”, “GMT+11”, “GMT+05:30”, named zones), and checks London winter (“GMT”), London summer, and Sydney.
+
+### P7 browser checks (Chrome, static server)
+
+These run in Chrome 159 against a real static server, with the Open-Meteo stand-in and a fixed clock. A Chrome start-up script records wake-lock requests and releases and can make the API unavailable, refuse a request, or fail a release. A tab switch hides the page for real.
+
+- **Online (40 checks).**
+  - First install: the worker takes control with no update prompt and no reload. The cache is `eots-shell-v8` only and holds every app file, both data files, and the pinned engine; the diagnostic is neither cached nor served, and `?astroDebug=1` shows the normal app. A reload with no new version shows no prompt.
+  - London winter times read “GMT”, including the weather age label.
+  - Keep the screen on: off by default with nothing requested; an accessible switch; on requests one screen lock and saves through the settings layer, keeping other settings; rapid taps never hold two locks; Space and Enter toggle it with focus kept; hidden releases and visible reacquires, three times, never two at once; a reload with it saved requests it again; off releases it and returning requests nothing.
+  - Unsupported API, refused request, and failed release each give the right Settings state and status, with nothing thrown.
+  - Help explains Tell the Kids, Keep the screen on, offline use, updates, and zone names.
+  - Settings, the unsupported state, and Help with every entry open: no overflow, clipping, overlap, covered or small targets at 390 × 844 and 768 × 1024, and only palette colours in both themes.
+  - Network audit (only the app, the pinned engine, and the forecast stand-in) and zero console errors or unhandled rejections.
+- **Offline (12 checks).** With the server stopped and DNS blocked: every response comes from the service worker; the sky list, darkness window, and facts work; the saved wake-lock preference holds a lock; night mode applies before use; returning to the app makes no update check and shows no banner; weather is labelled saved or unavailable, never live; Help opens; layouts and palettes pass; zero console errors.
+- **Upgrade from the real P6 build (8 checks).** `git archive` of the P6 commit is served first, with a location, settings (night mode, a Bortle class, the wake-lock preference), a weather record, and fact history saved. The P7 build then replaces it: v8 activates, the v7 cache is deleted, and every P7 file is cached. Location, settings, the weather record, and fact history are byte-for-byte unchanged. Night mode and the Bortle class apply; the first P7 page shows no false prompt; the saved wake-lock preference now holds a lock; Tell the Kids works; zero console errors.
+
+  Under P6 code there is no update prompt, so the P6 → P7 change itself applies silently, as P6 did. The first prompt can appear for the release after P7.
+- **Update lifecycle (32 checks).** Four later versions of the working tree are made (v9, v10, v11 with a file missing, v12), each with both version constants changed and its own file times, as a deployment would have.
+  - Returning within the hour makes no check; returning two hours later makes one.
+  - When the prompt appears, the new version's cache is already complete, and activation then deletes the old cache. The prompt (“Update available”, Reload, Later) is a polite live region; nothing reloads by itself; the page still runs the old code until **Reload**.
+  - No duplicate prompt after more time and another check. The prompt shows above home, Settings, and details, passes layout at both viewports and both palettes, and sits just before the view's first control in keyboard order, with visible focus.
+  - Reload opens the new version with no prompt. Location, settings, weather cache, fact history, and session are byte-for-byte unchanged, and the wake-lock preference applies again.
+  - Later hides the prompt without reloading, and the next launch opens the new version.
+  - A version with a missing file fails to install: no prompt, no reload, the current version stays in charge with its complete cache, and the app keeps working. The fixed version then prompts, and its activation deletes every older cache, including the empty cache the failed install left.
+  - An unreachable server during the check shows no prompt. Offline relaunch after the updates runs the latest version from its cache, with user data intact and zero console errors.
+
+- **P0–P6 regressions (595 checks, all passing).** The earlier harnesses are re-run as P7 copies with these changes, each counted exactly by the script that makes the copies:
+  - service-worker cache v8, and in the shell-file lists `js/astro-diagnostics.js` replaced by the four P7 modules;
+  - in the P2 harness, the checks that expected the development diagnostic now expect it to be absent: `?astroDebug=1` shows the normal home, and the module is never requested. Checks that only read the panel's text (the saved location not shown, fixture zones used, values to 4 dp) had nothing left to read and were removed. The astronomy checks are unchanged: Chrome and Node give the same results for the three fixed sites, online and offline; the saved location becomes an observer; and the Sun is rejected.
+
+  The P6 upgrade check still starts from P5 (v6), now upgrading to v8. The P2 Stellarium fixtures and the P5 fixed-object reference fixtures run unchanged in the Node suite, with their values and tolerances as committed.
+- **Visual audit.** Full-page screenshots of home, Settings, Help, pointing, and details in both themes at 390 and 768 pixels wide, before and after the changes. Fixed in P7: “GMT+0” labels, “AZ” wrapping away from its value and a line starting with “·” in Alignment Target rows, a gap above and a divider below the last row of About it, and Help's “center” spelling (now “centre”, as elsewhere). Reduced motion was already respected: the only transition, the switch's, runs only when the user has no reduced-motion preference.
+
+**Chrome behaviour observed while testing.**
+
+- Chrome switches the page's controller when the new worker starts activating, after its install (and so its cache) is complete, and just before its activate handler deletes the old cache.
+- A failed install leaves an empty cache under the new name. It is not deleted from inside the worker, because the worker cannot safely tell it from an install still in progress. The next successful activation deletes it.
+- Chrome may skip an update check made soon after its previous one, and also checks on its own when a tab is used again. The tests assert what the app does, not when Chrome checks.
+- Python's `http.server` answers conditional requests by Last-Modified to the second, so the test versions are given distinct file times.
+
+### P7 manual checks on the phone
+
+- After the deploy following P7, the **Update available** banner appears; **Reload** opens the new version with location, settings, saved forecast, and preferences kept. (The P6 → P7 change itself applies without a prompt.)
+- Turn on **Keep the screen on** and check that the screen stays on; turn it off and check the status line. Switch to another app and back, and check that it applies again.
+- Check home, the sky list, details, Bortle controls, the Moon warning, pointing, and facts in both themes.
+- In airplane mode after one online load: app shell, sky calculations, catalog, facts, saved location and settings, and Help work; weather shows its saved age or unavailable.
+- Check key screens outdoors at the telescope for readability, reachable controls, and no clipping.
+
+## 14. Future: P8 Night Sky Chart test outline (planned — no tests exist yet)
+
+P8 is planned and not started; none of these tests exists or has run. When P8 is built, its tests should cover at least:
+
+- **Projection and directions.** The documented projection maps azimuth and altitude correctly: the zenith at the centre (or wherever the projection puts it), the horizon at its edge, North, East, South, and West where the navigational convention (`ASTRONOMY_CONTRACT.md` §4) places them, and known positions round-tripping within a stated tolerance.
+- **Exact instant and time scrubber.** Chart positions equal the existing calculation results for the same observer and exact selected instant, and the chart follows the scrubber, with no current-time alignment candidates or stored pointing reference mixed in.
+- **Offline assets.** The chart, its star data, and its constellation lines load from the service worker after one online load, and malformed bundled data is rejected safely.
+- **Visibility display.** Below-horizon objects are handled as documented, and Bortle-based display is presented as approximate.
+- **Export.** Exported pictures are valid files of the chosen formats and sizes, generated locally with no network request.
+- **No Sun target.** The Sun is never drawn as a target, labelled for pointing, or given a fact.

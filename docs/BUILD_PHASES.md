@@ -178,16 +178,47 @@ Each phase must leave the application runnable. Implement one phase at a time. D
 
 **Acceptance gate**
 
-- [ ] Wake lock is optional, feature-detected, reacquires after visibility change, and fails gracefully.
-- [ ] Update prompt appears for a new service-worker version and reloads into the new app version.
-- [ ] Airplane-mode test passes after one successful online load for app shell, calculations, catalog, facts, and saved settings.
-- [ ] Weather is marked stale/unavailable correctly offline.
-- [ ] Dark-red palette applies consistently to every UI component.
-- [ ] 390 × 844 and 768 × 1024 viewports have no clipping, overlap, or unreachable controls.
+- [x] Wake lock is optional, feature-detected, reacquires after visibility change, and fails gracefully.
+- [x] Update prompt appears for a new service-worker version and reloads into the new app version.
+- [x] Airplane-mode test passes after one successful online load for app shell, calculations, catalog, facts, and saved settings.
+- [x] Weather is marked stale/unavailable correctly offline.
+- [x] Dark-red palette applies consistently to every UI component.
+- [x] 390 × 844 and 768 × 1024 viewports have no clipping, overlap, or unreachable controls.
 - [ ] Actual target phone is tested outdoors at the telescope.
+- [x] No Sun target, no device-orientation/compass/AR behavior, and no runtime AI calls.
+- [x] Zero console errors and all automated tests pass.
+- [x] No placeholders, TODOs, unused files, or temporary debug artifacts remain.
+
+## P8 — Night Sky Chart (planned — not started)
+
+The owner has approved this feature direction as a future enhancement after P7. It is not part of P7: no P8 code, data, screen, route, control, or test exists yet, and every item below is unchecked. The implementation choices listed in `OPEN_DECISIONS.md` (projection, star and constellation-line data and their licences, Canvas vs SVG, export formats, label rules) are still open.
+
+**Preliminary scope**
+
+- A dedicated **Sky Map** view that generates a mathematically accurate two-dimensional chart of the sky for the saved observing location and the selected instant. It is a generated chart, not an AI-generated or artistically approximated image, and not a photograph or eyepiece view.
+- Calculated locally with the pinned Astronomy Engine and the existing P2/P3 observer and position interfaces; uses the P5 catalog for named stars, constellation guide stars, and deep-sky objects.
+- A separate bundled background-star dataset (planning target roughly 300–500 stars) and bundled constellation line definitions, each with a researched, recorded source and licence.
+- Shows the horizon, cardinal directions, zenith, stars, constellation lines, visible planets, the Moon, and selected catalog deep-sky objects with a restrained symbol and label system.
+- Follows the existing time selection: the chart uses the same observer and exact selected instant as the rest of the app and updates when that instant changes. It does not mix in current-time alignment candidates or a stored pointing reference.
+- Uses the Bortle setting only as an approximate display aid, never as a promise of what will be seen.
+- Works offline after the first successful load; no chart service, API key, backend, external image request, or runtime AI.
+- Local export of the generated chart as a picture (PNG and/or SVG, to be confirmed); nothing is uploaded.
+- A lightweight custom chart in its own view, not on the dashboard, and not an embedded planetarium engine. No new rendering dependency is pre-approved.
+- No compass, gyroscope, device orientation, camera, or AR; no claim to know local trees, buildings, or other horizon obstructions; the Sun is never an observing target and receives no pointing instructions or facts.
+
+**Acceptance gate (outline, to be finalised when P8 is planned)**
+
+- [ ] The projection and its azimuth/altitude mapping are documented, and cardinal directions, horizon, and zenith are placed correctly.
+- [ ] Projection distortion is explained in plain language.
+- [ ] Chart positions match the existing calculation interfaces for the same observer and exact selected instant.
+- [ ] The chart updates with the time scrubber and never mixes in current-time candidates or a stored pointing reference.
+- [ ] Background-star and constellation-line data have a recorded source and licence, and are validated before use.
+- [ ] The chart and its data work offline after one successful online load.
+- [ ] Bortle-based display is presented as approximate.
+- [ ] Export produces a valid picture locally, with nothing uploaded.
 - [ ] No Sun target, no device-orientation/compass/AR behavior, and no runtime AI calls.
+- [ ] Both themes and both required viewports have no clipping, overlap, or unreachable controls.
 - [ ] Zero console errors and all automated tests pass.
-- [ ] No placeholders, TODOs, unused files, or temporary debug artifacts remain.
 
 ## Definition of done for every phase
 

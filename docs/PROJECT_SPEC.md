@@ -63,6 +63,8 @@ As built in P6, a **Tell the Kids** card follows the sky list (§4.12). It is sh
 - Observing time zone: a newly saved location uses the device's IANA time zone as a provisional fallback, visibly labelled “Device time zone — provisional” with a note that it may differ from the observing location's zone. The user can enter the observing location's IANA Region/City zone (for example `America/Toronto`); a valid entry is labelled “Observing time zone — set manually” and takes precedence. Fixed UTC offsets are not accepted. If the browser cannot provide a valid zone, show it as not set and ask for one; never assume UTC. New coordinates reset a manual zone to the device fallback; an elevation-only edit does not. The zone is never inferred from coordinates or fetched from a network service. Observing times are always formatted with this explicit zone, never silently mixed with the device's implicit zone. See `DATA_SCHEMAS.md` §5.1.
 - Settings include night mode, Bortle filter, and optional wake lock.
 - Include an accessible Help / “What does this mean?” section with short definitions and practical explanations for at least: altitude, azimuth, apparent magnitude, Bortle scale, civil/nautical/astronomical twilight, astronomical darkness, culmination, Moon illumination, Moon interference, alignment reference, delta-AZ, and delta-ALT.
+- As built (P7): Help also explains time zone abbreviations, and a **Using the app** section covers Tell the Kids, Keep the screen on, using the app offline, and updates.
+- As built (P7): some browsers name a zero-offset zone “GMT+0” (for example Europe/London in winter). Displayed times show it as “GMT”. This changes only the label text after formatting; the zone used for every calculation and for formatting is unchanged, and other offsets such as GMT+1 or GMT+11 are shown as the browser writes them.
 
 ### 4.3 Sky list
 
@@ -342,6 +344,14 @@ As built (P6; data rules in `DATA_SCHEMAS.md` §2 and §5.4):
 - Reacquire after `visibilitychange` when the document becomes visible, if the user setting remains enabled.
 - Show a simple active/inactive state.
 
+#### As built (P7)
+
+- Settings → **Screen** has a **Keep the screen on** switch. It is off by default and saved as `wakeLockEnabled` through the settings layer, which keeps every other setting (`DATA_SCHEMAS.md` §5.2). Nothing is requested until the user turns it on.
+- Only a `screen` lock is requested and at most one lock is held or requested at a time. It is released when the switch is turned off or the page is hidden, and requested again when the page becomes visible while the switch is on.
+- A status line reports what the browser actually did: off, on, asking, released by the phone (for example battery saver), or not allowed. A refused request or a failed release is reported in plain words and never becomes an unhandled rejection. A lock the phone releases while the app is showing is not re-requested until the user returns to the app.
+- Without browser support the switch is not shown; the setting title remains with a plain explanation that the phone's usual timeout applies, and the rest of the app works normally.
+- If the preference cannot be saved, the switch still works for the session and the status line says the choice will reset next time.
+
 ## 5. Visual and interaction requirements
 
 - Modern, polished, uncluttered visual language.
@@ -360,6 +370,8 @@ As built (P6; data rules in `DATA_SCHEMAS.md` §2 and §5.4):
 - Network-first with cached fallback for weather. As built in P4, this is done by the app (`eots.weather.v1`, §4.9); the service worker leaves forecast requests to the network.
 - Version caches; on an app update use `skipWaiting()`, `clients.claim()`, and delete obsolete caches.
 - Present an in-app “Update available — reload” prompt. Do not treat pull-to-refresh as the update mechanism.
+
+**As built (P7).** The cache is `eots-shell-v8`. The worker installs by caching every shell file and the pinned engine (a failed download fails the install, so the current version keeps running), then calls `skipWaiting()`; on activation it deletes every other `eots-` cache and calls `clients.claim()`. It touches only Cache Storage, never local storage. The page's `APP_VERSION` (`js/app-update.js`) must equal the worker's cache name; a test enforces it. The page asks the controlling worker for its version at start-up and whenever the controller changes, and shows the **Update available** banner (with **Reload** and **Later**) only when a worker that is already controlling the page reports a different version, which means the new version is installed and cached. The first install, a page with no worker, and an unchanged version never show it. The banner appears once per new version; **Later** hides it until a newer version arrives, and the new version is used the next time the app opens. The app reloads only when **Reload** is pressed, once. When the user returns to the app it asks the browser to check for a new worker at most once an hour, and not while offline; there is no polling, version endpoint, or server.
 - After the first successful load, airplane-mode use must support accurate sky positions, pointing instructions, darkness/twilight, facts, catalog details, and saved settings. Weather alone may be stale or unavailable, with visible status.
 
 ## 7. Data and persistence
@@ -374,4 +386,18 @@ See `DATA_SCHEMAS.md` for the JSON and storage contracts. All storage reads and 
 - Runtime AI, chat, generative summaries, or inference APIs.
 - User accounts, sync service, backend, or home-network service.
 - Paid astronomy/weather APIs or features requiring an API key.
-- A detailed interactive planetarium/star-chart canvas; the app is a practical observing companion, not a full planetarium.
+- A full planetarium engine or a detailed interactive planetarium; the app is a practical observing companion. The lightweight generated **Sky Map** chart described in §9 is an owner-approved future enhancement (P8), not part of V1 through P7.
+
+## 9. Planned enhancement: P8 Night Sky Chart (approved direction, not started)
+
+The owner has approved a future **Sky Map** view as P8, after P7. Nothing of it is implemented. The feature direction below is decided; the implementation choices listed in `OPEN_DECISIONS.md` are not.
+
+- A dedicated view, not on the dashboard, that generates a mathematically accurate two-dimensional chart of the sky for the saved observing location and the selected instant. It is a mathematical projection of the calculated sky: not a photograph, not a photorealistic eyepiece view, and not an AI-generated or artistically approximated image.
+- Calculated locally with the pinned Astronomy Engine and the existing observer and position interfaces, using the same observer and exact selected instant as the rest of the app, and updating when that instant changes. It does not mix the selected-time chart with current-time alignment candidates or a stored pointing reference.
+- Shows the horizon, cardinal directions, zenith, stars, constellation lines, visible planets, the Moon, and selected catalog deep-sky objects, with a restrained symbol and label system. Named stars, constellation guide stars, and deep-sky objects come from the P5 catalog; a separate bundled background-star dataset (planning target roughly 300–500 stars) and bundled constellation line definitions are added only with a researched and recorded source and licence.
+- The projection and its azimuth/altitude mapping are documented, and projection distortion is explained to the user.
+- The Bortle setting is used only as an approximate display aid, never as a guarantee of what the eye or telescope will show.
+- Works offline after the first successful load: no chart service, API key, backend, external image request, or runtime AI.
+- The chart can be exported as a picture (PNG and/or SVG, to be confirmed), generated locally; the location and chart are never uploaded.
+- A lightweight custom implementation is preferred over embedding a planetarium engine; no new rendering dependency is pre-approved.
+- No compass, gyroscope, device orientation, camera, or AR to orient the chart; no claim to know local trees, buildings, or other horizon obstructions; the Sun is never an observing target and receives no pointing instructions or facts.

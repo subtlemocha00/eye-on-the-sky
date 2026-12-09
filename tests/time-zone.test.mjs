@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatTimeInZone, isValidTimeZone, normalizeTimeZone, timeZoneInputError } from '../js/time-zone.js';
+import { displayZoneNames, formatTimeInZone, isValidTimeZone, normalizeTimeZone, timeZoneInputError } from '../js/time-zone.js';
 
 test('valid Region/City IANA zones are accepted', () => {
   for (const zone of ['America/Toronto', 'Europe/London', 'Australia/Sydney', 'America/Argentina/Buenos_Aires', 'America/Port-au-Prince', 'Asia/Kolkata']) {
@@ -47,4 +47,27 @@ test('formatting across the Europe/London and Australia/Sydney transitions', () 
   // Sydney leaves daylight saving on 2026-04-05 at 03:00 AEDT (16:00 UTC on 4 April).
   assert.equal(shown('2026-04-04T15:59:00Z', 'Australia/Sydney', 'en-AU'), 'Sun, 2:59 am AEDT');
   assert.equal(shown('2026-04-04T16:00:00Z', 'Australia/Sydney', 'en-AU'), 'Sun, 2:00 am AEST');
+});
+
+// P7: Chrome 159 writes a zero offset as "GMT+0"; it is shown as "GMT". Display only.
+test('a whole "GMT+0" zone name is shown as "GMT", and nothing else changes', () => {
+  assert.equal(displayZoneNames('Tue, 9:00 PM GMT+0'), 'Tue, 9:00 PM GMT');
+  assert.equal(displayZoneNames('GMT+0'), 'GMT');
+  for (const unchanged of [
+    'Tue, 9:00 PM GMT', 'Wed, 8:00 AM GMT+11', 'Wed, 10:00 PM GMT+1', 'Tue, 2:30 AM GMT+05:30',
+    'Tue, 9:00 PM GMT+0:30', 'Tue, 4:00 PM EST', 'Tue, 9:00 PM GMT-3', 'Tue, 9:00 PM UTC',
+  ]) {
+    assert.equal(displayZoneNames(unchanged), unchanged);
+  }
+});
+
+test('London winter times read GMT and summer times keep their offset; the instant is unchanged', () => {
+  const winter = new Date('2026-12-22T21:00:00Z');
+  const summer = new Date('2026-07-22T21:00:00Z');
+  const london = formatTimeInZone(winter, 'Europe/London', 'en-US');
+  assert.equal(london, 'Tue, 9:00 PM GMT');
+  assert.doesNotMatch(london, /GMT\+0\b/);
+  assert.match(formatTimeInZone(summer, 'Europe/London', 'en-US'), /^Wed, 10:00 PM (BST|GMT\+1)$/);
+  assert.equal(formatTimeInZone(winter, 'Australia/Sydney', 'en-US'), 'Wed, 8:00 AM GMT+11');
+  assert.equal(winter.toISOString(), '2026-12-22T21:00:00.000Z');
 });

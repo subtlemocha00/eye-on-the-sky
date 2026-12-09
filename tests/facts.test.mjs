@@ -254,7 +254,7 @@ test('loadFacts never rejects: network, missing file, HTTP, JSON, schema, and ti
 
 test('the service worker precaches facts.json and every app module, under a new cache version', async () => {
   const sw = await readText('../sw.js');
-  assert.match(sw, /const SHELL_CACHE = 'eots-shell-v7';/);
+  assert.match(sw, /const SHELL_CACHE = 'eots-shell-v8';/); // v7 in P6; P7 moved to v8.
   const listed = new Set([...sw.matchAll(/^\s*'(\.\/[^']*)',$/gm)].map((match) => match[1]));
   assert.ok(listed.has('./facts.json'));
   assert.ok(listed.has('./catalog.json'));

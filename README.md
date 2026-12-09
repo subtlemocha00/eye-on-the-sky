@@ -13,6 +13,9 @@ Eye on the Sky helps a family decide when to observe, find worthwhile objects, u
 - **Establish a pointing reference:** choose either a physical True North reference or a bright celestial object recommended by the app. Object mode supports relative telescope movements from one confirmed object to the next.
 - **Learn together:** show curated astronomy facts and short object notes, with a child-friendly “Tell the Kids” interaction.
 - **Keep working offline:** astronomical calculations, the bundled catalog, facts, and the app shell work offline after the first successful load. Weather is the only core feature that needs a network connection.
+- **Stay awake at the telescope:** an optional **Keep the screen on** setting stops the screen locking while the app is open, where the browser supports it.
+
+**Planned, not yet available:** a generated **Sky Map** chart of the sky for your location and chosen time, with picture export, is approved as a future phase (P8). It is not part of the current app.
 
 ## Design principles
 
@@ -100,7 +103,8 @@ The production deployment flow is:
 1. Push the approved code to the GitHub repository's `main` branch.
 2. Vercel builds/serves the repository as a static site, with the repository root as the output directory and no build command.
 3. Vercel automatically deploys the new production version over HTTPS.
-4. The service worker detects the new app version and presents an in-app update prompt. Users should use that prompt rather than relying on pull-to-refresh as an update mechanism.
+4. The next time the app is opened, or when the user returns to it (checked at most once an hour), the browser downloads and caches the new version in the background. An **Update available** banner then offers **Reload**; **Later** keeps the current screen, and the new version is used the next time the app opens. The app never reloads by itself, and location, settings, and the saved forecast are kept. Use the banner rather than pull-to-refresh as the update mechanism.
+5. Each release must change the cache name in `sw.js` (`SHELL_CACHE`) and `APP_VERSION` in `js/app-update.js` to the same new value; an automated test checks that they match.
 
 No secrets or API keys are required for the planned V1 integrations. Do not add server functions or environment-dependent runtime services without explicit approval.
 

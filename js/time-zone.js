@@ -61,15 +61,26 @@ export function getDeviceTimeZone() {
   }
 }
 
+/**
+ * Some browsers (Chrome 159 and later) write a zero offset from Greenwich as "GMT+0" where
+ * earlier versions wrote "GMT"; both name the same offset, so the plainer "GMT" is shown. Only
+ * a whole "GMT+0" word changes: "GMT+1", "GMT+11", "GMT+05:30", and names such as "EST" are
+ * shown as the browser gives them. This is display only; no instant or offset changes.
+ */
+export function displayZoneNames(text) {
+  return text.replace(/(^|\s)GMT\+0(?![\d:])/g, '$1GMT');
+}
+
 /** Formats an instant explicitly in the given zone, e.g. "Tue 9:04 PM EST". */
 export function formatTimeInZone(date, timeZone, locale) {
-  return new Intl.DateTimeFormat(locale, {
+  const text = new Intl.DateTimeFormat(locale, {
     timeZone,
     weekday: 'short',
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short',
   }).format(date);
+  return displayZoneNames(text);
 }
 
 /** Clock time only, explicitly in the given zone, e.g. "9:04 PM". */

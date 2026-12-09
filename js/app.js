@@ -8,7 +8,8 @@ import { setUpTonight } from './tonight-ui.js';
 import { setUpBortleFilter } from './bortle-ui.js';
 import { loadCatalog } from './catalog.js';
 import { loadFacts } from './facts.js';
-import { diagnosticsRequested, showAstronomyDiagnostics } from './astro-diagnostics.js';
+import { setUpWakeLock } from './wake-lock-ui.js';
+import { setUpUpdatePrompt } from './update-ui.js';
 
 const SAVE_FAILED_MESSAGE =
   'This choice could not be saved on this device, so it will reset the next time the app opens.';
@@ -55,6 +56,9 @@ function registerServiceWorker() {
 }
 
 setUpNightMode();
+setUpWakeLock();
+// Before registering: it notes whether this page was already controlled by an installed version.
+setUpUpdatePrompt();
 const observing = setUpObserving();
 const bortle = setUpBortleFilter({ onChange: (filter) => observing.bortleChanged(filter) });
 observing.bortleChanged(bortle.current());
@@ -84,8 +88,3 @@ loadFacts().then((result) => {
   observing.setFacts(result);
 });
 registerServiceWorker();
-
-// Development only: ?astroDebug=1 on a localhost origin. Never shown on the deployed site.
-if (diagnosticsRequested(window.location.href)) {
-  showAstronomyDiagnostics(document.getElementById('view-home'));
-}

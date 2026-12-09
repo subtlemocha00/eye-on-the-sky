@@ -21,6 +21,19 @@
 <body>
   <div class="app">
 
+    <!-- Shown when a new version of the app is installed and ready (js/update-ui.js). -->
+    <section class="update-banner" id="update-banner" aria-labelledby="update-title" hidden>
+      <div class="update-text">
+        <p class="update-title" id="update-title">Update available</p>
+        <p class="hint">A new version of Eye on the Sky is ready. Reload to start using it. Your location, settings, and saved forecast are kept.</p>
+      </div>
+      <div class="button-row">
+        <button type="button" class="button button-primary" id="update-reload">Reload</button>
+        <button type="button" class="button button-secondary" id="update-later">Later</button>
+      </div>
+    </section>
+    <p class="visually-hidden" id="update-announce" role="status"></p>
+
     <!-- Home -->
     <section class="view" id="view-home" aria-labelledby="home-title">
       <header class="intro">
@@ -275,6 +288,28 @@
           </div>
         </section>
 
+        <section class="settings-group" aria-labelledby="screen-title">
+          <h2 class="group-title" id="screen-title">Screen</h2>
+          <div class="card card-setting">
+            <button type="button" class="setting-toggle" id="wake-lock-toggle"
+                    role="switch" aria-checked="false"
+                    aria-labelledby="wake-lock-title" aria-describedby="wake-lock-description wake-lock-status">
+              <span class="setting-text">
+                <span class="setting-title" id="wake-lock-title">Keep the screen on</span>
+                <span class="setting-description" id="wake-lock-description">Stops the screen dimming and locking while the app is open, so you don’t have to unlock the phone at the telescope.</span>
+              </span>
+              <span class="switch" aria-hidden="true">
+                <span class="switch-state">Off</span>
+                <span class="switch-track"><span class="switch-knob"></span></span>
+              </span>
+            </button>
+            <div class="setting-static" id="wake-lock-static" hidden>
+              <span class="setting-title">Keep the screen on</span>
+            </div>
+            <p class="save-note" id="wake-lock-status" role="status"></p>
+          </div>
+        </section>
+
         <section class="settings-group" aria-labelledby="location-title">
           <h2 class="group-title" id="location-title">Observing location</h2>
           <div class="card stack">
@@ -387,7 +422,7 @@
           <a class="card link-row" href="#help">
             <span class="link-text">
               <span class="link-title">What does this mean?</span>
-              <span class="link-description">Plain-language explanations of sky words like altitude, azimuth, and twilight.</span>
+              <span class="link-description">Plain-language explanations of sky words like altitude, azimuth, and twilight, and how the app works.</span>
             </span>
             <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
           </a>
@@ -659,7 +694,7 @@
           <h2 id="glossary-pointing">Pointing the telescope</h2>
           <details class="term">
             <summary>Alignment reference</summary>
-            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you center a bright, easy-to-recognize object such as the Moon, a planet, or a bright star in the eyepiece and confirm it. When you confirm an object, the app records where the telescope is pointing at that moment. The object then slowly drifts across the sky, but the recorded direction stays put, just like the telescope, until you confirm a new reference. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
+            <p>A starting direction you set up for the telescope yourself. Either you find true north on your own, or you centre a bright, easy-to-recognise object such as the Moon, a planet, or a bright star in the eyepiece and confirm it. When you confirm an object, the app records where the telescope is pointing at that moment. The object then slowly drifts across the sky, but the recorded direction stays put, just like the telescope, until you confirm a new reference. The app cannot sense where the telescope is pointing; it relies on what you tell it.</p>
           </details>
           <details class="term">
             <summary>Alignment targets</summary>
@@ -692,6 +727,30 @@
           <details class="term">
             <summary>Device time zone</summary>
             <p>The time zone your phone or tablet is set to. The app uses it as a provisional guess for your observing site, which is right when you observe near home. If you observe somewhere in a different time zone, enter that place’s time zone in Settings.</p>
+          </details>
+          <details class="term">
+            <summary>Time zone abbreviations</summary>
+            <p>Times end with the zone’s short name from your browser, such as GMT, EST, or GMT+1. GMT+1 means one hour ahead of Greenwich Mean Time. The name only labels the time; the app always works out times for the observing time zone set in Settings.</p>
+          </details>
+        </section>
+
+        <section class="card glossary" aria-labelledby="glossary-app">
+          <h2 id="glossary-app">Using the app</h2>
+          <details class="term">
+            <summary>Tell the Kids</summary>
+            <p>A short fact to read aloud. On an object’s page, the fact is about that object. If there isn’t one for it yet, it’s about the constellation it’s in, or else a general space fact, and the card says which. On the home screen, it’s about the highest thing in your sky at the chosen time. <strong>Another one</strong> doesn’t repeat a fact until you’ve seen every fact for that subject. The list of facts you’ve seen starts again in a new session, for example after you close the app.</p>
+          </details>
+          <details class="term">
+            <summary>Keep the screen on</summary>
+            <p>A setting that stops the screen dimming and locking while the app is open and showing, so you don’t have to unlock the phone in the dark. It uses more battery. The phone can still turn the screen off, for example in battery-saver mode, and Settings tells you when that happens. When you switch to another app, the screen follows its usual timeout until you come back. Some browsers can’t do this; Settings says so.</p>
+          </details>
+          <details class="term">
+            <summary>Using it offline</summary>
+            <p>After the app has opened once with a connection, it works without one: sky positions, pointing directions, darkness times, the object lists, facts, and your saved location and settings. Only the weather needs a connection. Without one, you see the saved forecast and how old it is, or a note that none is available.</p>
+          </details>
+          <details class="term">
+            <summary>Updates</summary>
+            <p>When a new version of the app has downloaded, a message at the top of the screen says <strong>Update available</strong>. Tap <strong>Reload</strong> to start using it, or <strong>Later</strong> to carry on; the new version opens the next time you start the app. Your location, settings, and saved forecast are kept. The app never reloads by itself.</p>
           </details>
         </section>
       </div>

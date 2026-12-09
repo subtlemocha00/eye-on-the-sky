@@ -251,7 +251,6 @@ The calculation core is plain ES modules with no DOM, storage, geolocation, or t
 | `js/astro-core.js` | Engine access, observer construction and validation, the observable-body list, positions, illumination, azimuth normalization. |
 | `js/astro-events.js` | Rise/set searches, culmination with the 10-minute sampling fallback, and the shared event-result shape. |
 | `js/twilight.js` | Civil, nautical, and astronomical dusk/dawn and the darkness window. The only module that uses the Sun. |
-| `js/astro-diagnostics.js` | Development-only diagnostic (see below). Not used by any calculation. |
 
 ### Errors
 
@@ -293,17 +292,9 @@ Every `Date` in a result is a new copy; no input `Date` is returned or shifted.
 - `darkness` is `{ found, start, end }`, running from astronomical dusk to astronomical dawn. It is found only when both events are.
 - No refraction correction is applied to the twilight altitudes.
 
-### Development diagnostic
+### Development diagnostic (removed in P7)
 
-`js/astro-diagnostics.js` shows raw values for three fixed public sites:
-
-- Greenwich, 2026-12-22T21:00Z.
-- Sydney Observatory, 2026-12-30T18:00Z.
-- Tromsø, 2026-06-21T12:00Z, a high-latitude case where twilight crossings are missing.
-
-It shows observer, UTC instant, display zone, RA/Dec/AZ/ALT, magnitude, illuminated fraction, rise and set, twilight, and culmination with its method.
-
-It appears only when the page is served from `localhost`, `127.0.0.1` or `[::1]` with `?astroDebug=1`, for example `http://localhost:8000/?astroDebug=1`. It is never shown on the deployed site. It does not read the saved location, storage or GPS. To remove it, delete the file and its import and call in `js/app.js`.
+P2 shipped `js/astro-diagnostics.js`, a local-only page (`?astroDebug=1` on `localhost`) that showed raw values for three fixed public sites: Greenwich 2026-12-22T21:00Z, Sydney Observatory 2026-12-30T18:00Z, and Tromsø 2026-06-21T12:00Z. P7 removed the file, its import, and its precache entry; no calculation used it. The browser regression still checks that Chrome and Node give the same results for those three sites, and `tests/astro-diagnostics.test.mjs` now checks that the diagnostic stays removed.
 
 ## 15. Implementation (P3): sky list, selected instant, and pointing
 
@@ -392,3 +383,6 @@ Without a catalog the snapshot is exactly the P3 one.
 - `referenceCandidates(observer, now, catalog)` (`js/pointing-view.js`) is evaluated at the **actual current instant**, never a planned time, because a reference can only be confirmed now. The eligibility, the low marker, the ranking, and the limit of 8 are given in `DATA_SCHEMAS.md` §4.
 - `captureObjectReference(target, observer, now)` accepts an observable-body name or a validated catalog object. Anything else throws `TypeError`; this includes the Sun, a plain object that only looks like a catalog entry, and a star's name given as a string. The function returns `{ mode: 'object', id, kind, body, azimuth, altitude, capturedAtMs }`, captured at `now` with `bodyPosition` or `fixedObjectPosition`. It rejects a target at or below the horizon.
 
+## 17. Future: P8 Night Sky Chart (planned — not started)
+
+The owner-approved P8 Sky Map (`PROJECT_SPEC.md` §9) is not implemented and defines no code interface here. When it is built, it must take every position from the existing exact-instant interfaces in this contract (`createObserver`, `bodyPosition`, and the P5 `fixedObjectPosition` in §16, for the same observer and the exact selected instant), keep the navigational azimuth convention of §4, never treat the Sun as a target, and use a documented projection that states how azimuth and altitude map to the two-dimensional chart. The projection, the background-star data, and the constellation lines are open decisions (`OPEN_DECISIONS.md`).

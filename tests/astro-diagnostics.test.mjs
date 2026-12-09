@@ -1,42 +1,40 @@
+// P2 added a development-only astronomy diagnostic (js/astro-diagnostics.js, shown with
+// ?astroDebug=1 on localhost). P7 removed it: every calculation it displayed is covered by the
+// astro-core, astro-events, twilight, stellarium, and astro-time tests. These checks keep it
+// out of the shipped app, so no diagnostic can be reached on the production origin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { diagnosticsRequested } from '../js/astro-diagnostics.js';
+import { access, readFile, readdir } from 'node:fs/promises';
 
-test('diagnostics run only with ?astroDebug=1 on a local development origin', () => {
-  for (const href of [
-    'http://localhost:8000/?astroDebug=1',
-    'http://localhost/?astroDebug=1#settings',
-    'http://127.0.0.1:8123/index.html?astroDebug=1',
-    'http://[::1]:8000/?astroDebug=1',
-    'https://localhost:8443/?foo=bar&astroDebug=1',
-  ]) {
-    assert.equal(diagnosticsRequested(href), true, href);
+const root = new URL('../', import.meta.url);
+const read = (path) => readFile(new URL(path, root), 'utf8');
+
+test('the diagnostic module is gone and nothing imports it', async () => {
+  await assert.rejects(access(new URL('js/astro-diagnostics.js', root)));
+  for (const file of await readdir(new URL('js/', root))) {
+    if (!file.endsWith('.js')) continue;
+    assert.doesNotMatch(await read(`js/${file}`), /astro-diagnostics|showAstronomyDiagnostics|diagnosticsRequested/, file);
   }
 });
 
-test('diagnostics stay off on production and other origins, and without the exact flag', () => {
-  for (const href of [
-    'https://eye-on-the-sky.vercel.app/?astroDebug=1',
-    'https://example.com/?astroDebug=1',
-    'http://localhost.example.com/?astroDebug=1',
-    'http://192.168.1.20:8000/?astroDebug=1',
-    'http://127.0.0.2:8000/?astroDebug=1',
-    'http://localhost:8000/',
-    'http://localhost:8000/?astroDebug=0',
-    'http://localhost:8000/?astroDebug=true',
-    'http://localhost:8000/?astrodebug=1',
-    'http://localhost:8000/#astroDebug=1',
-    'not a url',
-    '',
-    undefined,
-  ]) {
-    assert.equal(diagnosticsRequested(href), false, String(href));
+test('no shipped file reacts to ?astroDebug or shows a diagnostic panel', async () => {
+  const shipped = ['index.html', 'sw.js', 'css/app.css', 'manifest.webmanifest'];
+  for (const file of await readdir(new URL('js/', root))) {
+    if (file.endsWith('.js')) shipped.push(`js/${file}`);
+  }
+  for (const file of shipped) {
+    const text = await read(file);
+    assert.doesNotMatch(text, /astroDebug|astro-diagnostics/i, file);
   }
 });
 
-test('diagnostics use fixed public test sites, never the saved location or storage', async () => {
-  const source = await readFile(new URL('../js/astro-diagnostics.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /localStorage|loadLocation|storage\.js|location\.js|geolocation/);
-  assert.doesNotMatch(source, /console\./);
+test('the service worker no longer precaches the diagnostic', async () => {
+  assert.doesNotMatch(await read('sw.js'), /astro-diagnostics\.js/);
+});
+
+test('the app modules write no debugging output', async () => {
+  for (const file of await readdir(new URL('js/', root))) {
+    if (!file.endsWith('.js')) continue;
+    assert.doesNotMatch(await read(`js/${file}`), /console\.(log|debug|info|trace|table|dir)\(/, file);
+  }
 });

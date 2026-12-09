@@ -338,6 +338,12 @@ h1 {
   flex: 1 1 auto;
 }
 
+/* A button waiting for its action to finish, such as Reload while the page reloads. */
+.button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
 @media (hover: hover) {
   .button-secondary:hover,
   .button-ghost:hover {
@@ -446,6 +452,11 @@ h1 {
   }
 }
 
+/* Keep the screen on, where the browser can't: the title without a switch. */
+.setting-static {
+  padding: 14px 16px 8px;
+}
+
 .save-note {
   color: var(--text);
   font-size: 0.9375rem;
@@ -477,6 +488,18 @@ h1 {
 
 .facts > div:first-child {
   padding-top: 0;
+}
+
+/* Rows that don't apply are hidden; the first row shown then starts flush, like a first row. */
+.facts > div[hidden]:first-child + div,
+.facts > div[hidden]:first-child + div[hidden] + div {
+  padding-top: 0;
+}
+
+/* About it ends with its list, so its last row needs no divider beneath it. */
+#object-about .facts > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .facts dt {
@@ -1389,6 +1412,46 @@ h1 {
   min-width: var(--touch-min);
   min-height: var(--touch-min);
   color: var(--text);
+}
+
+/* Update available: shown at the top of every view, in the page flow, so it covers nothing. */
+
+.update-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+}
+
+.update-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.update-title {
+  font-weight: 700;
+}
+
+/* Read by screen readers but not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Larger screens: a little more breathing room. */
